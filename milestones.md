@@ -360,7 +360,11 @@ Hamann, Herder, Mendelssohn, Lessing and Fichte, with person records for all six
 
 **German Idealism & Its Shadow** (2026-12-17) opened The Long 19th Century: eight lines from
 Hegel (two), Fichte, Schelling, Schopenhauer, Feuerbach and Kierkegaard (two), with person
-records for the whole roster. Nineteen scenarios are implemented.
+records for the whole roster.
+
+**Masters of Suspicion** (2026-12-17) followed: eight lines from Marx (two), Engels, Nietzsche
+(two), Stirner, Proudhon and Bakunin, with person records for all seven. Twenty scenarios are
+implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit

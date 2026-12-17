@@ -581,6 +581,42 @@ export const people: Person[] = [
     region: "europe", school: "Existentialism", aliases: ["Kierkegaard"],
     sourceRef: "kierkegaard-journalen-1843", reviewedAt: "2026-12-17",
   },
+  // Masters of Suspicion (The Long 19th Century)
+  {
+    id: "marx", name: "Karl Marx", lifespan: "1818–1883", era: "modern", region: "europe",
+    school: "Marxism", aliases: ["Marx"], sourceRef: "marx-thesen-uber-feuerbach",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "engels", name: "Friedrich Engels", lifespan: "1820–1895", era: "modern",
+    region: "europe", school: "Marxism", aliases: ["Engels"],
+    sourceRef: "engels-herr-eugen-duhring", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "nietzsche", name: "Friedrich Nietzsche", lifespan: "1844–1900", era: "modern",
+    region: "europe", school: "Vitalism", aliases: ["Nietzsche"],
+    sourceRef: "nietzsche-frohliche-wissenschaft-125", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "stirner", name: "Max Stirner", lifespan: "1806–1856", era: "modern", region: "europe",
+    school: "Egoism", aliases: ["Johann Kaspar Schmidt"], sourceRef: "stirner-der-einzige-und-sein-eigentum",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "proudhon", name: "Pierre-Joseph Proudhon", lifespan: "1809–1865", era: "modern",
+    region: "europe", school: "Anarchism", aliases: ["Proudhon"],
+    sourceRef: "proudhon-qu-est-ce-que-la-propriete", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "bakunin", name: "Mikhail Bakunin", lifespan: "1814–1876", era: "modern",
+    region: "europe", school: "Anarchism", aliases: ["Bakunin"],
+    sourceRef: "bakunin-reaktion-in-deutschland", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "sorel", name: "Georges Sorel", lifespan: "1847–1922", era: "modern", region: "europe",
+    school: "Syndicalism", aliases: ["Sorel"], sourceRef: "sorel-reflexions-sur-la-violence",
+    reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

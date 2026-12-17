@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "masters-of-suspicion",
+    title: "Keeper of the Hammer",
+    card: {
+      imageSrc: "/images/rewards/masters-of-suspicion.svg",
+      alt: "A gold hammer over a cracked mask, above the letter M.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "german-idealism",
     title: "Keeper of the Dialectic",
     card: {
