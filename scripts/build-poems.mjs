@@ -12,6 +12,7 @@
  *   pg1531.txt   Othello (Shakespeare)
  *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
  *   pg2388.txt   The Song Celestial, or Bhagavad Gita (Arnold, 1885)
+ *   pg16464.txt  Táin Bó Cúailnge (Dunn, 1914)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -271,6 +272,50 @@ function parseGilgamesh(lines) {
   return sections;
 }
 
+/* --------------------------------------------------------------------- Táin */
+
+/**
+ * Joseph Dunn's 1914 translation. Sections are a Roman numeral line followed
+ * by an all-caps title; editorial [W.x], [LL.fo.x] and footnote markers are
+ * stripped.
+ */
+function parseTain(lines) {
+  const begin = lines.findIndex((line) => /^Here beginneth/i.test(line.trim()));
+  const sections = [];
+  let current = null;
+
+  for (let index = begin >= 0 ? begin : 0; index < lines.length; index += 1) {
+    const text = cleanLine(lines[index]);
+    if (/^[IVXLC]+[a-z]?$/.test(text)) {
+      let look = index + 1;
+      while (look < lines.length && !cleanLine(lines[look])) look += 1;
+      const rawTitle = cleanLine(lines[look]);
+      const title = rawTitle.replace(/\[[^\]]*\]/g, "").trim();
+      const letters = title.replace(/[^A-Za-z]/g, "");
+      const upper = letters.replace(/[^A-Z]/g, "").length;
+      const isTitle = letters.length >= 3 && upper / letters.length > 0.7;
+      if (look > index && isTitle) {
+        if (current?.lines.length) sections.push(current);
+        const numeral = text.toLowerCase();
+        current = { id: `tain-${numeral}`, title: `${text}. ${title}`, lines: [] };
+        index = look;
+        continue;
+      }
+    }
+    if (!current) continue;
+    if (!text) continue;
+    if (/^\[Illustration/.test(text)) continue;
+    const line = text
+      .replace(/\[W\.\d+\.\]/g, "")
+      .replace(/\[LL\.fo\.\d+\]/g, "")
+      .replace(/\[\d+(?:-\d+)?\]/g, "")
+      .trim();
+    if (line) current.lines.push(line);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* --------------------------------------------------------------- Mahabharata */
 
 /**
@@ -387,6 +432,20 @@ const poems = [
       reviewedAt: "2026-12-17",
     },
     sections: parseOdyssey(readGutenberg(3160)),
+  },
+  {
+    file: "tain-bo-cuailnge.json",
+    meta: {
+      id: "tain-bo-cuailnge",
+      title: "Táin Bó Cúailnge",
+      author: "Anonymous",
+      translator: "Joseph Dunn",
+      translationYear: 1914,
+      rightsStatus: "public-domain",
+      sourceRef: "dunn-tain-bo-cualnge-1914",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseTain(readGutenberg(16464)),
   },
   {
     file: "aeneid.json",

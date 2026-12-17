@@ -15,4 +15,5 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "eminescu-letter-iii", title: "Scrisoarea III (Letter III)", author: "Mihai Eminescu", translator: "Petre Grimm", translationYear: 1938 },
   { id: "mahabharata-gita", title: "Mahabharata: Bhagavad Gita", author: "Vyasa (traditional)", translator: "Sir Edwin Arnold", translationYear: 1885 },
   { id: "aeneid", title: "The Aeneid", author: "Virgil", translator: "John Dryden", translationYear: 1697 },
+  { id: "tain-bo-cuailnge", title: "Táin Bó Cúailnge", author: "Anonymous", translator: "Joseph Dunn", translationYear: 1914 },
 ];

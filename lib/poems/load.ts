@@ -12,6 +12,7 @@ const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   "eminescu-letter-iii": () => import("@/content/poems/eminescu-letter-iii.json"),
   "mahabharata-gita": () => import("@/content/poems/mahabharata-gita.json"),
   aeneid: () => import("@/content/poems/aeneid.json"),
+  "tain-bo-cuailnge": () => import("@/content/poems/tain-bo-cuailnge.json"),
 };
 
 export async function loadPoem(id: string): Promise<Poem | null> {
