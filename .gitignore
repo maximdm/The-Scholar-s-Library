@@ -21,6 +21,9 @@ coverage/
 # Local Supabase CLI state (project link, versions)
 supabase/.temp/
 
+# Vercel CLI project linkage
+.vercel/
+
 # Logs and OS files
 *.log
 .DS_Store
