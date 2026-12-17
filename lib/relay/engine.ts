@@ -1,14 +1,15 @@
-import {
-  MAX_PLAYERS,
-  ROUND_COUNT,
-  ROUND_TIME_MS,
-  channelTopic,
-} from "@/lib/realtime/contract";
+import { MAX_PLAYERS, channelTopic } from "@/lib/realtime/contract";
 import type { RelayCommand, RelayEvent, RelayPassage } from "@/lib/realtime/contract";
+import { buildVerseOptions } from "@/lib/poetry/verses";
 
 /**
  * ADR-0003 / ADR-0017: the ONLY place score, correctness and receipt time are decided.
  * `ctx.now` is the server's clock. A RelayCommand never carries a score or timestamp.
+ *
+ * Turn-based mode: players take turns choosing the next verse from five cards.
+ * A correct pick fits one verse and advances the passage; a miss passes the turn
+ * while the line stays open; when everyone has missed, the line is revealed and
+ * the passage advances. Most fitted verses wins.
  */
 
 export interface RelayPlayer {
@@ -19,6 +20,8 @@ export interface RelayPlayer {
   ready: boolean;
   score: number;
   streak: number;
+  /** Verses fitted in the right place. */
+  fits: number;
 }
 
 export interface RelayAnswer {
@@ -30,12 +33,17 @@ export interface RelayAnswer {
 
 export interface RelayRound {
   id: string;
+  /** Line index in the passage (also the progress marker). */
   index: number;
+  total: number;
   passageId: string;
+  source: string;
+  /** Context lines before the target. */
   lines: string[];
   options: string[];
   correctIndex: number;
-  source: string;
+  /** Whose turn it is. */
+  playerId: string;
   startedAt: number;
   revealed: boolean;
   answers: RelayAnswer[];
@@ -47,8 +55,12 @@ export interface RoomState {
   status: "waiting" | "playing" | "finished";
   hostId: string;
   players: RelayPlayer[];
+  passage: RelayPassage | null;
   rounds: RelayRound[];
   currentRoundIndex: number;
+  turnPlayerIndex: number;
+  lineIndex: number;
+  missedThisLine: string[];
   seed: number;
   createdAt: number;
   updatedAt: number;
@@ -69,8 +81,8 @@ export interface CommandResult {
 
 function leaderboard(state: RoomState) {
   return [...state.players]
-    .sort((a, b) => b.score - a.score || a.seat - b.seat)
-    .map((p) => ({ playerId: p.id, name: p.name, score: p.score, streak: p.streak }));
+    .sort((a, b) => b.fits - a.fits || a.seat - b.seat)
+    .map((p) => ({ playerId: p.id, name: p.name, score: p.fits, streak: 0 }));
 }
 
 function lobbyEvent(state: RoomState, ctx: EngineContext): RelayEvent {
@@ -86,32 +98,43 @@ function lobbyEvent(state: RoomState, ctx: EngineContext): RelayEvent {
   };
 }
 
-/** Deterministic option construction: correct line plus three lines from other passages. */
-export function buildRounds(passages: RelayPassage[], seed: number, code: string, startedAt: number): RelayRound[] {
-  const chosen = passages.slice(0, ROUND_COUNT);
-  return chosen.map((passage, index) => {
-    const correct = passage.lines[2];
-    const distractors: string[] = [];
-    for (let offset = 1; distractors.length < 3 && offset < chosen.length; offset++) {
-      const candidate = chosen[(index + offset + seed) % chosen.length].lines[2];
-      if (candidate !== correct && !distractors.includes(candidate)) distractors.push(candidate);
-    }
-    const base = [correct, ...distractors.slice(0, 3)];
-    const shift = index % base.length;
-    const options = [...base.slice(shift), ...base.slice(0, shift)];
-    return {
-      id: `${code}-r${index + 1}`,
-      index,
-      passageId: passage.id,
-      lines: passage.lines.slice(0, 2),
-      options,
-      correctIndex: options.indexOf(correct),
-      source: `${passage.author}, ${passage.title}`,
-      startedAt,
-      revealed: false,
-      answers: [],
-    };
-  });
+function buildOptions(
+  passage: RelayPassage,
+  code: string,
+  lineIndex: number,
+  passages: RelayPassage[],
+): string[] {
+  return buildVerseOptions({
+    poemId: passage.id,
+    poemTitle: passage.title,
+    sectionId: `${code}-${passage.id}`,
+    lineIndex,
+    correctLine: passage.lines[lineIndex],
+    samePoemLines: passage.lines,
+    otherPoems: passages
+      .filter((other) => other.id !== passage.id)
+      .map((other) => ({ poemId: other.id, title: other.title, lines: other.lines })),
+  }).map((option) => option.text);
+}
+
+function buildTurn(state: RoomState, ctx: EngineContext): RelayRound {
+  const passage = state.passage!;
+  const player = state.players[state.turnPlayerIndex];
+  const options = buildOptions(passage, state.code, state.lineIndex, ctx.passages);
+  return {
+    id: `${state.code}-t${state.rounds.length + 1}`,
+    index: state.lineIndex,
+    total: passage.lines.length,
+    passageId: passage.id,
+    source: `${passage.author}, ${passage.title}`,
+    lines: passage.lines.slice(0, state.lineIndex),
+    options,
+    correctIndex: options.indexOf(passage.lines[state.lineIndex]),
+    playerId: player.id,
+    startedAt: ctx.now,
+    revealed: false,
+    answers: [],
+  };
 }
 
 export function createRoom(input: {
@@ -125,9 +148,13 @@ export function createRoom(input: {
     topic: channelTopic(input.code),
     status: "waiting",
     hostId: input.host.id,
-    players: [{ ...input.host, seat: 1, ready: false, score: 0, streak: 0 }],
+    players: [{ ...input.host, seat: 1, ready: false, score: 0, streak: 0, fits: 0 }],
+    passage: null,
     rounds: [],
     currentRoundIndex: 0,
+    turnPlayerIndex: 0,
+    lineIndex: 0,
+    missedThisLine: [],
     seed: input.seed,
     createdAt: input.ctx.now,
     updatedAt: input.ctx.now,
@@ -136,7 +163,11 @@ export function createRoom(input: {
   return { state, events: [lobbyEvent(state, input.ctx)] };
 }
 
-function withEvents(state: RoomState, ctx: EngineContext, events: RelayEvent[]): { state: RoomState; events: RelayEvent[] } {
+function withEvents(
+  state: RoomState,
+  ctx: EngineContext,
+  events: RelayEvent[],
+): { state: RoomState; events: RelayEvent[] } {
   const seq = state.eventSeq;
   const stamped = events.map((e, i) => ({ ...e, eventId: `${state.code}-${seq + i}` }) as RelayEvent);
   return {
@@ -153,48 +184,21 @@ function roundStartEvent(state: RoomState, round: RelayRound, ctx: EngineContext
     serverAt: ctx.serverAt,
     roundId: round.id,
     index: round.index,
-    total: state.rounds.length,
+    total: round.total,
     lines: round.lines,
     options: round.options,
+    playerId: round.playerId,
     startedAt: round.startedAt,
   };
 }
 
-function streakMultiplier(streak: number): number {
-  return 1 + Math.min(Math.max(streak, 0), 5) * 0.1;
-}
-
-/** Server-side reveal: computes every delta from `receivedAt` (never from client data). */
-function revealRound(state: RoomState, ctx: EngineContext): { state: RoomState; events: RelayEvent[] } {
-  const index = state.currentRoundIndex;
-  const round = state.rounds[index];
-  if (!round || round.revealed) return { state, events: [] };
-
-  const correctAnswers = round.answers
-    .filter((a) => a.optionIndex === round.correctIndex)
-    .sort((a, b) => a.receivedAt - b.receivedAt || a.order - b.order);
-  const orderBonus = [40, 25, 10, 0];
-
-  const players = state.players.map((p) => ({ ...p }));
-  const deltas = round.answers.map((answer) => {
-    const player = players.find((p) => p.id === answer.playerId)!;
-    const correct = answer.optionIndex === round.correctIndex;
-    const remaining = Math.max(0, ROUND_TIME_MS - (answer.receivedAt - round.startedAt));
-    const speed = Math.round(100 * (remaining / ROUND_TIME_MS));
-    const place = correctAnswers.findIndex((a) => a.playerId === answer.playerId);
-    const bonus = place >= 0 ? (orderBonus[Math.min(place, 3)] ?? 0) : 0;
-    const raw = correct ? Math.round((100 + speed + bonus) * streakMultiplier(player.streak)) : -30;
-    player.score = Math.max(0, player.score + raw);
-    player.streak = correct ? player.streak + 1 : 0;
-    return { playerId: answer.playerId, points: raw, correct };
-  });
-
-  const revealedRound: RelayRound = { ...round, revealed: true };
-  const rounds = state.rounds.map((r, i) => (i === index ? revealedRound : r));
-  const next: RoomState = { ...state, players, rounds };
-  const board = leaderboard(next);
-
-  const reveal: RelayEvent = {
+function revealEvent(
+  state: RoomState,
+  round: RelayRound,
+  ctx: EngineContext,
+  deltas: { playerId: string; points: number; correct: boolean }[],
+): RelayEvent {
+  return {
     type: "round:reveal",
     eventId: "",
     roomCode: state.code,
@@ -203,24 +207,68 @@ function revealRound(state: RoomState, ctx: EngineContext): { state: RoomState; 
     correctIndex: round.correctIndex,
     source: round.source,
     deltas,
-    leaderboard: board,
+    leaderboard: leaderboard(state),
   };
+}
 
-  if (index + 1 >= rounds.length) {
-    const finished: RoomState = { ...next, status: "finished" };
-    return withEvents(finished, ctx, [
-      reveal,
-      { type: "match:end", eventId: "", roomCode: state.code, serverAt: ctx.serverAt, leaderboard: board },
-    ]);
+function replaceRound(state: RoomState, round: RelayRound): RoomState {
+  return { ...state, rounds: state.rounds.map((entry) => (entry.id === round.id ? round : entry)) };
+}
+
+/** Next player in seat order who has not already missed this line. */
+function nextTurnIndex(state: RoomState, missed: string[]): number {
+  let index = (state.turnPlayerIndex + 1) % state.players.length;
+  for (let step = 0; step < state.players.length; step += 1) {
+    if (!missed.includes(state.players[index].id)) return index;
+    index = (index + 1) % state.players.length;
+  }
+  return (state.turnPlayerIndex + 1) % state.players.length;
+}
+
+/** Closes the line and opens the next turn (or ends the match). */
+function advanceLine(
+  state: RoomState,
+  ctx: EngineContext,
+  round: RelayRound,
+  events: RelayEvent[],
+  deltas: { playerId: string; points: number; correct: boolean }[],
+): CommandResult {
+  const revealed = { ...round, revealed: true };
+  const base = replaceRound(state, revealed);
+  const reveal = revealEvent(base, revealed, ctx, deltas);
+  const nextLine = base.lineIndex + 1;
+
+  if (nextLine >= base.passage!.lines.length) {
+    const finished: RoomState = { ...base, status: "finished", missedThisLine: [] };
+    return {
+      state: finished,
+      events: [
+        ...events,
+        reveal,
+        {
+          type: "match:end",
+          eventId: "",
+          roomCode: base.code,
+          serverAt: ctx.serverAt,
+          leaderboard: leaderboard(finished),
+        },
+      ],
+    };
   }
 
-  const following = { ...rounds[index + 1], startedAt: ctx.now };
   const advanced: RoomState = {
-    ...next,
-    currentRoundIndex: index + 1,
-    rounds: rounds.map((r, i) => (i === index + 1 ? following : r)),
+    ...base,
+    lineIndex: nextLine,
+    missedThisLine: [],
+    turnPlayerIndex: (base.turnPlayerIndex + 1) % base.players.length,
   };
-  return withEvents(advanced, ctx, [reveal, roundStartEvent(advanced, following, ctx)]);
+  const turn = buildTurn(advanced, ctx);
+  const next: RoomState = {
+    ...advanced,
+    rounds: [...advanced.rounds, turn],
+    currentRoundIndex: advanced.rounds.length,
+  };
+  return { state: next, events: [...events, reveal, roundStartEvent(next, turn, ctx)] };
 }
 
 export function applyCommand(state: RoomState, command: RelayCommand, ctx: EngineContext): CommandResult {
@@ -235,7 +283,19 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
       const seat = Math.max(...state.players.map((p) => p.seat), 0) + 1;
       const next: RoomState = {
         ...state,
-        players: [...state.players, { id: command.playerId, name: command.name, avatar: command.avatar, seat, ready: false, score: 0, streak: 0 }],
+        players: [
+          ...state.players,
+          {
+            id: command.playerId,
+            name: command.name,
+            avatar: command.avatar,
+            seat,
+            ready: false,
+            score: 0,
+            streak: 0,
+            fits: 0,
+          },
+        ],
       };
       return withEvents(next, ctx, [lobbyEvent(next, ctx)]);
     }
@@ -256,28 +316,48 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
       if (state.status !== "waiting") return fail("Game already started");
       if (state.players.length < 2) return fail("At least two players are needed");
       if (!state.players.every((p) => p.ready)) return fail("Everyone must be ready");
-      const rounds = buildRounds(ctx.passages, state.seed, state.code, ctx.now);
-      const next: RoomState = { ...state, status: "playing", rounds, currentRoundIndex: 0 };
-      return withEvents(next, ctx, [roundStartEvent(next, rounds[0], ctx)]);
+
+      // Prefer passages long enough for a real match.
+      const pool = ctx.passages.filter((passage) => passage.lines.length >= 8);
+      const source = pool.length > 0 ? pool : ctx.passages;
+      const passage = source[state.seed % source.length];
+      const base: RoomState = {
+        ...state,
+        status: "playing",
+        passage,
+        players: state.players.map((p) => ({ ...p, score: 0, streak: 0, fits: 0 })),
+        rounds: [],
+        currentRoundIndex: 0,
+        turnPlayerIndex: 0,
+        lineIndex: 1,
+        missedThisLine: [],
+      };
+      const turn = buildTurn(base, ctx);
+      const next: RoomState = { ...base, rounds: [turn] };
+      return withEvents(next, ctx, [roundStartEvent(next, turn, ctx)]);
     }
 
     case "answer": {
       if (!player) return fail("Unknown player");
-      if (state.status !== "playing") return fail("No active round");
+      if (state.status !== "playing") return fail("No active turn");
       const round = state.rounds[state.currentRoundIndex];
-      if (!round || round.revealed || round.id !== command.roundId) return fail("Round is not active");
+      if (!round || round.revealed || round.id !== command.roundId) return fail("Turn is not active");
+      const current = state.players[state.turnPlayerIndex];
+      if (!current || current.id !== player.id) return fail("Not your turn");
       if (round.answers.some((a) => a.playerId === player.id)) return { state, events: [] };
+
       const answer: RelayAnswer = {
         playerId: player.id,
         optionIndex: command.optionIndex,
         receivedAt: ctx.now,
         order: round.answers.length,
       };
-      const updated: RelayRound = { ...round, answers: [...round.answers, answer] };
-      const next: RoomState = {
-        ...state,
-        rounds: state.rounds.map((r, i) => (i === state.currentRoundIndex ? updated : r)),
-      };
+      const correct = command.optionIndex === round.correctIndex;
+      const players = state.players.map((p) =>
+        p.id === player.id && correct ? { ...p, score: p.score + 1, fits: p.fits + 1 } : p,
+      );
+      const answered: RelayRound = { ...round, answers: [...round.answers, answer] };
+      const base = replaceRound({ ...state, players }, answered);
       const accepted: RelayEvent = {
         type: "answer:accepted",
         eventId: "",
@@ -289,20 +369,35 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
         receivedAt: answer.receivedAt,
         order: answer.order,
       };
-      const base = withEvents(next, ctx, [accepted]);
-      if (updated.answers.length >= state.players.length) {
-        const revealed = revealRound(base.state, ctx);
-        return { state: revealed.state, events: [...base.events, ...revealed.events] };
+      const deltas = [{ playerId: player.id, points: correct ? 1 : 0, correct }];
+
+      if (correct) return advanceLine(base, ctx, answered, [accepted], deltas);
+
+      const missed = [...state.missedThisLine, player.id];
+      if (missed.length >= state.players.length) {
+        return advanceLine({ ...base, missedThisLine: missed }, ctx, answered, [accepted], deltas);
       }
-      return base;
+
+      const passed: RoomState = {
+        ...base,
+        missedThisLine: missed,
+        turnPlayerIndex: nextTurnIndex(state, missed),
+      };
+      const turn = buildTurn(passed, ctx);
+      const next: RoomState = {
+        ...passed,
+        rounds: [...passed.rounds, turn],
+        currentRoundIndex: passed.rounds.length,
+      };
+      return withEvents(next, ctx, [accepted, roundStartEvent(next, turn, ctx)]);
     }
 
     case "reveal": {
       if (!player) return fail("Unknown player");
       if (player.id !== state.hostId) return fail("Only the host can reveal");
       const round = state.rounds[state.currentRoundIndex];
-      if (!round || round.revealed || round.id !== command.roundId) return fail("Round is not active");
-      return revealRound(state, ctx);
+      if (!round || round.revealed || round.id !== command.roundId) return fail("Turn is not active");
+      return advanceLine(state, ctx, round, [], []);
     }
 
     case "rematch": {
@@ -312,9 +407,13 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
       const next: RoomState = {
         ...state,
         status: "waiting",
-        players: state.players.map((p) => ({ ...p, ready: false, score: 0, streak: 0 })),
+        players: state.players.map((p) => ({ ...p, ready: false, score: 0, streak: 0, fits: 0 })),
+        passage: null,
         rounds: [],
         currentRoundIndex: 0,
+        turnPlayerIndex: 0,
+        lineIndex: 0,
+        missedThisLine: [],
         seed: state.seed + 1,
       };
       return withEvents(next, ctx, [

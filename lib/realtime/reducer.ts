@@ -28,11 +28,20 @@ export interface RelayViewRound {
   total: number;
   lines: string[];
   options: string[];
+  /** Whose turn it is. */
+  playerId?: string;
   startedAt: number;
   answers: { playerId: string; optionIndex: number }[];
   correctIndex?: number;
   source?: string;
   deltas?: { playerId: string; points: number; correct: boolean }[];
+}
+
+export interface RelayLastReveal {
+  roundId: string;
+  correctIndex: number;
+  source: string;
+  deltas: { playerId: string; points: number; correct: boolean }[];
 }
 
 export interface RelayView {
@@ -42,6 +51,7 @@ export interface RelayView {
   players: RelayViewPlayer[];
   leaderboard: RelayLeaderRow[];
   round: RelayViewRound | null;
+  lastReveal: RelayLastReveal | null;
   seenEventIds: string[];
   lastRoundIndex: number;
 }
@@ -54,6 +64,7 @@ export function emptyRelayView(code: string): RelayView {
     players: [],
     leaderboard: [],
     round: null,
+    lastReveal: null,
     seenEventIds: [],
     lastRoundIndex: -1,
   };
@@ -89,6 +100,7 @@ export function applyRelayEvent(view: RelayView, event: RelayEvent): RelayView {
           total: event.total,
           lines: event.lines,
           options: event.options,
+          playerId: event.playerId,
           startedAt: event.startedAt,
           answers: [],
         },
@@ -112,6 +124,12 @@ export function applyRelayEvent(view: RelayView, event: RelayEvent): RelayView {
       return {
         ...base,
         leaderboard: event.leaderboard,
+        lastReveal: {
+          roundId: event.roundId,
+          correctIndex: event.correctIndex,
+          source: event.source,
+          deltas: event.deltas,
+        },
         round: {
           ...base.round,
           correctIndex: event.correctIndex,
@@ -130,6 +148,7 @@ export function applyRelayEvent(view: RelayView, event: RelayEvent): RelayView {
         status: "waiting",
         leaderboard: [],
         round: null,
+        lastReveal: null,
         lastRoundIndex: -1,
       };
 

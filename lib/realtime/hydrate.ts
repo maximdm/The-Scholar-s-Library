@@ -32,9 +32,10 @@ export function hydrateEventsFromState(state: RoomState): RelayEvent[] {
       serverAt,
       roundId: round.id,
       index: round.index,
-      total: state.rounds.length,
+      total: round.total,
       lines: round.lines,
       options: round.options,
+      playerId: round.playerId,
       startedAt: round.startedAt,
     });
     for (const answer of round.answers) {
@@ -51,7 +52,7 @@ export function hydrateEventsFromState(state: RoomState): RelayEvent[] {
       });
     }
     const leaderboard = state.players
-      .map((p) => ({ playerId: p.id, name: p.name, score: p.score, streak: p.streak }))
+      .map((p) => ({ playerId: p.id, name: p.name, score: p.fits, streak: 0 }))
       .sort((a, b) => b.score - a.score);
     if (round.revealed) {
       events.push({

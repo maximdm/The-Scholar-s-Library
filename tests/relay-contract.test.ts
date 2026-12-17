@@ -29,6 +29,7 @@ describe("relay contract", () => {
 
   it("rejects invalid commands", () => {
     expect(RelayCommandSchema.safeParse({ type: "answer", playerId: "p1", roundId: "r1", optionIndex: 9 }).success).toBe(false);
+    expect(RelayCommandSchema.safeParse({ type: "answer", playerId: "p1", roundId: "r1", optionIndex: 4 }).success).toBe(true);
     expect(RelayCommandSchema.safeParse({ type: "hack" }).success).toBe(false);
     expect(RelayCommandSchema.safeParse({ type: "join", playerId: "", name: "", avatar: "" }).success).toBe(false);
   });
@@ -36,15 +37,16 @@ describe("relay contract", () => {
   it("validates well-formed server events", () => {
     expect(RelayEventSchema.safeParse({
       type: "round:start", eventId: "e1", roomCode: "ABC123", serverAt: "2026-12-16T12:00:00Z",
-      roundId: "r1", index: 0, total: 8, lines: ["a", "b"], options: ["a", "b", "c", "d"], startedAt: 1000,
+      roundId: "r1", index: 1, total: 8, lines: ["a", "b"], options: ["a", "b", "c", "d", "e"],
+      playerId: "p1", startedAt: 1000,
     }).success).toBe(true);
     expect(RelayEventSchema.safeParse({ type: "round:start", eventId: "e1" }).success).toBe(false);
   });
 });
 
 describe("passage packs", () => {
-  it("supplies one cleared passage per round", () => {
-    expect(relayPassages).toHaveLength(ROUND_COUNT);
+  it("supplies at least one cleared passage per round", () => {
+    expect(relayPassages.length).toBeGreaterThanOrEqual(ROUND_COUNT);
     expect(new Set(relayPassages.map((p) => p.id)).size).toBe(relayPassages.length);
   });
 

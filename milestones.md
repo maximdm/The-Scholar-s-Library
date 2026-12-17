@@ -337,6 +337,10 @@ or Enlightenment.
 Kepler (two) and Galileo (three, including the reported "Eppur si muove"), with person records for
 all seven roster members. Thirteen scenarios are implemented.
 
+Also 2026-12-17: Verse Relay was replaced by a turn-based next-verse game (ADR-0023) using the
+solo five-card format, with steals on a miss and the most fitted verses winning. Onboarding,
+50/50 plus real hints, finale rewards and the paper-space theme landed in the same stretch.
+
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit
 - Asian Thought (3 scenarios), Dark Ages Bright Thought (4), Renaissance & Reformation (3),

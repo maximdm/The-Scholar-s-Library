@@ -25,7 +25,8 @@ describe("state hydration", () => {
     const view = replayRelayEvents("ABC123", events);
     expect(view.players).toHaveLength(2);
     expect(view.status).toBe("playing");
-    expect(view.round?.options).toHaveLength(4);
+    expect(view.round?.options).toHaveLength(5);
+    expect(view.round?.playerId).toBe("p1");
   });
 
   it("produces valid events for a waiting room", () => {

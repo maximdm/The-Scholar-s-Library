@@ -2,20 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ROUND_TIME_MS } from "@/lib/realtime/contract";
 import { useRelay } from "@/lib/realtime/useRelay";
 import { createIdentity, loadIdentity, saveIdentity } from "@/lib/relay/identity";
 import { getAnonymousUserId } from "@/lib/supabase/browser";
 import type { RelayIdentity } from "@/lib/relay/identity";
-import { TimerRing } from "@/components/game/TimerRing";
+
+const CARD_LETTERS = ["A", "B", "C", "D", "E"];
 
 export function RelayRoom({ code }: { code: string }) {
   const { view, mode, error, send } = useRelay(code);
   const [me, setMe] = useState<RelayIdentity | null>(null);
-  const [remaining, setRemaining] = useState(ROUND_TIME_MS);
   const [copied, setCopied] = useState(false);
   const joined = useRef(false);
-  const revealedFor = useRef<string | null>(null);
 
   useEffect(() => {
     let identity = loadIdentity();
@@ -40,22 +38,8 @@ export function RelayRoom({ code }: { code: string }) {
   const isHost = me?.id === view.hostId;
   const myAnswer = round?.answers.find((a) => a.playerId === me?.id);
   const revealed = round?.correctIndex !== undefined;
-
-  useEffect(() => {
-    if (!round) { setRemaining(ROUND_TIME_MS); return; }
-    const tick = () => setRemaining(Math.max(0, ROUND_TIME_MS - (Date.now() - round.startedAt)));
-    tick();
-    const id = window.setInterval(tick, 200);
-    return () => window.clearInterval(id);
-  }, [round]);
-
-  // Timeout reveal is a host command; the server still decides correctness and points.
-  useEffect(() => {
-    if (!round || !isHost || revealed || !me) return;
-    if (remaining > 0 || revealedFor.current === round.id) return;
-    revealedFor.current = round.id;
-    void send({ type: "reveal", playerId: me.id, roundId: round.id });
-  }, [remaining, round, isHost, revealed, me, send]);
+  const isMyTurn = Boolean(me && round?.playerId === me.id);
+  const turnPlayer = round ? view.players.find((player) => player.id === round.playerId) : undefined;
 
   async function copyInvite() {
     try {
@@ -77,10 +61,11 @@ export function RelayRoom({ code }: { code: string }) {
         </div>
         <div className="flex items-center gap-4 font-label text-sm text-faded">
           {view.status === "playing" && round && (
-            <span>Round {round.index + 1} / {round.total}</span>
+            <span>
+              Line {round.index} / {round.total} · {turnPlayer?.name ?? "…"}&apos;s turn
+            </span>
           )}
           {view.status === "finished" && <span className="text-gold">Match complete</span>}
-          {view.status === "playing" && <TimerRing remaining={remaining} total={ROUND_TIME_MS} />}
           <button type="button" onClick={() => void copyInvite()} className="rounded-full bg-wood px-4 py-2 text-xs hover:text-gold">
             {copied ? "Link copied" : "Copy invite link"}
           </button>
@@ -148,8 +133,9 @@ export function RelayRoom({ code }: { code: string }) {
             <div className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
               <p className="font-label text-xs uppercase tracking-wider text-gold">Rules</p>
               <p className="mt-2 font-body text-sm leading-relaxed text-faded">
-                Guess the next line before the timer runs out. Speed and accuracy both score. The
-                host reveals the answer; scores come from the server.
+                Players take turns choosing the next line from five cards. A correct card fits a
+                verse; a miss passes the turn and the line stays open for the others. When everyone
+                misses, the line is revealed and the poem moves on. Most fitted verses wins.
               </p>
             </div>
             <Link href="/multiplayer" className="block font-label text-xs text-gold hover:underline">← Back to relay lobby</Link>
@@ -162,6 +148,13 @@ export function RelayRoom({ code }: { code: string }) {
           <div className="space-y-4">
             <section className="rounded-xl bg-desk px-8 py-8 outline outline-1 outline-outline-quiet">
               <p className="font-label text-xs uppercase tracking-wider text-gold">Complete the verse</p>
+              <p
+                className={`mt-2 inline-block rounded-full px-3 py-1 font-label text-[11px] ${
+                  isMyTurn ? "bg-green-container text-green" : "bg-wood text-faded"
+                }`}
+              >
+                {isMyTurn ? "Your turn" : `${turnPlayer?.name ?? "Someone"}'s turn`}
+              </p>
               <div className="mx-auto mt-4 h-px w-16 bg-gold-leaf" aria-hidden="true" />
               <div className="mt-6 space-y-2 font-body text-xl italic leading-relaxed text-parchment">
                 {round.lines.map((line, i) => <p key={i}>{line}</p>)}
@@ -183,11 +176,11 @@ export function RelayRoom({ code }: { code: string }) {
                   <button
                     key={index}
                     type="button"
-                    disabled={Boolean(myAnswer) || revealed || !me}
+                    disabled={Boolean(myAnswer) || revealed || !me || !isMyTurn}
                     onClick={() => me && void send({ type: "answer", playerId: me.id, roundId: round.id, optionIndex: index })}
-                    className={`rounded-lg px-4 py-4 text-left font-body text-sm text-parchment outline outline-1 transition-colors disabled:cursor-default ${isCorrect ? "outline-gold bg-gold-leaf/10" : chosen ? "outline-gold-leaf bg-wood" : "outline-outline-quiet bg-desk hover:bg-wood"}`}
+                    className={`rounded-lg px-4 py-4 text-left font-body text-sm text-parchment outline outline-1 transition-colors disabled:cursor-default ${isCorrect ? "outline-green bg-green-container" : chosen ? "outline-gold-leaf bg-wood" : "outline-outline-quiet bg-desk hover:bg-wood"}`}
                   >
-                    <span className="mr-3 font-label text-xs text-gold">{["A", "B", "C", "D"][index]}</span>
+                    <span className="mr-3 font-label text-xs text-gold">{CARD_LETTERS[index]}</span>
                     {option}
                     {choosers.length > 0 && (
                       <span className="mt-2 block font-label text-xs text-faded">
@@ -205,7 +198,8 @@ export function RelayRoom({ code }: { code: string }) {
                 <ul className="mt-2 space-y-1 font-label text-xs text-faded">
                   {(round.deltas ?? []).map((d) => (
                     <li key={d.playerId}>
-                      {view.players.find((p) => p.id === d.playerId)?.name ?? d.playerId}: {d.correct ? "+" : ""}{d.points} pts
+                      {view.players.find((p) => p.id === d.playerId)?.name ?? d.playerId}:{" "}
+                      {d.correct ? "fitted the verse" : "missed"}
                     </li>
                   ))}
                 </ul>
@@ -230,11 +224,25 @@ export function RelayRoom({ code }: { code: string }) {
                 {(view.leaderboard.length ? view.leaderboard : view.players.map((p) => ({ playerId: p.id, name: p.name, score: 0, streak: 0 }))).map((row, i) => (
                   <li key={row.playerId} className="flex justify-between font-label text-xs text-faded">
                     <span>{i + 1}. {row.name}</span>
-                    <span className="text-parchment">{row.score} · {row.streak}x</span>
+                    <span className="text-parchment">{row.score} verses</span>
                   </li>
                 ))}
               </ol>
             </div>
+            {view.lastReveal && (
+              <div className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
+                <p className="font-label text-xs uppercase tracking-wider text-gold">Last revealed</p>
+                <ul className="mt-2 space-y-1 font-label text-xs text-faded">
+                  {view.lastReveal.deltas.length === 0 && <li>The host revealed the line.</li>}
+                  {view.lastReveal.deltas.map((delta) => (
+                    <li key={delta.playerId}>
+                      {view.players.find((p) => p.id === delta.playerId)?.name ?? delta.playerId}:{" "}
+                      {delta.correct ? "fitted a verse" : "missed"}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
               <p className="font-label text-xs uppercase tracking-wider text-gold">Recent answers</p>
               <ol className="mt-2 space-y-1 font-label text-xs text-faded">
@@ -256,7 +264,7 @@ export function RelayRoom({ code }: { code: string }) {
             {view.leaderboard.map((row, i) => (
               <li key={row.playerId} className="flex justify-between rounded-lg bg-shelf px-4 py-3 font-label text-sm">
                 <span className="text-parchment">{i + 1}. {row.name}</span>
-                <span className="text-gold">{row.score} pts</span>
+                <span className="text-gold">{row.score} verses</span>
               </li>
             ))}
           </ol>

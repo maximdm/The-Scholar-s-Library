@@ -19,7 +19,7 @@ function event(partial: Record<string, unknown>): RelayEvent {
 const roundStart = (id: string, index: number) =>
   event({
     type: "round:start", eventId: `rs-${id}`, roundId: id, index, total: 8,
-    lines: ["one", "two"], options: ["a", "b", "c", "d"], startedAt: 1000,
+    lines: ["one", "two"], options: ["a", "b", "c", "d", "e"], playerId: "p1", startedAt: 1000,
   });
 
 const answer = (roundId: string, playerId: string, optionIndex = 0) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCommand, buildRounds, createRoom } from "@/lib/relay/engine";
+import { applyCommand, createRoom } from "@/lib/relay/engine";
 import type { EngineContext, RoomState } from "@/lib/relay/engine";
 import { relayPassages } from "@/content/passages/verse-relay";
 import type { RelayCommand } from "@/lib/realtime/contract";
@@ -8,6 +8,12 @@ const ctx = (now: number): EngineContext => ({
   now,
   serverAt: new Date(now).toISOString(),
   passages: relayPassages,
+});
+
+const shortCtx = (now: number): EngineContext => ({
+  now,
+  serverAt: new Date(now).toISOString(),
+  passages: [relayPassages.find((passage) => passage.lines.length >= 3)!],
 });
 
 const T0 = 1_700_000_000_000;
@@ -36,7 +42,9 @@ function seatFour(state: RoomState): RoomState {
 
 function startMatch(state: RoomState): RoomState {
   let next = state;
-  for (const p of state.players) next = run(next, { type: "ready", playerId: p.id, ready: true }).state;
+  for (const player of state.players) {
+    next = run(next, { type: "ready", playerId: player.id, ready: true }).state;
+  }
   return run(next, { type: "start", playerId: "p1" }).state;
 }
 
@@ -52,7 +60,7 @@ describe("room lifecycle", () => {
   it("caps the room at 4 players with sequential seats", () => {
     let { state } = setup();
     state = seatFour(state);
-    expect(state.players.map((p) => p.seat)).toEqual([1, 2, 3, 4]);
+    expect(state.players.map((player) => player.seat)).toEqual([1, 2, 3, 4]);
     const extra = run(state, { type: "join", playerId: "p5", name: "Five", avatar: "Lamp" });
     expect(extra.error).toMatch(/full/);
   });
@@ -70,97 +78,114 @@ describe("room lifecycle", () => {
     expect(run(state, { type: "start", playerId: "p2" }).error).toMatch(/Unknown player/);
     state = seatFour(state);
     expect(run(state, { type: "start", playerId: "p2" }).error).toMatch(/host/);
-    const notReady = run(state, { type: "start", playerId: "p1" });
-    expect(notReady.error).toMatch(/ready/);
+    expect(run(state, { type: "start", playerId: "p1" }).error).toMatch(/ready/);
     const started = startMatch(state);
     expect(started.status).toBe("playing");
-    expect(started.rounds).toHaveLength(8);
-  });
-
-  it("builds deterministic rounds with four options and a valid correct index", () => {
-    const rounds = buildRounds(relayPassages, 1, "ABC123", T0);
-    expect(rounds).toHaveLength(8);
-    expect(buildRounds(relayPassages, 1, "ABC123", T0)).toEqual(rounds);
-    for (const r of rounds) {
-      expect(r.options).toHaveLength(4);
-      expect(new Set(r.options).size).toBe(4);
-      expect(r.options[r.correctIndex]).toBe(relayPassages[r.index].lines[2]);
-    }
+    expect(started.rounds).toHaveLength(1);
+    expect(started.passage).not.toBeNull();
   });
 });
 
-describe("server-authoritative answers", () => {
+describe("turn-based play", () => {
+  it("opens with the host's turn and five unique cards", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const turn = state.rounds[0];
+    expect(turn.playerId).toBe("p1");
+    expect(turn.options).toHaveLength(5);
+    expect(new Set(turn.options).size).toBe(5);
+    expect(turn.options[turn.correctIndex]).toBe(state.passage!.lines[1]);
+  });
+
+  it("fits a verse on a correct answer and passes the turn", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const turn = state.rounds[0];
+    const result = run(state, {
+      type: "answer",
+      playerId: "p1",
+      roundId: turn.id,
+      optionIndex: turn.correctIndex,
+    });
+    expect(result.state.players.find((player) => player.id === "p1")!.fits).toBe(1);
+    expect(result.state.lineIndex).toBe(2);
+    expect(result.state.rounds.at(-1)!.playerId).toBe("p2");
+    expect(result.events.some((event) => event.type === "round:reveal")).toBe(true);
+  });
+
+  it("passes the turn without revealing the line after a miss", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const turn = state.rounds[0];
+    const result = run(state, {
+      type: "answer",
+      playerId: "p1",
+      roundId: turn.id,
+      optionIndex: (turn.correctIndex + 1) % 5,
+    });
+    expect(result.state.lineIndex).toBe(1);
+    expect(result.state.players.find((player) => player.id === "p1")!.fits).toBe(0);
+    expect(result.state.rounds.at(-1)!.playerId).toBe("p2");
+    expect(result.events.some((event) => event.type === "round:reveal")).toBe(false);
+  });
+
+  it("reveals and advances when every player has missed", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const line = state.lineIndex;
+    for (const id of ["p1", "p2", "p3", "p4"]) {
+      const turn = state.rounds[state.currentRoundIndex];
+      state = run(state, {
+        type: "answer",
+        playerId: id,
+        roundId: turn.id,
+        optionIndex: (turn.correctIndex + 1) % 5,
+      }).state;
+    }
+    expect(state.lineIndex).toBe(line + 1);
+    expect(state.missedThisLine).toEqual([]);
+  });
+
+  it("rejects answers out of turn", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const turn = state.rounds[0];
+    expect(
+      run(state, { type: "answer", playerId: "p2", roundId: turn.id, optionIndex: 0 }).error,
+    ).toMatch(/turn/i);
+  });
+
   it("uses the server clock for receivedAt and ignores client-supplied timing", () => {
     let { state } = setup();
     state = startMatch(seatFour(state));
-    const malicious = { type: "answer", playerId: "p1", roundId: state.rounds[0].id, optionIndex: 0, receivedAt: 0, score: 9999 };
+    const turn = state.rounds[0];
+    const malicious = {
+      type: "answer",
+      playerId: "p1",
+      roundId: turn.id,
+      optionIndex: 0,
+      receivedAt: 0,
+      score: 9999,
+    };
     const result = applyCommand(state, malicious as RelayCommand, ctx(T0 + 1234));
     const answer = result.state.rounds[0].answers[0];
     expect(answer.receivedAt).toBe(T0 + 1234);
     expect(answer).not.toHaveProperty("score");
-    expect(result.events.some((e) => e.type === "answer:accepted")).toBe(true);
   });
 
-  it("rejects unknown players, stale roundIds and duplicate answers", () => {
-    let { state } = setup();
-    state = startMatch(seatFour(state));
-    const id = state.rounds[0].id;
-    expect(run(state, { type: "answer", playerId: "ghost", roundId: id, optionIndex: 0 }).error).toMatch(/Unknown/);
-    expect(run(state, { type: "answer", playerId: "p1", roundId: "stale", optionIndex: 0 }).error).toMatch(/not active/);
-    const once = run(state, { type: "answer", playerId: "p1", roundId: id, optionIndex: 0 });
-    expect(run(once.state, { type: "answer", playerId: "p1", roundId: id, optionIndex: 1 }).events).toHaveLength(0);
-  });
-
-  it("computes deltas server-side at reveal and advances the round", () => {
-    let { state } = setup();
-    state = startMatch(seatFour(state));
-    const round = state.rounds[0];
-    const correct = round.correctIndex;
-    state = run(state, { type: "answer", playerId: "p1", roundId: round.id, optionIndex: correct }, T0 + 500).state;
-    state = run(state, { type: "answer", playerId: "p2", roundId: round.id, optionIndex: (correct + 1) % 4 }, T0 + 800).state;
-    expect(run(state, { type: "reveal", playerId: "p2", roundId: round.id }).error).toMatch(/host/);
-
-    const result = run(state, { type: "reveal", playerId: "p1", roundId: round.id }, T0 + 1000);
-    const reveal = result.events.find((e) => e.type === "round:reveal")!;
-    expect(reveal.type).toBe("round:reveal");
-    if (reveal.type !== "round:reveal") throw new Error("unreachable");
-    const p1 = reveal.deltas.find((d) => d.playerId === "p1")!;
-    const p2 = reveal.deltas.find((d) => d.playerId === "p2")!;
-    expect(p1.correct).toBe(true);
-    expect(p1.points).toBeGreaterThan(100);
-    expect(p2.points).toBe(-30);
-    expect(result.state.currentRoundIndex).toBe(1);
-    expect(result.events.some((e) => e.type === "round:start")).toBe(true);
-  });
-
-  it("auto-reveals when all four players answer", () => {
-    let { state } = setup();
-    state = startMatch(seatFour(state));
-    const round = state.rounds[0];
-    let result = applyCommand(state, { type: "answer", playerId: "p1", roundId: round.id, optionIndex: round.correctIndex }, ctx(T0));
-    for (const p of state.players.slice(1)) {
-      result = applyCommand(result.state, { type: "answer", playerId: p.id, roundId: round.id, optionIndex: 0 }, ctx(T0));
-    }
-    expect(result.events.some((e) => e.type === "round:reveal")).toBe(true);
-    expect(result.state.currentRoundIndex).toBe(1);
-  });
-
-  it("ends the match after the last round and supports rematch", () => {
+  it("ends when the passage is exhausted and supports rematch", () => {
     let { state } = setup();
     state = startMatch(seatFour(state));
     let final = state;
     while (final.status === "playing") {
-      const round = final.rounds[final.currentRoundIndex];
-      const result = applyCommand(final, { type: "reveal", playerId: "p1", roundId: round.id }, ctx(T0));
-      final = result.state;
-      if (result.events.some((e) => e.type === "match:end")) break;
+      const turn = final.rounds[final.currentRoundIndex];
+      final = applyCommand(final, { type: "reveal", playerId: "p1", roundId: turn.id }, shortCtx(T0)).state;
     }
     expect(final.status).toBe("finished");
-    expect(final.currentRoundIndex).toBe(7);
     const reset = run(final, { type: "rematch", playerId: "p1" });
     expect(reset.state.status).toBe("waiting");
-    expect(reset.state.players.every((p) => p.score === 0 && !p.ready)).toBe(true);
+    expect(reset.state.players.every((player) => player.fits === 0 && !player.ready)).toBe(true);
     expect(reset.state.seed).toBe(state.seed + 1);
-    expect(reset.events.some((e) => e.type === "match:reset")).toBe(true);
+    expect(reset.events.some((event) => event.type === "match:reset")).toBe(true);
   });
 });

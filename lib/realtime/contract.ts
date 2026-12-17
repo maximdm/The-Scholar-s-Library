@@ -31,7 +31,7 @@ export const RelayCommandSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("ready"), playerId: z.string().min(1), ready: z.boolean() }),
   z.object({ type: z.literal("start"), playerId: z.string().min(1) }),
-  z.object({ type: z.literal("answer"), playerId: z.string().min(1), roundId: z.string().min(1), optionIndex: z.number().int().min(0).max(3) }),
+  z.object({ type: z.literal("answer"), playerId: z.string().min(1), roundId: z.string().min(1), optionIndex: z.number().int().min(0).max(4) }),
   z.object({ type: z.literal("reveal"), playerId: z.string().min(1), roundId: z.string().min(1) }),
   z.object({ type: z.literal("rematch"), playerId: z.string().min(1) }),
 ]);
@@ -61,8 +61,10 @@ export const RelayEventSchema = z.discriminatedUnion("type", [
     roundId: z.string().min(1),
     index: z.number().int().nonnegative(),
     total: z.number().int().positive(),
-    lines: z.array(z.string()).min(2),
-    options: z.array(z.string()).length(4),
+    lines: z.array(z.string()).min(1),
+    options: z.array(z.string()).length(5),
+    /** Whose turn it is. */
+    playerId: z.string().min(1),
     startedAt: z.number().int(),
   }),
   z.object({
@@ -78,7 +80,7 @@ export const RelayEventSchema = z.discriminatedUnion("type", [
     ...BaseEvent,
     type: z.literal("round:reveal"),
     roundId: z.string().min(1),
-    correctIndex: z.number().int().min(0).max(3),
+    correctIndex: z.number().int().min(0).max(4),
     source: z.string(),
     deltas: z.array(z.object({ playerId: z.string(), points: z.number().int(), correct: z.boolean() })),
     leaderboard: z.array(z.object({ playerId: z.string(), name: z.string(), score: z.number().int(), streak: z.number().int() })),
