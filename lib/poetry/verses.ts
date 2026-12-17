@@ -24,6 +24,8 @@ export type VerseChoice = "right-place" | "right-poem" | "wrong-poem";
 
 export interface MashupEntry {
   text: string;
+  /** The line that should have come next, shown in parentheses after a miss. */
+  correctText: string;
   poemId: string;
   poemTitle: string;
   choice: VerseChoice;
@@ -104,22 +106,19 @@ export function mashupTitle(poemTitle: string, accuracy: number): string {
   return `${poemTitle}: ${label}`;
 }
 
-const CHOICE_LABEL: Record<VerseChoice, string> = {
-  "right-place": "right place",
-  "right-poem": "right poem, wrong place",
-  "wrong-poem": "wrong poem",
-};
+/** The player's poem: their pick, with the real next line in parentheses after a miss. */
+export function mashupLine(entry: MashupEntry): string {
+  if (entry.choice === "right-place" || !entry.correctText) return entry.text;
+  return `${entry.text} (${entry.correctText})`;
+}
 
 export function mashupText(input: { title: string; accuracy: number; entries: MashupEntry[] }): string {
   const correct = input.entries.filter((entry) => entry.choice === "right-place").length;
-  const lines = [
+  return [
     input.title,
     `Accuracy: ${input.accuracy}% (${correct} / ${input.entries.length} lines in the right place)`,
     "",
-    ...input.entries.map(
-      (entry, index) => `${index + 1}. ${entry.text}  [${entry.poemTitle} · ${CHOICE_LABEL[entry.choice]}]`,
-    ),
+    ...input.entries.map(mashupLine),
     "",
-  ];
-  return lines.join("\n");
+  ].join("\n");
 }

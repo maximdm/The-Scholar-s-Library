@@ -78,16 +78,30 @@ describe("accuracy and mashup", () => {
     expect(mashupTitle("The Odyssey", 10)).toContain("A Glorious Mess");
   });
 
-  it("writes the mashup with sources and choices", () => {
+  it("writes the player's poem with the right verse in parentheses", () => {
     const text = mashupText({
       title: "T",
       accuracy: 50,
       entries: [
-        { text: "A line", poemId: "inferno", poemTitle: "Inferno", choice: "wrong-poem" },
+        {
+          text: "A line",
+          correctText: "The real line",
+          poemId: "inferno",
+          poemTitle: "Inferno",
+          choice: "wrong-poem",
+        },
+        {
+          text: "Right line",
+          correctText: "Right line",
+          poemId: "odyssey",
+          poemTitle: "The Odyssey",
+          choice: "right-place",
+        },
       ],
     });
-    expect(text).toContain("A line");
-    expect(text).toContain("Inferno");
+    expect(text).toContain("A line (The real line)");
+    expect(text).toContain("Right line");
+    expect(text).not.toContain("Right line (Right line)");
     expect(text).toContain("50%");
   });
 });

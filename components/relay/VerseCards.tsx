@@ -102,7 +102,13 @@ export function VerseCards() {
     setSelected(option);
     setEntries((previous) => [
       ...previous,
-      { text: option.text, poemId: option.poemId, poemTitle: option.poemTitle, choice },
+      {
+        text: option.text,
+        correctText: correctLine ?? "",
+        poemId: option.poemId,
+        poemTitle: option.poemTitle,
+        choice,
+      },
     ]);
   }
 
@@ -234,14 +240,14 @@ export function VerseCards() {
 
               <ol
                 aria-label="Your mashup"
-                className="max-h-64 space-y-1 overflow-y-auto rounded-lg bg-ink-deep p-4 font-body text-sm"
+                className="max-h-64 space-y-1.5 overflow-y-auto rounded-lg bg-ink-deep p-4 font-body text-sm"
               >
                 {entries.map((entry, index) => (
-                  <li key={`${entry.text}-${index}`} className="flex gap-2">
-                    <span aria-hidden="true" className={`shrink-0 ${CHOICE_TONE[entry.choice]}`}>
-                      {entry.choice === "right-place" ? "✓" : entry.choice === "right-poem" ? "◐" : "✗"}
-                    </span>
-                    <span className="text-parchment">{entry.text}</span>
+                  <li key={`${entry.text}-${index}`} className="text-parchment">
+                    {entry.text}
+                    {entry.choice !== "right-place" && entry.correctText && (
+                      <span className="italic text-outline"> ({entry.correctText})</span>
+                    )}
                   </li>
                 ))}
               </ol>
