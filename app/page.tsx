@@ -21,7 +21,7 @@ const surfaces = [
   },
   {
     href: "/multiplayer",
-    glyph: "⇄",
+    glyph: "❦",
     title: "Verse Relay",
     hint: "4 players",
     description: "Race up to three friends in real time, or practise whole poems solo.",

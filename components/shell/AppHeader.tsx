@@ -5,7 +5,7 @@ const links = [
   { href: "/", label: "Home", glyph: "◈", description: "Front page: continue a scenario and browse the four surfaces." },
   { href: "/campaign", label: "Library", glyph: "▤", description: "Campaigns and scenarios: play rounds and finales." },
   { href: "/atlas", label: "Atlas", glyph: "❖", description: "Long-form articles, the concept graph and the map." },
-  { href: "/multiplayer", label: "Verse Relay", glyph: "⇄", description: "Four-player verse race, plus solo verses practice." },
+  { href: "/multiplayer", label: "Verse Relay", glyph: "❦", description: "Four-player verse race, plus solo verses practice." },
   { href: "/collage", label: "Collage", glyph: "▦", description: "Arrange quote cards into a collage. Unscored and untimed." },
 ];
 
@@ -52,10 +52,10 @@ export function AppHeader() {
               <Link
                 href={link.href}
                 title={link.description}
-                className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 font-label text-[11px] text-faded hover:text-gold focus-visible:text-gold"
+                className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-center font-label text-[10px] leading-tight text-faded hover:text-gold focus-visible:text-gold"
               >
                 <span aria-hidden="true" className="text-base leading-none">{link.glyph}</span>
-                {link.label}
+                <span className="whitespace-nowrap">{link.label}</span>
               </Link>
             </li>
           ))}
