@@ -461,6 +461,32 @@ export const people: Person[] = [
     region: "europe", school: "Rationalism", aliases: ["Wolff"],
     sourceRef: "wolff-discursus-praeliminaris", reviewedAt: "2026-12-17",
   },
+  // The Empiricists (Enlightenment Salon)
+  {
+    id: "bacon", name: "Francis Bacon", lifespan: "1561–1626", era: "early-modern",
+    region: "europe", school: "Empiricism", aliases: ["Bacon", "Lord Verulam"],
+    sourceRef: "bacon-novum-organum-i-3", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "locke", name: "John Locke", lifespan: "1632–1704", era: "enlightenment",
+    region: "europe", school: "Empiricism", aliases: ["Locke"],
+    sourceRef: "locke-essay-ii-1-2", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "berkeley", name: "George Berkeley", lifespan: "1685–1753", era: "enlightenment",
+    region: "europe", school: "Empiricism", aliases: ["Berkeley", "Bishop Berkeley"],
+    sourceRef: "berkeley-principles-3", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "hume", name: "David Hume", lifespan: "1711–1776", era: "enlightenment",
+    region: "europe", school: "Empiricism", aliases: ["Hume"],
+    sourceRef: "hume-enquiry-10", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "thomas-reid", name: "Thomas Reid", lifespan: "1710–1796", era: "enlightenment",
+    region: "europe", school: "Common Sense", aliases: ["Reid"],
+    sourceRef: "reid-inquiry-introduction-7", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "the-empiricists",
+    title: "Keeper of Experience",
+    card: {
+      imageSrc: "/images/rewards/the-empiricists.svg",
+      alt: "A gold eye above an open book, above the letter E.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "the-rationalists",
     title: "Keeper of the Clear Idea",
     card: {

@@ -347,7 +347,10 @@ person records for all six roster members.
 
 **The Rationalists** (2026-12-17) opened Enlightenment Salon: eight translated lines from
 Descartes (two), Spinoza (two), Leibniz (two), Malebranche and Wolff, with person records for the
-whole roster. Fifteen scenarios are implemented.
+whole roster.
+
+**The Empiricists** (2026-12-17) followed: eight lines from Bacon (two), Locke (two), Berkeley,
+Hume (two) and Reid, with person records for all five. Sixteen scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit
