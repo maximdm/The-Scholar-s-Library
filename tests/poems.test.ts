@@ -18,7 +18,7 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("inferno")!.sections).toHaveLength(34);
     expect(byId.get("othello")!.sections).toHaveLength(15);
     expect(byId.get("gilgamesh")!.sections.length).toBeGreaterThan(0);
-    expect(byId.get("eminescu-letter-iii")!.sections).toHaveLength(10);
+    expect(byId.get("eminescu-letter-iii")!.sections).toHaveLength(12);
   });
 
   it("keeps Inferno cantos in order", () => {

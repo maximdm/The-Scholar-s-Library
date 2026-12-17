@@ -11,7 +11,7 @@
  *   pg1001.txt   Divine Comedy: Hell (Longfellow, 1867)
  *   pg1531.txt   Othello (Shakespeare)
  *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
- *   eminescu-scrisoarea-iii.wiki  Scrisoarea III (Romanian Wikisource raw wikitext)
+ *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
  */
@@ -242,50 +242,63 @@ function parseGilgamesh(lines) {
 
 /* ------------------------------------------------------------------ Eminescu */
 
-const ROMAN_OUT = [
-  [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"],
-  [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
-];
+const HTML_ENTITIES = {
+  "&nbsp;": " ",
+  "&amp;": "&",
+  "&quot;": '"',
+  "&#039;": "'",
+  "&ndash;": "–",
+  "&mdash;": "—",
+  "&ldquo;": "“",
+  "&rdquo;": "”",
+  "&lsquo;": "‘",
+  "&rsquo;": "’",
+};
 
-function numberToRoman(value) {
-  let number = value;
-  let out = "";
-  for (const [amount, glyph] of ROMAN_OUT) {
-    while (number >= amount) {
-      number -= amount;
-      out += glyph;
-    }
-  }
-  return out;
+function decodeEntities(text) {
+  let out = text;
+  for (const [entity, value] of Object.entries(HTML_ENTITIES)) out = out.split(entity).join(value);
+  return out.replace(/&[a-z]+;/g, " ");
 }
 
-/** Romanian Wikisource wikitext: <poem> with stanza breaks as blank lines. */
-function parseEminescu(lines) {
-  const start = lines.findIndex((line) => line.includes("<poem>"));
-  const end = lines.findIndex((line) => line.includes("</poem>"));
-  if (start < 0 || end < 0) throw new Error("eminescu: poem tags not found");
-
-  const stanzas = [];
-  let current = [];
-  for (let index = start; index < end; index += 1) {
-    const line = cleanLine(lines[index].replace("<poem>", ""));
-    if (!line) {
-      if (current.length) {
-        stanzas.push(current);
-        current = [];
-      }
-      continue;
-    }
-    if (/^\{\{/.test(line) || /^\[\[/.test(line)) continue;
-    current.push(line);
+function chunkSections(lines, size = 24) {
+  const sections = [];
+  for (let index = 0; index < lines.length; index += size) {
+    const chunk = lines.slice(index, index + size);
+    sections.push({
+      id: `eminescu-letter-iii-lines-${index + 1}-${index + chunk.length}`,
+      title: `Lines ${index + 1}–${index + chunk.length}`,
+      lines: chunk,
+    });
   }
-  if (current.length) stanzas.push(current);
+  return sections;
+}
 
-  return stanzas.map((stanza, index) => ({
-    id: `eminescu-letter-iii-stanza-${index + 1}`,
-    title: `Stanza ${numberToRoman(index + 1)}`,
-    lines: stanza,
-  }));
+/**
+ * English Wikisource HTML of the Third Epistle, translated by Petre Grimm
+ * (Poems, 1938). Lines are separated by <br> inside transcluded <p> blocks;
+ * footnotes start with an up-arrow.
+ */
+function parseEminescu(lines) {
+  let html = lines.join("\n");
+  const start = html.indexOf("THIRD EPISTLE");
+  const end = html.indexOf("Retrieved from");
+  if (start < 0) throw new Error("eminescu: text not found");
+  html = html.slice(start, end >= 0 ? end : html.length);
+
+  const poemLines = [];
+  for (const chunk of html.split(/<\/p>/i)) {
+    const group = decodeEntities(chunk.replace(/<br[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "))
+      .split("\n")
+      .map((line) => line.replace(/[ \t]+/g, " ").trim())
+      .filter((line) => line && !line.startsWith(".mw-parser-output") && line !== "THIRD EPISTLE");
+    for (const line of group) {
+      if (/^↑/.test(line)) return chunkSections(poemLines);
+      if (/^\d+$/.test(line)) continue;
+      poemLines.push(line.replace(/\s*\[\s*\d+\s*\]/g, ""));
+    }
+  }
+  return chunkSections(poemLines);
 }
 
 /* --------------------------------------------------------------------- main */
@@ -337,12 +350,13 @@ const poems = [
       id: "eminescu-letter-iii",
       title: "Scrisoarea III (Letter III)",
       author: "Mihai Eminescu",
-      language: "Romanian",
+      translator: "Petre Grimm",
+      translationYear: 1938,
       rightsStatus: "public-domain",
-      sourceRef: "eminescu-scrisoarea-iii-ro-wikisource",
+      sourceRef: "eminescu-scrisoarea-iii-grimm-1938",
       reviewedAt: "2026-12-17",
     },
-    sections: parseEminescu(readText("eminescu-scrisoarea-iii.wiki")),
+    sections: parseEminescu(readText("eminescu-third-epistle.html")),
   },
   {
     file: "gilgamesh.json",
