@@ -353,7 +353,11 @@ whole roster.
 Hume (two) and Reid, with person records for all five.
 
 **The Salon** (2026-12-17) added Voltaire (two), Rousseau (two), Montesquieu, Diderot, Condorcet
-and Wollstonecraft, with person records for the whole roster. Seventeen scenarios are implemented.
+and Wollstonecraft, with person records for the whole roster.
+
+**The Critical Turn** (2026-12-17) completed Enlightenment Salon: eight lines from Kant (three),
+Hamann, Herder, Mendelssohn, Lessing and Fichte, with person records for all six. Eighteen
+scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit

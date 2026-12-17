@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "the-critical-turn",
+    title: "Keeper of the Limits",
+    card: {
+      imageSrc: "/images/rewards/the-critical-turn.svg",
+      alt: "A gold boundary line between a star and a compass, above the letter C.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "the-salon",
     title: "Keeper of the Conversation",
     card: {

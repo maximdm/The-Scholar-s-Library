@@ -523,6 +523,37 @@ export const people: Person[] = [
     region: "europe", aliases: ["Wollstonecraft"],
     sourceRef: "wollstonecraft-vindication", reviewedAt: "2026-12-17",
   },
+  // The Critical Turn (Enlightenment Salon)
+  {
+    id: "kant", name: "Immanuel Kant", lifespan: "1724–1804", era: "enlightenment",
+    region: "europe", school: "German Idealism", aliases: ["Kant"],
+    sourceRef: "kant-kritik-praktische-vernunft", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "hamann", name: "Johann Georg Hamann", lifespan: "1730–1788", era: "enlightenment",
+    region: "europe", aliases: ["Hamann", "the Magus of the North"],
+    sourceRef: "hamann-aesthetica-in-nuce", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "herder", name: "Johann Gottfried Herder", lifespan: "1744–1803", era: "enlightenment",
+    region: "europe", aliases: ["Herder"], sourceRef: "herder-ideen-zur-philosophie",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "mendelssohn", name: "Moses Mendelssohn", lifespan: "1729–1786", era: "enlightenment",
+    region: "europe", school: "Jewish Enlightenment", aliases: ["Mendelssohn"],
+    sourceRef: "mendelssohn-jerusalem", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "lessing", name: "Gotthold Ephraim Lessing", lifespan: "1729–1781", era: "enlightenment",
+    region: "europe", aliases: ["Lessing"], sourceRef: "lessing-eine-duplik",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "fichte", name: "Johann Gottlieb Fichte", lifespan: "1762–1814", era: "enlightenment",
+    region: "europe", school: "German Idealism", aliases: ["Fichte"],
+    sourceRef: "fichte-wissenschaftslehre-1794", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {
