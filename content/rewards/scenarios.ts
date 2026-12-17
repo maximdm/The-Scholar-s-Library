@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "the-linguistic-turn",
+    title: "Keeper of the Sentence",
+    card: {
+      imageSrc: "/images/rewards/the-linguistic-turn.svg",
+      alt: "Gold quotation marks around a logical turnstile, above the letter L.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "useful-minds",
     title: "Keeper of Consequences",
     card: {

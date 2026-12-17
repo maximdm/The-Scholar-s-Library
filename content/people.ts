@@ -653,6 +653,42 @@ export const people: Person[] = [
     school: "Pragmatism", aliases: ["Dewey"], sourceRef: "dewey-democracy-and-education",
     reviewedAt: "2026-12-17",
   },
+  // The Linguistic Turn (The 20th Century)
+  {
+    id: "frege", name: "Gottlob Frege", lifespan: "1848–1925", era: "modern",
+    region: "europe", school: "Logicism", aliases: ["Frege"],
+    sourceRef: "frege-uber-begriff-und-gegenstand", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "russell", name: "Bertrand Russell", lifespan: "1872–1970", era: "modern",
+    region: "europe", school: "Analytic philosophy", aliases: ["Russell"],
+    sourceRef: "russell-philosophy-of-logical-atomism", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "wittgenstein", name: "Ludwig Wittgenstein", lifespan: "1889–1951", era: "modern",
+    region: "europe", school: "Analytic philosophy", aliases: ["Wittgenstein"],
+    sourceRef: "wittgenstein-tractatus-5-6", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "carnap", name: "Rudolf Carnap", lifespan: "1891–1970", era: "modern",
+    region: "europe", school: "Logical positivism", aliases: ["Carnap"],
+    sourceRef: "carnap-logical-syntax", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "quine", name: "Willard Van Orman Quine", lifespan: "1908–2000", era: "modern",
+    school: "Analytic philosophy", aliases: ["W. V. O. Quine", "Quine"],
+    sourceRef: "quine-two-dogmas", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "austin", name: "J. L. Austin", lifespan: "1911–1960", era: "modern",
+    region: "europe", school: "Ordinary language philosophy", aliases: ["John Langshaw Austin"],
+    sourceRef: "austin-how-to-do-things-with-words", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "kripke", name: "Saul Kripke", lifespan: "1940–2022", era: "modern",
+    school: "Analytic philosophy", aliases: ["Kripke"], sourceRef: "kripke-naming-and-necessity",
+    reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

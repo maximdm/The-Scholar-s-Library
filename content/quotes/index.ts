@@ -20,6 +20,7 @@ import { theCriticalTurnQuotes } from "./the-critical-turn";
 import { germanIdealismQuotes } from "./german-idealism";
 import { mastersOfSuspicionQuotes } from "./masters-of-suspicion";
 import { usefulMindsQuotes } from "./useful-minds";
+import { theLinguisticTurnQuotes } from "./the-linguistic-turn";
 
 /** All shipped quotes. Content-integrity tests validate this aggregate. */
 export const allQuotes: Quote[] = [
@@ -44,6 +45,7 @@ export const allQuotes: Quote[] = [
   ...germanIdealismQuotes,
   ...mastersOfSuspicionQuotes,
   ...usefulMindsQuotes,
+  ...theLinguisticTurnQuotes,
 ];
 
 export { fakeItems } from "./fakes";

@@ -366,8 +366,11 @@ records for the whole roster.
 (two), Stirner, Proudhon and Bakunin, with person records for all seven.
 
 **Useful Minds** (2026-12-17) completed The Long 19th Century: eight lines from Bentham, Mill
-(two), Comte, Spencer, Peirce, William James and Dewey, one for every roster member. Twenty-one
-scenarios are implemented.
+(two), Comte, Spencer, Peirce, William James and Dewey, one for every roster member.
+
+**The Linguistic Turn** (2026-12-17) opened The 20th Century: eight lines from Frege, Russell,
+Wittgenstein (two), Carnap, Quine, Austin and Kripke, with person records for all seven.
+Twenty-two scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit
