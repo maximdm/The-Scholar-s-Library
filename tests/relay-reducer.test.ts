@@ -22,10 +22,10 @@ const roundStart = (id: string, index: number) =>
     lines: ["one", "two"], options: ["a", "b", "c", "d", "e"], playerId: "p1", startedAt: 1000,
   });
 
-const answer = (roundId: string, playerId: string, optionIndex = 0) =>
+const answer = (roundId: string, playerId: string, optionIndex = 0, correct = true) =>
   event({
     type: "answer:accepted", eventId: `an-${roundId}-${playerId}`, roundId,
-    playerId, optionIndex, receivedAt: 1200, order: 0,
+    playerId, optionIndex, correct, receivedAt: 1200, order: 0,
   });
 
 const reveal = (roundId: string) =>

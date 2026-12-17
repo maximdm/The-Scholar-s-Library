@@ -155,6 +155,17 @@ export function RelayRoom({ code }: { code: string }) {
               >
                 {isMyTurn ? "Your turn" : `${turnPlayer?.name ?? "Someone"}'s turn`}
               </p>
+              {view.lastAttempt && (
+                <span
+                  className={`ml-2 font-label text-[11px] ${
+                    view.lastAttempt.correct ? "text-green" : "text-rose"
+                  }`}
+                >
+                  {view.players.find((player) => player.id === view.lastAttempt!.playerId)?.name ??
+                    "Player"}{" "}
+                  {view.lastAttempt.correct ? "✓" : "✗"}
+                </span>
+              )}
               <div className="mx-auto mt-4 h-px w-16 bg-gold-leaf" aria-hidden="true" />
               <div className="mt-6 space-y-2 font-body text-xl italic leading-relaxed text-parchment">
                 {round.lines.map((line, i) => <p key={i}>{line}</p>)}

@@ -47,6 +47,7 @@ export function hydrateEventsFromState(state: RoomState): RelayEvent[] {
         roundId: round.id,
         playerId: answer.playerId,
         optionIndex: answer.optionIndex,
+        correct: answer.optionIndex === round.correctIndex,
         receivedAt: answer.receivedAt,
         order: answer.order,
       });

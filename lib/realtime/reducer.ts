@@ -52,6 +52,8 @@ export interface RelayView {
   leaderboard: RelayLeaderRow[];
   round: RelayViewRound | null;
   lastReveal: RelayLastReveal | null;
+  /** The most recent pick, for the small ✓/✗ beside the turn indicator. */
+  lastAttempt: { playerId: string; correct: boolean } | null;
   seenEventIds: string[];
   lastRoundIndex: number;
 }
@@ -65,6 +67,7 @@ export function emptyRelayView(code: string): RelayView {
     leaderboard: [],
     round: null,
     lastReveal: null,
+    lastAttempt: null,
     seenEventIds: [],
     lastRoundIndex: -1,
   };
@@ -112,6 +115,7 @@ export function applyRelayEvent(view: RelayView, event: RelayEvent): RelayView {
       if (base.round.answers.some((a) => a.playerId === event.playerId)) return base;
       return {
         ...base,
+        lastAttempt: { playerId: event.playerId, correct: event.correct },
         round: {
           ...base.round,
           answers: [...base.round.answers, { playerId: event.playerId, optionIndex: event.optionIndex }],
@@ -149,6 +153,7 @@ export function applyRelayEvent(view: RelayView, event: RelayEvent): RelayView {
         leaderboard: [],
         round: null,
         lastReveal: null,
+        lastAttempt: null,
         lastRoundIndex: -1,
       };
 

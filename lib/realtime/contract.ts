@@ -73,6 +73,7 @@ export const RelayEventSchema = z.discriminatedUnion("type", [
     roundId: z.string().min(1),
     playerId: z.string(),
     optionIndex: z.number().int(),
+    correct: z.boolean(),
     receivedAt: z.number().int(),
     order: z.number().int().nonnegative(),
   }),

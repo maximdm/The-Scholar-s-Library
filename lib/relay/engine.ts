@@ -366,6 +366,7 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
         roundId: round.id,
         playerId: player.id,
         optionIndex: answer.optionIndex,
+        correct,
         receivedAt: answer.receivedAt,
         order: answer.order,
       };
