@@ -343,7 +343,11 @@ solo five-card format, with steals on a miss and the most fitted verses winning.
 
 **Faith, Power & the City** (2026-12-17) completed Renaissance & Reformation: eight translated
 lines from Machiavelli (two), Luther (two, one reported), Calvin (two), Bodin and Grotius, with
-person records for all six roster members. Fourteen scenarios are implemented.
+person records for all six roster members.
+
+**The Rationalists** (2026-12-17) opened Enlightenment Salon: eight translated lines from
+Descartes (two), Spinoza (two), Leibniz (two), Malebranche and Wolff, with person records for the
+whole roster. Fifteen scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit

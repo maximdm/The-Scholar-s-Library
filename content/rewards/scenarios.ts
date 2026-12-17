@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "the-rationalists",
+    title: "Keeper of the Clear Idea",
+    card: {
+      imageSrc: "/images/rewards/the-rationalists.svg",
+      alt: "A gold geometric diagram of a circle and triangle, above the letter R.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "faith-power-and-the-city",
     title: "Keeper of the Seal",
     card: {

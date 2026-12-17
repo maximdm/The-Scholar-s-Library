@@ -435,6 +435,32 @@ export const people: Person[] = [
     region: "europe", aliases: ["Grotius", "Hugo de Groot"],
     sourceRef: "grotius-de-iure-belli-ac-pacis-prolegomena-11", reviewedAt: "2026-12-17",
   },
+  // The Rationalists (Enlightenment Salon)
+  {
+    id: "descartes", name: "René Descartes", lifespan: "1596–1650", era: "enlightenment",
+    region: "europe", school: "Rationalism", aliases: ["Cartesius", "Descartes"],
+    sourceRef: "descartes-discours-iv", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "spinoza", name: "Baruch Spinoza", lifespan: "1632–1677", era: "enlightenment",
+    region: "europe", school: "Rationalism", aliases: ["Benedictus de Spinoza", "Spinoza"],
+    sourceRef: "spinoza-ethica-v-23", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "leibniz", name: "Gottfried Wilhelm Leibniz", lifespan: "1646–1716", era: "enlightenment",
+    region: "europe", school: "Rationalism", aliases: ["Leibniz"],
+    sourceRef: "leibniz-monadology-32", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "malebranche", name: "Nicolas Malebranche", lifespan: "1638–1715", era: "enlightenment",
+    region: "europe", school: "Rationalism", aliases: ["Malebranche"],
+    sourceRef: "malebranche-recherche-iii-2-6", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "wolff", name: "Christian Wolff", lifespan: "1679–1754", era: "enlightenment",
+    region: "europe", school: "Rationalism", aliases: ["Wolff"],
+    sourceRef: "wolff-discursus-praeliminaris", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {
