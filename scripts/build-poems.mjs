@@ -213,7 +213,8 @@ function parseOthello(lines) {
     }
     if (!speaking) continue;
     if (/^\d+$/.test(text)) continue;
-    current.lines.push(text);
+    const line = text.replace(/\[[^\]]*\]/g, "").trim();
+    if (line) current.lines.push(line);
   }
   if (current?.lines.length) sections.push(current);
   return sections;
@@ -299,6 +300,7 @@ function parseBeowulf(lines) {
     const line = text
       .replace(/\{\w+\}/g, "")
       .replace(/\[\d+\]/g, "")
+      .replace(/[\[\]]/g, "")
       .trim();
     if (line) current.lines.push(line);
   }
@@ -339,12 +341,20 @@ function parseTain(lines) {
     if (!current) continue;
     if (!text) continue;
     if (/^\[Illustration/.test(text)) continue;
-    const line = text
-      .replace(/\[W\.\d+\.\]/g, "")
-      .replace(/\[LL\.fo\.\d+\]/g, "")
-      .replace(/\[\d+(?:-\d+)?\]/g, "")
-      .trim();
-    if (line) current.lines.push(line);
+    // Variant-reading notes: "[6-6] H. 2. 17." (single [7] markers can start verse).
+    if (/^\[\d+-\d+\]\s/.test(text)) continue;
+    const line = text.replace(/\[[^\]]*\]/g, "").trim();
+    if (!line) continue;
+    // Leftover manuscript sigla from notes without a bracket marker.
+    if (/^(H\.|LU\.|YBL\.|Eg\.|Stowe|Rawl\.|F\. ?[ab]\.|B\. ?M\.|Ash\.|Voss\.|Add\.)/.test(line)) continue;
+    // Notes that mention a witness mid-line are still notes, not verse.
+    if (/(Stowe|LU\.|YBL\.|LL\.|\bEg\.\s*\d|\bH\.\s*\d\.\s*\d)/.test(line)) continue;
+    // Other editorial glosses, kept narrow so verse starting "So…" survives.
+    if (/^(That is, |I\.e\.|Translating |Reading |See page |Cf\. |Inna,)/.test(line)) continue;
+    // Unbalanced brackets are the remains of multi-line editorial notes.
+    if (/[\[\]]/.test(line)) continue;
+    if (/^[.…]+$/.test(line)) continue;
+    current.lines.push(line);
   }
   if (current?.lines.length) sections.push(current);
   return sections;
@@ -383,7 +393,12 @@ function parseMahabharata(lines) {
     if (!text) continue;
     if (speaker.test(text)) continue;
     if (/^\d+$/.test(text)) continue;
-    current.lines.push(text.replace(/\[FN#\d+\]/g, "").trim());
+    current.lines.push(
+      text
+        .replace(/\[FN#\d+\]/g, "")
+        .replace(/[\[\]]/g, "")
+        .trim(),
+    );
   }
   if (current?.lines.length) sections.push(current);
   return sections;
