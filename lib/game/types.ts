@@ -27,6 +27,8 @@ export interface RoundView {
   options: string[];
   correctIndex: number;
   caveat?: string;
+  /** Compact biographical facts shown with the reveal. */
+  facts?: string;
   sourceRef?: string;
 }
 

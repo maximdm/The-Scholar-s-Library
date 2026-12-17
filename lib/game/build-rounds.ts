@@ -1,5 +1,5 @@
 import type { DistractorMode, FakeItem, Person, Quote, ScenarioDef } from "@/lib/content/types";
-import { ERA_LABELS, eraLabel } from "@/lib/content/labels";
+import { ERA_LABELS, eraLabel, regionLabel } from "@/lib/content/labels";
 import { buildDistractorLabels } from "./distractors";
 import { hintFor } from "./hints";
 import type { RoundView } from "./types";
@@ -11,6 +11,18 @@ export const TRIVIA_ROUND_EVERY = 3;
 
 const TRIVIA_CYCLE = ["which-school", "which-era", "who-belongs"] as const;
 type TriviaKind = (typeof TRIVIA_CYCLE)[number];
+
+/** Compact facts for the reveal: what the library knows about a thinker. */
+function factsFor(person: Person | undefined): string | undefined {
+  if (!person) return undefined;
+  const parts = [
+    person.lifespan,
+    person.school,
+    eraLabel(person.era),
+    person.region ? regionLabel(person.region) : undefined,
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(" · ") : undefined;
+}
 
 function cluesFor(quote: Quote, person: Person | undefined, mode: DistractorMode): string[] {
   const clues: string[] = [];
@@ -55,11 +67,12 @@ function buildTriviaRound(input: {
     return {
       ...common,
       quoteId: quote.id,
-      text: subject.name,
+      text: subject.lifespan ? `${subject.name} · ${subject.lifespan}` : subject.name,
       prompt: "Which school is associated with this thinker?",
       options,
       correctIndex: options.indexOf(subject.school),
       caveat: `${subject.name} is associated with ${subject.school}.`,
+      facts: factsFor(subject),
       sourceRef: subject.sourceRef,
       hint: `The school begins with “${subject.school[0]}”.`,
     };
@@ -72,11 +85,13 @@ function buildTriviaRound(input: {
     return {
       ...common,
       quoteId: quote.id,
-      text: person.name,
+      // No lifespan here: it would give the era away.
+      text: person.school ? `${person.name} · ${person.school}` : person.name,
       prompt: "Which era fits this thinker?",
       options,
       correctIndex: options.indexOf(correct),
       caveat: `${person.name} is placed in the ${correct} era. Era labels are orientation only.`,
+      facts: factsFor(person),
       sourceRef: person.sourceRef,
       hint: `The era begins with “${correct[0]}”.`,
     };
@@ -102,6 +117,7 @@ function buildTriviaRound(input: {
     options,
     correctIndex: options.indexOf(outsider.name),
     caveat: `${outsider.name} is not part of ${scenario.title}.`,
+    facts: factsFor(outsider),
     sourceRef: "campaign-registry",
     hint: `The answer is not in ${scenario.title}.`,
   };
@@ -196,6 +212,7 @@ export function buildRounds(
       options,
       correctIndex: options.indexOf(quote.attribution.label),
       caveat: quote.caveat,
+      facts: factsFor(person),
       sourceRef: quote.sourceRef,
       clues,
       // A true fact the player can buy with a hint token.

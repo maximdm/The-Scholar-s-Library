@@ -248,6 +248,9 @@ export function QuizRound({
               — {round!.options[round!.correctIndex]}
             </p>
             {round!.caveat && <p className="font-body text-sm leading-relaxed text-faded">{round!.caveat}</p>}
+            {round!.facts && (
+              <p className="font-label text-[11px] leading-relaxed text-faded">{round!.facts}</p>
+            )}
             {round!.sourceRef && (
               <p className="font-label text-[11px] text-outline">Source: {round!.sourceRef}</p>
             )}

@@ -57,6 +57,7 @@ describe("buildRounds", () => {
     for (const round of withPeople) {
       if (round.kind === "spot-the-fake") continue;
       expect(round.hint, round.roundId).toBeDefined();
+      expect(round.facts, round.roundId).toBeTruthy();
       expect(round.clues ?? []).not.toContain(round.hint);
       expect(round.hint).not.toContain(round.options[round.correctIndex]);
     }
@@ -74,6 +75,7 @@ describe("buildRounds", () => {
       expect(round.options[round.correctIndex]).toBeTruthy();
       expect(round.plain).toBe(true);
       expect(round.caveat).toBeTruthy();
+      expect(round.facts).toBeTruthy();
     }
     const schoolRound = triviaRounds.find((round) => round.kind === "which-school");
     if (schoolRound) {
