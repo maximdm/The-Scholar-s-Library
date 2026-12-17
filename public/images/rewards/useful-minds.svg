@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <rect width="640" height="480" fill="#16130e"/>
+  <rect x="18" y="18" width="604" height="444" fill="none" stroke="#4d4639" stroke-width="2"/>
+  <rect x="28" y="28" width="584" height="424" fill="none" stroke="#e8c176" stroke-width="1" opacity="0.5"/>
+  <g stroke="#e8c176" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 110 v 26"/>
+    <path d="M240 150 h 160"/>
+    <path d="M260 150 l -34 58 M380 150 l 34 58" opacity="0.8"/>
+    <path d="M196 208 a 30 30 0 0 0 60 0 Z" fill="#16130e"/>
+    <path d="M344 208 a 30 30 0 0 0 60 0 Z" fill="#16130e"/>
+    <path d="M320 136 v 84"/>
+    <circle cx="320" cy="300" r="38"/>
+    <path d="M320 262 v 16 M320 322 v 16 M282 300 h 16 M342 300 h 16 M293 273 l 11 11 M336 316 l 11 11 M293 327 l 11 -11 M336 284 l 11 -11" opacity="0.7"/>
+    <path d="M96 96 h 34 M96 96 v 34 M544 96 h -34 M544 96 v 34 M96 384 h 34 M96 384 v -34 M544 384 h -34 M544 384 v -34"/>
+  </g>
+  <text x="320" y="428" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#e9e1d8">U</text>
+</svg>

@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "useful-minds",
+    title: "Keeper of Consequences",
+    card: {
+      imageSrc: "/images/rewards/useful-minds.svg",
+      alt: "A gold balance scale above a gear, above the letter U.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "masters-of-suspicion",
     title: "Keeper of the Hammer",
     card: {

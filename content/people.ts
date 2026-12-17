@@ -617,6 +617,42 @@ export const people: Person[] = [
     school: "Syndicalism", aliases: ["Sorel"], sourceRef: "sorel-reflexions-sur-la-violence",
     reviewedAt: "2026-12-17",
   },
+  // Useful Minds (The Long 19th Century)
+  {
+    id: "bentham", name: "Jeremy Bentham", lifespan: "1748–1832", era: "modern",
+    region: "europe", school: "Utilitarianism", aliases: ["Bentham"],
+    sourceRef: "bentham-fragment-on-government", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "john-stuart-mill", name: "John Stuart Mill", lifespan: "1806–1873", era: "modern",
+    region: "europe", school: "Liberalism", aliases: ["J. S. Mill", "Mill"],
+    sourceRef: "mill-on-liberty", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "comte", name: "Auguste Comte", lifespan: "1798–1857", era: "modern",
+    region: "europe", school: "Positivism", aliases: ["Comte"],
+    sourceRef: "comte-cours-de-philosophie-positive", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "spencer", name: "Herbert Spencer", lifespan: "1820–1903", era: "modern",
+    region: "europe", school: "Evolutionism", aliases: ["Spencer"],
+    sourceRef: "spencer-principles-of-biology", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "peirce", name: "Charles Sanders Peirce", lifespan: "1839–1914", era: "modern",
+    school: "Pragmatism", aliases: ["C. S. Peirce", "Peirce"],
+    sourceRef: "peirce-how-to-make-ideas-clear", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "william-james", name: "William James", lifespan: "1842–1910", era: "modern",
+    school: "Pragmatism", aliases: ["James"],
+    sourceRef: "james-pragmatism", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "dewey", name: "John Dewey", lifespan: "1859–1952", era: "modern",
+    school: "Pragmatism", aliases: ["Dewey"], sourceRef: "dewey-democracy-and-education",
+    reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {
