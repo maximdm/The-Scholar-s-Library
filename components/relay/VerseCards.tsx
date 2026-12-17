@@ -9,7 +9,6 @@ import {
   accuracyPercent,
   buildVerseOptions,
   classifyOption,
-  mashupLine,
   mashupText,
   mashupTitle,
   type MashupEntry,
@@ -27,8 +26,15 @@ const CHOICE_TEXT: Record<VerseChoice, string> = {
 
 const CHOICE_TONE: Record<VerseChoice, string> = {
   "right-place": "text-green",
-  "right-poem": "text-blue",
+  "right-poem": "text-gold",
   "wrong-poem": "text-rose",
+};
+
+/** Faint traffic-light tint for the lines already chosen. */
+const CHOICE_TINT: Record<VerseChoice, string> = {
+  "right-place": "bg-green-container/50",
+  "right-poem": "bg-sand",
+  "wrong-poem": "bg-rose-container/50",
 };
 
 export function VerseCards() {
@@ -273,52 +279,88 @@ export function VerseCards() {
           ) : (
             <div className="mt-5 space-y-3 border-t border-outline-quiet/50 pt-5">
               <div className="space-y-2">
-                <div role="group" aria-label="Poem variant" className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={variant === "mine"}
-                    onClick={() => setVariant("mine")}
-                    className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
-                      variant === "mine"
-                        ? "bg-gold-leaf text-ink-on-gold"
-                        : "bg-wood text-faded hover:text-gold"
-                    }`}
-                  >
-                    Your version
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={variant === "original"}
-                    onClick={() => setVariant("original")}
-                    className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
-                      variant === "original"
-                        ? "bg-gold-leaf text-ink-on-gold"
-                        : "bg-wood text-faded hover:text-gold"
-                    }`}
-                  >
-                    Original
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div role="group" aria-label="Poem variant" className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={variant === "mine"}
+                      onClick={() => setVariant("mine")}
+                      className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
+                        variant === "mine"
+                          ? "bg-gold-leaf text-ink-on-gold"
+                          : "bg-wood text-faded hover:text-gold"
+                      }`}
+                    >
+                      Your version
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={variant === "original"}
+                      onClick={() => setVariant("original")}
+                      className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
+                        variant === "original"
+                          ? "bg-gold-leaf text-ink-on-gold"
+                          : "bg-wood text-faded hover:text-gold"
+                      }`}
+                    >
+                      Original
+                    </button>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void copyMashup()}
+                      disabled={entries.length === 0}
+                      className="rounded-full bg-wood px-3 py-1 font-label text-[11px] text-faded hover:text-gold disabled:opacity-40"
+                    >
+                      {copied ? "Copied!" : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={downloadMashup}
+                      disabled={entries.length === 0}
+                      className="rounded-full bg-wood px-3 py-1 font-label text-[11px] text-faded hover:text-gold disabled:opacity-40"
+                    >
+                      Save
+                    </button>
+                  </div>
                 </div>
 
                 <ol
                   aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
                   className="max-h-56 space-y-1 overflow-y-auto rounded-lg bg-ink-deep p-3 font-body text-base leading-relaxed sm:text-lg"
                 >
-                  {(variant === "mine"
-                    ? [section.lines[0], ...entries.map(mashupLine)]
-                    : section.lines.slice(0, lineIndex + (selected ? 1 : 0))
-                  ).map((line, index, list) => (
-                    <li
-                      key={`${variant}-${index}`}
-                      className={index === list.length - 1 ? "text-parchment" : "text-faded"}
-                    >
-                      {line}
-                    </li>
-                  ))}
+                  {variant === "mine" ? (
+                    <>
+                      <li className="text-faded">{section.lines[0]}</li>
+                      {entries.map((entry, index) => (
+                        <li
+                          key={`mine-${index}`}
+                          className={`rounded px-1 ${CHOICE_TINT[entry.choice]}`}
+                        >
+                          {entry.text}
+                          {entry.choice !== "right-place" && entry.correctText && (
+                            <span className="italic text-outline"> ({entry.correctText})</span>
+                          )}
+                        </li>
+                      ))}
+                    </>
+                  ) : (
+                    section.lines
+                      .slice(0, lineIndex + (selected ? 1 : 0))
+                      .map((line, index, list) => (
+                        <li
+                          key={`original-${index}`}
+                          className={index === list.length - 1 ? "text-parchment" : "text-faded"}
+                        >
+                          {line}
+                        </li>
+                      ))
+                  )}
                 </ol>
                 <p className="font-label text-[10px] text-outline">
                   {variant === "mine"
-                    ? "Your picks so far. After a miss, the real line follows in parentheses."
+                    ? "Your picks so far, tinted green (right place), yellow (right poem) or red (wrong poem). The real line follows a miss in parentheses."
                     : "The poem as translated, up to this point."}
                 </p>
               </div>
@@ -338,7 +380,7 @@ export function VerseCards() {
                         choice === "right-place"
                           ? "bg-green-container text-green outline-green"
                           : choice === "right-poem"
-                            ? "bg-blue-container text-blue outline-blue"
+                            ? "bg-sand text-gold outline-gold-leaf"
                             : "bg-rose-container text-rose outline-rose";
                     } else if (option.correct) {
                       tone = "bg-green-container/40 text-green outline-green";

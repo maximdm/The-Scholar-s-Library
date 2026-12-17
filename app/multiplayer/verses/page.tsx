@@ -20,7 +20,7 @@ export default function VersesPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Verses</h1>
         <p className="max-w-2xl font-body text-faded">
           Learn whole poems from the Relay shelf. Pick the next line from five cards: green is the
-          right place, blue is the right poem, red is the wrong poem. Every pick stays in your
+          right place, yellow is the right poem, red is the wrong poem. Every pick stays in your
           mashup, so a bad memory makes a better joke.
         </p>
       </header>
