@@ -103,7 +103,7 @@ export const scenarios: ScenarioDef[] = seeds.map((s) =>
     roster: s.roster,
     quotePool: s.quotePool ?? [],
     kinds: s.kinds ?? ["identify-speaker", "which-school", "which-era", "who-belongs"],
-    rounds: s.roundCount ?? 8,
+    rounds: s.roundCount ?? 10,
     timePerRound: 20,
     periodStart: s.periodStart,
     periodEnd: s.periodEnd,

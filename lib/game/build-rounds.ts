@@ -146,7 +146,7 @@ export function buildRounds(
   let fakeCursor = 0;
   let triviaCount = 0;
 
-  return pool.map((quote, index) => {
+  const rounds: RoundView[] = pool.map((quote, index) => {
     const roundId = `${scenario.id}-r${index + 1}`;
 
     if (index % FAKE_ROUND_EVERY === FAKE_ROUND_EVERY - 1 && fakeCursor < scenarioFakes.length) {
@@ -219,4 +219,32 @@ export function buildRounds(
       hint: hintFor(quote, person, mode, clues ?? []),
     };
   });
+
+  // The scenario asks for more questions than the quote pool holds: top up
+  // with person trivia instead of repeating quote cards.
+  if (pool.length > 0) {
+    for (let index = rounds.length; index < scenario.rounds; index += 1) {
+      const quote = pool[(index + triviaOffset) % pool.length];
+      for (let attempt = 0; attempt < TRIVIA_CYCLE.length; attempt += 1) {
+        const kind = TRIVIA_CYCLE[(triviaOffset + triviaCount + attempt) % TRIVIA_CYCLE.length];
+        if (!allowedKinds.has(kind)) continue;
+        const trivia = buildTriviaRound({
+          kind,
+          roundId: `${scenario.id}-r${index + 1}`,
+          index,
+          total: scenario.rounds,
+          quote,
+          scenario,
+          people,
+        });
+        if (trivia) {
+          triviaCount += 1;
+          rounds.push(trivia);
+          break;
+        }
+      }
+    }
+  }
+
+  return rounds.map((round) => ({ ...round, total: rounds.length }));
 }

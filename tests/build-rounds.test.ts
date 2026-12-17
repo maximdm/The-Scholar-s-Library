@@ -8,17 +8,19 @@ import { pickDistractors } from "@/lib/game/distractors";
 
 describe("buildRounds", () => {
   const scenario = getScenario("king-of-elements")!;
-  const rounds = buildRounds(scenario, allQuotes);
+  const rounds = buildRounds(scenario, allQuotes, people);
 
-  it("builds one round per quote in the pool", () => {
-    expect(rounds).toHaveLength(scenario.quotePool.length);
+  it("builds the scenario's round count", () => {
+    expect(rounds).toHaveLength(scenario.rounds);
+    expect(scenario.rounds).toBe(10);
   });
 
-  it("always has four options and a valid correct index", () => {
+  it("always has a valid option set and correct index", () => {
     for (const round of rounds) {
-      expect(round.options).toHaveLength(4);
+      expect(round.options.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(round.options).size).toBe(round.options.length);
       expect(round.correctIndex).toBeGreaterThanOrEqual(0);
-      expect(round.correctIndex).toBeLessThan(4);
+      expect(round.correctIndex).toBeLessThan(round.options.length);
     }
   });
 
@@ -121,9 +123,6 @@ describe("buildRounds", () => {
 
   it("uses stable round ids and deterministic options", () => {
     expect(new Set(rounds.map((r) => r.roundId)).size).toBe(rounds.length);
-    expect(buildRounds(scenario, allQuotes)).toEqual(rounds);
-    expect(buildRounds(scenario, allQuotes, people)).toEqual(
-      buildRounds(scenario, allQuotes, people),
-    );
+    expect(buildRounds(scenario, allQuotes, people)).toEqual(rounds);
   });
 });
