@@ -1,0 +1,19 @@
+import { PoemSchema, type Poem } from "./types";
+
+/**
+ * Dynamic imports keep each full text in its own chunk: the practice page only
+ * downloads the work the reader picks.
+ */
+const loaders: Record<string, () => Promise<{ default: unknown }>> = {
+  odyssey: () => import("@/content/poems/odyssey.json"),
+  inferno: () => import("@/content/poems/inferno.json"),
+  othello: () => import("@/content/poems/othello.json"),
+  gilgamesh: () => import("@/content/poems/gilgamesh.json"),
+};
+
+export async function loadPoem(id: string): Promise<Poem | null> {
+  const loader = loaders[id];
+  if (!loader) return null;
+  const module = await loader();
+  return PoemSchema.parse(module.default);
+}

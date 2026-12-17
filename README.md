@@ -98,6 +98,14 @@ On a fresh clone, build the vendored map library **before** `npm install`:
 cd vendor/world-map && npm install && npm run build
 ```
 
+The sectioned poem texts in `content/poems/` are generated from public-domain Project Gutenberg
+editions (Pope's Odyssey, Longfellow's Inferno, Shakespeare's Othello, Jastrow & Clay's Gilgamesh).
+Download the plain-text files listed at the top of `scripts/build-poems.mjs`, then regenerate:
+
+```
+node scripts/build-poems.mjs <source-dir>
+```
+
 Routes: `/`, `/campaign` (hub), `/campaign/[scenario]`,
 `/atlas/{thinkers,ideas,schools,works}/[slug]`, `/atlas/mind-map`, `/atlas/map`, `/multiplayer`,
 `/multiplayer/[room]`, `/collage`, `/api/rooms/*`, `/THIRD_PARTY_NOTICES.md`.

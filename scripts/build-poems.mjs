@@ -1,0 +1,310 @@
+#!/usr/bin/env node
+/**
+ * Builds the sectioned poem datasets in content/poems from public-domain
+ * Project Gutenberg texts.
+ *
+ * Usage:
+ *   node scripts/build-poems.mjs <source-dir>
+ *
+ * <source-dir> must contain the plain-text downloads:
+ *   pg3160.txt   The Odyssey (Pope, 1725)
+ *   pg1001.txt   Divine Comedy: Hell (Longfellow, 1867)
+ *   pg1531.txt   Othello (Shakespeare)
+ *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
+ *
+ * The script is offline and deterministic: it only reads those files.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const sourceDir = process.argv[2];
+if (!sourceDir) {
+  console.error("Usage: node scripts/build-poems.mjs <source-dir>");
+  process.exit(1);
+}
+const outDir = path.join(root, "content", "poems");
+fs.mkdirSync(outDir, { recursive: true });
+
+const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+function romanToNumber(roman) {
+  let total = 0;
+  for (let index = 0; index < roman.length; index += 1) {
+    const value = ROMAN[roman[index]];
+    const next = ROMAN[roman[index + 1]] ?? 0;
+    total += value < next ? -value : value;
+  }
+  return total;
+}
+
+function cleanLine(line) {
+  return line
+    .replace(/\u00a0/g, " ")
+    .replace(/\t/g, " ")
+    .replace(/\s+$/, "")
+    .trim();
+}
+
+function readGutenberg(id) {
+  const file = path.join(sourceDir, `pg${id}.txt`);
+  const text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  const start = text.indexOf("*** START OF");
+  const end = text.indexOf("*** END OF");
+  const from = start >= 0 ? text.indexOf("\n", start) + 1 : 0;
+  return text.slice(from, end >= 0 ? end : text.length).split("\n");
+}
+
+function summarize(name, sections) {
+  const lines = sections.reduce((sum, section) => sum + section.lines.length, 0);
+  const sizes = sections.map((section) => section.lines.length);
+  console.log(
+    `${name}: ${sections.length} sections, ${lines} lines ` +
+      `(min ${Math.min(...sizes)}, max ${Math.max(...sizes)})`,
+  );
+}
+
+/* ------------------------------------------------------------------ Odyssey */
+
+function parseOdyssey(lines) {
+  const sections = [];
+  let current = null;
+  let skipping = false;
+  let gaps = 0;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const raw = lines[index];
+    const heading = raw.match(/^BOOK ([IVXL]+)\.\s*$/);
+    if (heading) {
+      if (current && skipping) throw new Error(`${current.id}: verse start not found`);
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(heading[1]);
+      current = { id: `odyssey-book-${number}`, title: `Book ${heading[1]}`, lines: [] };
+      skipping = true;
+      gaps = 0;
+      continue;
+    }
+    if (!current) continue;
+
+    if (skipping) {
+      // Front matter is separated by double blank lines. Two gaps always precede
+      // the verse: heading→summary (or subtitle) and summary→verse. A gap that
+      // opens the ARGUMENT heading itself does not count.
+      if (raw.trim() === "" && lines[index + 1]?.trim() === "" && lines[index + 2]?.trim()) {
+        if (/^ARGUMENT\.?$/.test(lines[index + 2].trim())) continue;
+        gaps += 1;
+        if (gaps >= 2) {
+          skipping = false;
+          index += 1;
+        }
+      }
+      continue;
+    }
+
+    const text = cleanLine(raw);
+    if (!text) continue;
+    if (/^\[.*\]$/.test(text)) continue;
+    if (/^\d+$/.test(text)) continue;
+    current.lines.push(text);
+  }
+  if (current && skipping) throw new Error(`${current.id}: verse start not found`);
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* ------------------------------------------------------------------ Inferno */
+
+function parseInferno(lines) {
+  const sections = [];
+  let current = null;
+  for (const raw of lines) {
+    const heading = raw.match(/^Inferno: Canto ([IVXL]+)\s*$/);
+    if (heading) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(heading[1]);
+      current = { id: `inferno-canto-${number}`, title: `Canto ${heading[1]}`, lines: [] };
+      continue;
+    }
+    if (!current) continue;
+    const text = cleanLine(raw);
+    if (!text) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* ------------------------------------------------------------------ Othello */
+
+const SPEAKER = /^[A-Z][A-Z0-9 .'’()-]{1,48}\.?$/;
+const DIRECTION = /^(Enter|Exit|Exeunt|Re-enter|Scene|ACT|SCENE)\b/;
+
+function parseOthello(lines) {
+  const sections = [];
+  let act = "I";
+  let current = null;
+  let speaking = false;
+
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    const actHeading = text.match(/^ACT ([IVXL]+)$/);
+    if (actHeading) {
+      act = actHeading[1];
+      continue;
+    }
+    const sceneHeading = text.match(/^SCENE ([IVXL]+)\.\s*(.*)$/);
+    if (sceneHeading) {
+      if (current?.lines.length) sections.push(current);
+      current = {
+        id: `othello-act-${romanToNumber(act)}-scene-${romanToNumber(sceneHeading[1])}`,
+        title: `Act ${act}, Scene ${sceneHeading[1]}`,
+        lines: [],
+      };
+      speaking = false;
+      continue;
+    }
+    if (!current || !text) continue;
+    // Only keep lines that follow a speaker label: stage directions never do.
+    if (SPEAKER.test(text)) {
+      speaking = true;
+      continue;
+    }
+    if (DIRECTION.test(text) || /^\[.*\]$/.test(text)) {
+      speaking = false;
+      continue;
+    }
+    if (!speaking) continue;
+    if (/^\d+$/.test(text)) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* ----------------------------------------------------------------- Gilgamesh */
+
+function parseGilgamesh(lines) {
+  const sections = [];
+  let tablet = null;
+  let inTranslation = false;
+  let current = null;
+
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    if (/^PENNSYLVANIA TABLET\.?$/.test(text)) {
+      tablet = { name: "Pennsylvania Tablet", slug: "pennsylvania" };
+      inTranslation = false;
+      continue;
+    }
+    if (/^YALE TABLET\.?$/.test(text)) {
+      tablet = { name: "Yale Tablet", slug: "yale" };
+      inTranslation = false;
+      continue;
+    }
+    if (/^TRANSLATION\.$/.test(text)) {
+      inTranslation = true;
+      continue;
+    }
+    if (/^(TRANSLITERATION|COMMENTARY|NOTES)\b/.test(text)) {
+      inTranslation = false;
+      current = null;
+      continue;
+    }
+    if (!inTranslation || !tablet) continue;
+
+    const column = text.match(/^Col\. ([IVXL]+)\.$/);
+    if (column) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(column[1]);
+      current = {
+        id: `gilgamesh-${tablet.slug}-column-${number}`,
+        title: `${tablet.name}, Column ${column[1]}`,
+        lines: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    const line = text.replace(/\[\d+\]/g, "").trim();
+    if (!line) continue;
+    // Editorial gap notices are not verse.
+    if (/^\(About .*missing\.\)$/.test(line)) continue;
+    if (/^\.{3,}/.test(line)) continue;
+    current.lines.push(line);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* --------------------------------------------------------------------- main */
+
+const poems = [
+  {
+    file: "odyssey.json",
+    meta: {
+      id: "odyssey",
+      title: "The Odyssey",
+      author: "Homer",
+      translator: "Alexander Pope",
+      translationYear: 1725,
+      rightsStatus: "public-domain",
+      sourceRef: "homer-odyssey-pope-1725",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseOdyssey(readGutenberg(3160)),
+  },
+  {
+    file: "inferno.json",
+    meta: {
+      id: "inferno",
+      title: "Inferno",
+      author: "Dante Alighieri",
+      translator: "Henry Wadsworth Longfellow",
+      translationYear: 1867,
+      rightsStatus: "public-domain",
+      sourceRef: "dante-inferno-longfellow-1867",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseInferno(readGutenberg(1001)),
+  },
+  {
+    file: "othello.json",
+    meta: {
+      id: "othello",
+      title: "Othello",
+      author: "William Shakespeare",
+      rightsStatus: "public-domain",
+      sourceRef: "shakespeare-othello-first-folio",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseOthello(readGutenberg(1531)),
+  },
+  {
+    file: "gilgamesh.json",
+    meta: {
+      id: "gilgamesh",
+      title: "Gilgamesh",
+      author: "Anonymous",
+      translator: "Morris Jastrow and Albert T. Clay",
+      translationYear: 1920,
+      rightsStatus: "public-domain",
+      sourceRef: "jastrow-clay-gilgamesh-1920",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseGilgamesh(readGutenberg(11000)),
+  },
+];
+
+for (const poem of poems) {
+  if (!poem.sections.length) throw new Error(`${poem.meta.id}: no sections parsed`);
+  for (const section of poem.sections) {
+    if (!section.lines.length) throw new Error(`${poem.meta.id}/${section.id}: empty section`);
+    for (const line of section.lines) {
+      if (/\*\*\* (START|END) OF/.test(line)) {
+        throw new Error(`${poem.meta.id}/${section.id}: Gutenberg boilerplate leaked`);
+      }
+    }
+  }
+  summarize(poem.meta.id, poem.sections);
+  const data = { ...poem.meta, sections: poem.sections };
+  fs.writeFileSync(path.join(outDir, poem.file), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+}

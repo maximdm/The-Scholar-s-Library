@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import odyssey from "@/content/poems/odyssey.json";
+import inferno from "@/content/poems/inferno.json";
+import othello from "@/content/poems/othello.json";
+import gilgamesh from "@/content/poems/gilgamesh.json";
+import { PoemSchema } from "@/lib/poems/types";
+
+const poems = [odyssey, inferno, othello, gilgamesh].map((poem) => PoemSchema.parse(poem));
+
+describe("sectioned poem datasets", () => {
+  it("has the expected section counts", () => {
+    const byId = new Map(poems.map((poem) => [poem.id, poem]));
+    expect(byId.get("odyssey")!.sections).toHaveLength(24);
+    expect(byId.get("inferno")!.sections).toHaveLength(34);
+    expect(byId.get("othello")!.sections).toHaveLength(15);
+    expect(byId.get("gilgamesh")!.sections.length).toBeGreaterThan(0);
+  });
+
+  it("keeps Inferno cantos in order", () => {
+    const infernoData = poems.find((poem) => poem.id === "inferno")!;
+    expect(infernoData.sections[0].id).toBe("inferno-canto-1");
+    expect(infernoData.sections[33].id).toBe("inferno-canto-34");
+  });
+
+  it("is public domain with a source reference", () => {
+    for (const poem of poems) {
+      expect(poem.rightsStatus).toBe("public-domain");
+      expect(poem.sourceRef.length).toBeGreaterThan(0);
+      expect(poem.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("has no empty sections or Gutenberg boilerplate", () => {
+    for (const poem of poems) {
+      for (const section of poem.sections) {
+        expect(section.lines.length).toBeGreaterThan(0);
+        for (const line of section.lines) {
+          expect(line.trim().length).toBeGreaterThan(0);
+          expect(line).not.toMatch(/\*\*\* (START|END) OF/);
+        }
+      }
+    }
+  });
+});

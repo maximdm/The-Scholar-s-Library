@@ -1,0 +1,15 @@
+/** Metadata only: the full texts are loaded on demand from content/poems/*.json. */
+export interface PoemManifestEntry {
+  id: string;
+  title: string;
+  author: string;
+  translator?: string;
+  translationYear?: number;
+}
+
+export const poemManifest: PoemManifestEntry[] = [
+  { id: "odyssey", title: "The Odyssey", author: "Homer", translator: "Alexander Pope", translationYear: 1725 },
+  { id: "inferno", title: "Inferno", author: "Dante Alighieri", translator: "Henry Wadsworth Longfellow", translationYear: 1867 },
+  { id: "othello", title: "Othello", author: "William Shakespeare" },
+  { id: "gilgamesh", title: "Gilgamesh", author: "Anonymous", translator: "Morris Jastrow and Albert T. Clay", translationYear: 1920 },
+];
