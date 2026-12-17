@@ -12,4 +12,5 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "inferno", title: "Inferno", author: "Dante Alighieri", translator: "Henry Wadsworth Longfellow", translationYear: 1867 },
   { id: "othello", title: "Othello", author: "William Shakespeare" },
   { id: "gilgamesh", title: "Gilgamesh", author: "Anonymous", translator: "Morris Jastrow and Albert T. Clay", translationYear: 1920 },
+  { id: "eminescu-letter-iii", title: "Scrisoarea III (Letter III)", author: "Mihai Eminescu" },
 ];

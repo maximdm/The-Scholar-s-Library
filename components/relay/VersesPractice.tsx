@@ -8,7 +8,7 @@ import { VerseCards } from "./VerseCards";
 type Mode = "works" | "excerpts";
 
 const MODES: { id: Mode; label: string; note: string }[] = [
-  { id: "works", label: "Verses", note: "Odyssey · Inferno · Othello · Gilgamesh" },
+  { id: "works", label: "Verses", note: "Odyssey · Inferno · Othello · Gilgamesh · Eminescu" },
   { id: "excerpts", label: "Relay excerpts", note: "The short multiplayer passages" },
 ];
 

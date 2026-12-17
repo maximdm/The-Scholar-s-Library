@@ -356,7 +356,9 @@ export function VerseCards() {
           <p className="mt-5 font-label text-[10px] leading-relaxed text-outline">
             {poem.translator
               ? `Translated by ${poem.translator}${poem.translationYear ? ` (${poem.translationYear})` : ""} · `
-              : ""}
+              : poem.language
+                ? `${poem.language} original · `
+                : ""}
             source: {poem.sourceRef} · public domain
           </p>
         </section>

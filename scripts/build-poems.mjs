@@ -11,6 +11,7 @@
  *   pg1001.txt   Divine Comedy: Hell (Longfellow, 1867)
  *   pg1531.txt   Othello (Shakespeare)
  *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
+ *   eminescu-scrisoarea-iii.wiki  Scrisoarea III (Romanian Wikisource raw wikitext)
  *
  * The script is offline and deterministic: it only reads those files.
  */
@@ -44,6 +45,10 @@ function cleanLine(line) {
     .replace(/\t/g, " ")
     .replace(/\s+$/, "")
     .trim();
+}
+
+function readText(file) {
+  return fs.readFileSync(path.join(sourceDir, file), "utf8").replace(/\r\n/g, "\n").split("\n");
 }
 
 function readGutenberg(id) {
@@ -235,6 +240,54 @@ function parseGilgamesh(lines) {
   return sections;
 }
 
+/* ------------------------------------------------------------------ Eminescu */
+
+const ROMAN_OUT = [
+  [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"],
+  [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+];
+
+function numberToRoman(value) {
+  let number = value;
+  let out = "";
+  for (const [amount, glyph] of ROMAN_OUT) {
+    while (number >= amount) {
+      number -= amount;
+      out += glyph;
+    }
+  }
+  return out;
+}
+
+/** Romanian Wikisource wikitext: <poem> with stanza breaks as blank lines. */
+function parseEminescu(lines) {
+  const start = lines.findIndex((line) => line.includes("<poem>"));
+  const end = lines.findIndex((line) => line.includes("</poem>"));
+  if (start < 0 || end < 0) throw new Error("eminescu: poem tags not found");
+
+  const stanzas = [];
+  let current = [];
+  for (let index = start; index < end; index += 1) {
+    const line = cleanLine(lines[index].replace("<poem>", ""));
+    if (!line) {
+      if (current.length) {
+        stanzas.push(current);
+        current = [];
+      }
+      continue;
+    }
+    if (/^\{\{/.test(line) || /^\[\[/.test(line)) continue;
+    current.push(line);
+  }
+  if (current.length) stanzas.push(current);
+
+  return stanzas.map((stanza, index) => ({
+    id: `eminescu-letter-iii-stanza-${index + 1}`,
+    title: `Stanza ${numberToRoman(index + 1)}`,
+    lines: stanza,
+  }));
+}
+
 /* --------------------------------------------------------------------- main */
 
 const poems = [
@@ -277,6 +330,19 @@ const poems = [
       reviewedAt: "2026-12-17",
     },
     sections: parseOthello(readGutenberg(1531)),
+  },
+  {
+    file: "eminescu-letter-iii.json",
+    meta: {
+      id: "eminescu-letter-iii",
+      title: "Scrisoarea III (Letter III)",
+      author: "Mihai Eminescu",
+      language: "Romanian",
+      rightsStatus: "public-domain",
+      sourceRef: "eminescu-scrisoarea-iii-ro-wikisource",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseEminescu(readText("eminescu-scrisoarea-iii.wiki")),
   },
   {
     file: "gilgamesh.json",
