@@ -46,6 +46,20 @@ export function RelayLanding() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-6">
         <div className="rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet">
+          <h2 className="font-headline text-2xl">Verses</h2>
+          <p className="mt-2 font-body text-sm text-faded">
+            Practise alone: whole poems from the Relay shelf, five cards per line, and a comedic
+            mashup to save at the end. No timer.
+          </p>
+          <Link
+            href="/multiplayer/verses"
+            className="mt-4 inline-block rounded-full bg-gold px-6 py-2 font-label text-sm text-ink-on-gold"
+          >
+            Open verses
+          </Link>
+        </div>
+
+        <div className="rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet">
           <h2 className="font-headline text-2xl">Your scholar</h2>
           <label className="mt-4 block font-label text-xs uppercase tracking-wider text-faded" htmlFor="relay-name">
             Display name
@@ -118,19 +132,6 @@ export function RelayLanding() {
               </button>
             )}
           </div>
-        </div>
-
-        <div className="rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet">
-          <h2 className="font-headline text-2xl">Practise solo</h2>
-          <p className="mt-2 font-body text-sm text-faded">
-            Learn the Relay poems line by line. No timer and no score.
-          </p>
-          <Link
-            href="/multiplayer/practice"
-            className="mt-4 inline-block rounded-full bg-gold px-6 py-2 font-label text-sm text-ink-on-gold"
-          >
-            Open practice
-          </Link>
         </div>
 
         {error && <p className="font-label text-sm text-rose">{error}</p>}

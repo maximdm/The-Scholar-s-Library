@@ -22,9 +22,9 @@ const surfaces = [
   {
     href: "/multiplayer",
     glyph: "⇄",
-    title: "Relay",
+    title: "Verse Relay",
     hint: "4 players",
-    description: "Race up to three friends to complete famous verses in real time.",
+    description: "Race up to three friends in real time, or practise whole poems solo.",
   },
   {
     href: "/collage",

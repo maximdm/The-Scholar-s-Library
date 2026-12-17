@@ -34,6 +34,8 @@ const config: Config = {
         "blue-container": "#dbe4f5",
         rose: "#9e2b24",
         "rose-container": "#f4d9d5",
+        green: "#3f6b3a",
+        "green-container": "#dfe9d4",
       },
       fontFamily: {
         headline: ["var(--font-playfair)", "Georgia", "serif"],

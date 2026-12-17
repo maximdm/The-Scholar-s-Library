@@ -1,0 +1,360 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import distractors from "@/content/poems/distractors.json";
+import { poemManifest } from "@/content/poems/manifest";
+import { loadPoem } from "@/lib/poems/load";
+import type { Poem } from "@/lib/poems/types";
+import {
+  accuracyPercent,
+  buildVerseOptions,
+  classifyOption,
+  mashupText,
+  mashupTitle,
+  type MashupEntry,
+  type VerseChoice,
+  type VerseOption,
+} from "@/lib/poetry/verses";
+
+const CARD_LETTERS = ["A", "B", "C", "D", "E"];
+const CONTEXT_LINES = 3;
+
+const CHOICE_TEXT: Record<VerseChoice, string> = {
+  "right-place": "Right place: that is the next line.",
+  "right-poem": "Right poem, wrong place.",
+  "wrong-poem": "Wrong poem.",
+};
+
+const CHOICE_TONE: Record<VerseChoice, string> = {
+  "right-place": "text-green",
+  "right-poem": "text-blue",
+  "wrong-poem": "text-rose",
+};
+
+export function VerseCards() {
+  const [poemId, setPoemId] = useState<string | null>(null);
+  const [poem, setPoem] = useState<Poem | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sectionIndex, setSectionIndex] = useState(0);
+  const [lineIndex, setLineIndex] = useState(1);
+  const [selected, setSelected] = useState<VerseOption | null>(null);
+  const [entries, setEntries] = useState<MashupEntry[]>([]);
+  const [finished, setFinished] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const section = poem?.sections[sectionIndex];
+  const total = section?.lines.length ?? 0;
+  const correctLine = section && lineIndex < total ? section.lines[lineIndex] : null;
+
+  const options = useMemo(() => {
+    if (!poem || !section || !correctLine) return [];
+    return buildVerseOptions({
+      poemId: poem.id,
+      poemTitle: poem.title,
+      sectionId: section.id,
+      lineIndex,
+      correctLine,
+      samePoemLines: poem.sections.flatMap((entry) => entry.lines),
+      otherPoems: distractors.filter((entry) => entry.poemId !== poem.id),
+    });
+  }, [poem, section, correctLine, lineIndex]);
+
+  const correctCount = entries.filter((entry) => entry.choice === "right-place").length;
+  const accuracy = accuracyPercent(correctCount, entries.length);
+  const title = poem ? mashupTitle(poem.title, accuracy) : "Mashup";
+  const savedText = mashupText({ title, accuracy, entries });
+
+  function resetRound() {
+    setLineIndex(1);
+    setSelected(null);
+    setEntries([]);
+    setFinished(false);
+    setCopied(false);
+  }
+
+  async function choosePoem(id: string) {
+    setPoemId(id);
+    setPoem(null);
+    setError(null);
+    setLoading(true);
+    try {
+      const loaded = await loadPoem(id);
+      if (!loaded) throw new Error("missing poem");
+      setPoem(loaded);
+      setSectionIndex(0);
+      resetRound();
+    } catch {
+      setError("That text could not be loaded. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function chooseSection(index: number) {
+    setSectionIndex(index);
+    resetRound();
+  }
+
+  function choose(option: VerseOption) {
+    if (selected || !poem) return;
+    const choice = classifyOption(option, poem.id);
+    setSelected(option);
+    setEntries((previous) => [
+      ...previous,
+      { text: option.text, poemId: option.poemId, poemTitle: option.poemTitle, choice },
+    ]);
+  }
+
+  function next() {
+    if (!section) return;
+    if (lineIndex + 1 >= section.lines.length) {
+      setFinished(true);
+      return;
+    }
+    setLineIndex((index) => index + 1);
+    setSelected(null);
+  }
+
+  function nextSection() {
+    if (!poem) return;
+    setSectionIndex((index) => Math.min(poem.sections.length - 1, index + 1));
+    resetRound();
+  }
+
+  function downloadMashup() {
+    if (!poem) return;
+    const blob = new Blob([savedText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${poem.id}-mashup.txt`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyMashup() {
+    try {
+      await navigator.clipboard.writeText(savedText);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <section aria-labelledby="works-list" className="card p-4 sm:p-5">
+        <h2 id="works-list" className="font-label text-[11px] uppercase tracking-wider text-gold">
+          Choose a work
+        </h2>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {poemManifest.map((entry) => (
+            <li key={entry.id}>
+              <button
+                type="button"
+                aria-pressed={entry.id === poemId}
+                onClick={() => void choosePoem(entry.id)}
+                className={`h-full w-full rounded-lg px-4 py-3 text-left outline outline-1 transition-colors ${
+                  entry.id === poemId
+                    ? "bg-sand-container outline-gold-leaf"
+                    : "bg-desk outline-outline-quiet hover:bg-wood"
+                }`}
+              >
+                <span className="block font-headline text-sm text-parchment">{entry.title}</span>
+                <span className="mt-0.5 block font-label text-[10px] uppercase tracking-wider text-outline">
+                  {entry.author}
+                  {entry.translator ? ` · tr. ${entry.translator}` : ""}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div aria-live="polite">
+          {loading && <p className="mt-3 font-label text-xs text-faded">Loading the text…</p>}
+          {error && <p className="mt-3 font-label text-xs text-rose">{error}</p>}
+        </div>
+      </section>
+
+      {poem && section && (
+        <section aria-labelledby="verse-round-title" className="card p-4 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="eyebrow">
+                {poem.author} · {poem.title}
+              </p>
+              <h2 id="verse-round-title" className="mt-1 font-headline text-2xl">
+                {section.title}
+              </h2>
+            </div>
+            <label className="font-label text-[10px] uppercase tracking-wider text-outline">
+              Section
+              <select
+                value={sectionIndex}
+                onChange={(event) => chooseSection(Number(event.target.value))}
+                className="mt-1 block max-w-[16rem] rounded-lg bg-ink-deep px-3 py-2 font-label text-xs normal-case tracking-normal text-parchment outline outline-1 outline-outline-quiet focus:outline-gold"
+              >
+                {poem.sections.map((entry, index) => (
+                  <option key={entry.id} value={index}>
+                    {entry.title} · {entry.lines.length} lines
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="mt-4 flex items-center gap-2">
+            <div
+              className="h-1 flex-1 overflow-hidden rounded-full bg-wood"
+              role="progressbar"
+              aria-label="Section progress"
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={Math.min(lineIndex, total)}
+            >
+              <div
+                className="h-full rounded-full bg-gold transition-[width]"
+                style={{ width: `${total === 0 ? 0 : (Math.min(lineIndex, total) / total) * 100}%` }}
+              />
+            </div>
+            <span className="shrink-0 font-label text-[10px] tabular-nums text-outline">
+              {entries.length} answered · {accuracy}% accuracy
+            </span>
+          </div>
+
+          {finished ? (
+            <div className="mt-5 space-y-4 border-t border-outline-quiet/50 pt-5">
+              <div>
+                <p className="eyebrow">Rounds complete</p>
+                <h3 className="mt-1 font-headline text-2xl">{title}</h3>
+                <p className="font-body text-sm text-faded">
+                  Accuracy {accuracy}% · {correctCount} of {entries.length} lines in the right place.
+                </p>
+              </div>
+
+              <ol
+                aria-label="Your mashup"
+                className="max-h-64 space-y-1 overflow-y-auto rounded-lg bg-ink-deep p-4 font-body text-sm"
+              >
+                {entries.map((entry, index) => (
+                  <li key={`${entry.text}-${index}`} className="flex gap-2">
+                    <span aria-hidden="true" className={`shrink-0 ${CHOICE_TONE[entry.choice]}`}>
+                      {entry.choice === "right-place" ? "✓" : entry.choice === "right-poem" ? "◐" : "✗"}
+                    </span>
+                    <span className="text-parchment">{entry.text}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={downloadMashup} className="btn-primary">
+                  Save mashup
+                </button>
+                <button type="button" onClick={() => void copyMashup()} className="btn-secondary">
+                  {copied ? "Copied!" : "Copy"}
+                </button>
+                {sectionIndex < poem.sections.length - 1 && (
+                  <button type="button" onClick={nextSection} className="btn-ghost">
+                    Next section →
+                  </button>
+                )}
+                <button type="button" onClick={resetRound} className="btn-ghost">
+                  Try again
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 space-y-3 border-t border-outline-quiet/50 pt-5">
+              <ol
+                aria-label="Lines before this one"
+                className="space-y-1 font-body text-base leading-relaxed sm:text-lg"
+              >
+                {section.lines
+                  .slice(Math.max(0, lineIndex - CONTEXT_LINES), lineIndex)
+                  .map((line, index, shown) => (
+                    <li
+                      key={`${lineIndex}-${index}`}
+                      className={index === shown.length - 1 ? "text-parchment" : "text-faded"}
+                    >
+                      {line}
+                    </li>
+                  ))}
+              </ol>
+
+              <p className="font-label text-xs uppercase tracking-wider text-faded">
+                What comes next? Choose a card.
+              </p>
+
+              <div className="space-y-2" role="group" aria-label="Next line options">
+                {options.map((option, index) => {
+                  const choice = selected ? classifyOption(option, poem.id) : null;
+                  const isSelected = selected?.text === option.text;
+                  let tone = "bg-desk text-parchment outline-outline-quiet hover:bg-wood";
+                  if (selected) {
+                    if (isSelected) {
+                      tone =
+                        choice === "right-place"
+                          ? "bg-green-container text-green outline-green"
+                          : choice === "right-poem"
+                            ? "bg-blue-container text-blue outline-blue"
+                            : "bg-rose-container text-rose outline-rose";
+                    } else if (option.correct) {
+                      tone = "bg-green-container/40 text-green outline-green";
+                    } else {
+                      tone = "bg-desk text-faded outline-outline-quiet opacity-60";
+                    }
+                  }
+                  return (
+                    <button
+                      key={`${option.text}-${index}`}
+                      type="button"
+                      disabled={selected !== null}
+                      aria-pressed={isSelected}
+                      onClick={() => choose(option)}
+                      className={`flex min-h-[52px] w-full items-center gap-3 rounded-lg px-4 py-3 text-left font-body text-sm outline outline-1 transition-colors disabled:cursor-default ${tone}`}
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wood font-label text-[11px] text-gold">
+                        {CARD_LETTERS[index]}
+                      </span>
+                      <span className="flex-1">{option.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div aria-live="polite" className="space-y-2">
+                {selected && (
+                  <>
+                    <p className={`font-label text-xs ${CHOICE_TONE[classifyOption(selected, poem.id)]}`}>
+                      {CHOICE_TEXT[classifyOption(selected, poem.id)]}
+                    </p>
+                    <button type="button" onClick={next} className="btn-primary">
+                      {lineIndex + 1 >= total ? "See the mashup" : "Next line"}
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {entries.length > 0 && !selected && (
+                <button
+                  type="button"
+                  onClick={() => setFinished(true)}
+                  className="font-label text-xs text-outline hover:text-gold"
+                >
+                  Finish now and save the mashup
+                </button>
+              )}
+            </div>
+          )}
+
+          <p className="mt-5 font-label text-[10px] leading-relaxed text-outline">
+            {poem.translator
+              ? `Translated by ${poem.translator}${poem.translationYear ? ` (${poem.translationYear})` : ""} · `
+              : ""}
+            source: {poem.sourceRef} · public domain
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}

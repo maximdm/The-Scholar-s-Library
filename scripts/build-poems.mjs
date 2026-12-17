@@ -308,3 +308,18 @@ for (const poem of poems) {
   const data = { ...poem.meta, sections: poem.sections };
   fs.writeFileSync(path.join(outDir, poem.file), `${JSON.stringify(data, null, 2)}\n`, "utf8");
 }
+
+// Small cross-work sample for "wrong poem" cards; keeps the client from loading
+// every full text just to build a five-option round.
+const samples = poems.map((poem) => {
+  const all = poem.sections.flatMap((section) => section.lines);
+  const lines = [];
+  for (let index = 0; index < all.length && lines.length < 60; index += 23) {
+    const line = all[index].trim();
+    if (line.length < 18 || line.length > 140) continue;
+    if (/^[.(\[]/.test(line)) continue;
+    lines.push(line);
+  }
+  return { poemId: poem.meta.id, title: poem.meta.title, lines };
+});
+fs.writeFileSync(path.join(outDir, "distractors.json"), `${JSON.stringify(samples, null, 2)}\n`, "utf8");

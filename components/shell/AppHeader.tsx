@@ -5,7 +5,7 @@ const links = [
   { href: "/", label: "Home", glyph: "◈", description: "Front page: continue a scenario and browse the four surfaces." },
   { href: "/campaign", label: "Library", glyph: "▤", description: "Campaigns and scenarios: play rounds and finales." },
   { href: "/atlas", label: "Atlas", glyph: "❖", description: "Long-form articles, the concept graph and the map." },
-  { href: "/multiplayer", label: "Relay", glyph: "⇄", description: "Four-player real-time verse race." },
+  { href: "/multiplayer", label: "Verse Relay", glyph: "⇄", description: "Four-player verse race, plus solo verses practice." },
   { href: "/collage", label: "Collage", glyph: "▦", description: "Arrange quote cards into a collage. Unscored and untimed." },
 ];
 

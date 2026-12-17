@@ -40,8 +40,10 @@ theme `ink` is the light page and `parchment` is the dark text.
 - **Blue Container** `#dbe4f5` (`blue-container`) — hint callouts and info panels.
 - **Rose Error** `#9e2b24` (`rose`) — `error`. Wrong answers and validation.
 - **Rose Container** `#f4d9d5` (`rose-container`) — error banners and wrong-option fills.
+- **Sage Green** `#3f6b3a` (`green`) — correct next line / right place in Verses.
+- **Sage Container** `#dfe9d4` (`green-container`) — correct-option fill.
 
-Usage rule: gold signals **interaction and progress**, blue signals **help**, rose signals **error**, sand signals **achievement**. Do not use an accent color decoratively without one of those jobs.
+Usage rule: gold signals **interaction and progress**, blue signals **help or right poem**, green signals **right place**, rose signals **error or wrong poem**, sand signals **achievement**. Do not use an accent color decoratively without one of those jobs.
 
 ## 3. Typography Rules
 

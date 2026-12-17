@@ -3,6 +3,7 @@ import odyssey from "@/content/poems/odyssey.json";
 import inferno from "@/content/poems/inferno.json";
 import othello from "@/content/poems/othello.json";
 import gilgamesh from "@/content/poems/gilgamesh.json";
+import distractorSamples from "@/content/poems/distractors.json";
 import { PoemSchema } from "@/lib/poems/types";
 
 const poems = [odyssey, inferno, othello, gilgamesh].map((poem) => PoemSchema.parse(poem));
@@ -27,6 +28,14 @@ describe("sectioned poem datasets", () => {
       expect(poem.rightsStatus).toBe("public-domain");
       expect(poem.sourceRef.length).toBeGreaterThan(0);
       expect(poem.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("has cross-work samples for every poem", () => {
+    for (const poem of poems) {
+      const sample = distractorSamples.find((entry) => entry.poemId === poem.id);
+      expect(sample, poem.id).toBeDefined();
+      expect(sample!.lines.length).toBeGreaterThan(5);
     }
   });
 

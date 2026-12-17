@@ -3,16 +3,16 @@
 import { useState } from "react";
 import type { RelayPassage } from "@/lib/realtime/contract";
 import { ExcerptPractice } from "./ExcerptPractice";
-import { PoemPractice } from "./PoemPractice";
+import { VerseCards } from "./VerseCards";
 
 type Mode = "works" | "excerpts";
 
 const MODES: { id: Mode; label: string; note: string }[] = [
-  { id: "works", label: "Full works", note: "Odyssey · Inferno · Othello · Gilgamesh" },
+  { id: "works", label: "Verses", note: "Odyssey · Inferno · Othello · Gilgamesh" },
   { id: "excerpts", label: "Relay excerpts", note: "The short multiplayer passages" },
 ];
 
-export function PoetryPractice({ passages }: { passages: RelayPassage[] }) {
+export function VersesPractice({ passages }: { passages: RelayPassage[] }) {
   const [mode, setMode] = useState<Mode>("works");
 
   return (
@@ -36,7 +36,7 @@ export function PoetryPractice({ passages }: { passages: RelayPassage[] }) {
         ))}
       </div>
 
-      {mode === "works" ? <PoemPractice /> : <ExcerptPractice passages={passages} />}
+      {mode === "works" ? <VerseCards /> : <ExcerptPractice passages={passages} />}
     </div>
   );
 }
