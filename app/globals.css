@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font families resolve to the tokens declared in tailwind.config.ts (DESIGN.md §3). */
+:root {
+  color-scheme: light;
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-source-serif: "Source Serif 4", Georgia, serif;
+  --font-public-sans: "Public Sans", Arial, sans-serif;
+
+  /* Overrides for the vendored map's palette (DESIGN.md §2, MAP_SPIKE.md §5, ADR-0022). */
+  --wm-country-fill: #e4d6b8;
+  --wm-country-stroke: #c8b998;
+  --wm-country-hover-fill: #d9c7a4;
+  --wm-selected-fill: #a67c2e;
+  --wm-selected-stroke: #5d3f0c;
+  --wm-label-fill: #4f4639;
+  --wm-background: transparent;
+  --wm-tooltip-background: #26211d;
+  --wm-tooltip-color: #fbf6e9;
+  --wm-accent: #755014;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-ink font-body text-parchment antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-headline;
+  }
+  ::selection {
+    background: theme("colors.gold-leaf");
+    color: theme("colors.ink-on-gold");
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.gold");
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+
+@layer utilities {
+  .animate-fade-up { animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-fade-in { animation: fade-in 0.7s ease-out both; }
+  .animate-pop { animation: pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-drift { animation: drift 9s ease-in-out infinite; }
+  .animate-glow { animation: glow 6s ease-in-out infinite; }
+  .rule-grow { transform-origin: center; animation: grow-x 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .delay-1 { animation-delay: 0.08s; }
+  .delay-2 { animation-delay: 0.16s; }
+  .delay-3 { animation-delay: 0.24s; }
+  .delay-4 { animation-delay: 0.32s; }
+  /* `translate` (not `transform`) so the paper tilt survives hover and entry motion. */
+  .lift { transition: translate 200ms ease, outline-color 200ms ease, background-color 200ms ease, color 200ms ease; }
+  .lift:hover { translate: 0 -2px; }
+  .hero-glow {
+    background: radial-gradient(
+      60% 50% at 50% 0%,
+      color-mix(in srgb, theme("colors.gold") 12%, transparent),
+      transparent 70%
+    );
+  }
+  .quote-mark::before {
+    content: "\201C";
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Georgia, serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: color-mix(in srgb, theme("colors.gold") 18%, transparent);
+    pointer-events: none;
+  }
+  /* ADR-0022: torn-edge paper variant. Tape is clipped, so use one or the other. */
+  .paper-torn {
+    clip-path: polygon(
+      0% 12%, 6% 0%, 14% 18%, 23% 4%, 34% 15%, 46% 2%,
+      58% 17%, 71% 5%, 83% 16%, 94% 3%, 100% 14%,
+      100% 86%, 92% 100%, 80% 83%, 68% 98%, 55% 84%,
+      42% 99%, 29% 83%, 17% 97%, 7% 85%, 0% 96%
+    );
+  }
+}
+
+@layer components {
+  /*
+   * ADR-0022: card as a paper strip. The tilt is deterministic and varied by
+   * sibling position; the tape corners sit inside the horizontal bounds.
+   */
+  .card {
+    @apply relative rounded-lg bg-desk text-parchment outline outline-1 outline-outline-quiet;
+    --card-tilt: -0.5deg;
+    --tape-left: 8%;
+    --tape-right: 9%;
+    transform: rotate(var(--card-tilt));
+    box-shadow: 0 4px 10px rgb(38 33 29 / 0.12);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .card:nth-child(2n) { --card-tilt: 0.45deg; --tape-left: 12%; --tape-right: 6%; }
+  .card:nth-child(3n) { --card-tilt: -0.2deg; --tape-left: 5%; --tape-right: 14%; }
+  .card:nth-child(5n) { --card-tilt: 0.65deg; --tape-left: 10%; --tape-right: 11%; }
+
+  .card::after,
+  .card:not(.quote-mark)::before {
+    content: "";
+    position: absolute;
+    top: -0.45rem;
+    width: 2.2rem;
+    height: 0.9rem;
+    background: color-mix(in srgb, theme("colors.sand") 72%, transparent);
+    border-inline: 1px dotted color-mix(in srgb, theme("colors.outline") 55%, transparent);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .card::after {
+    right: var(--tape-right);
+    transform: rotate(26deg);
+  }
+  .card:not(.quote-mark)::before {
+    left: var(--tape-left);
+    transform: rotate(-26deg);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-label text-sm font-semibold text-ink-on-gold transition-colors hover:bg-gold-leaf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-sand-container px-6 py-3 font-label text-sm text-parchment transition-colors hover:bg-frame focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-wood px-4 py-2 font-label text-xs text-faded transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-40;
+  }
+  .eyebrow {
+    @apply font-label text-xs uppercase tracking-[0.2em] text-gold;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-wood px-3 py-1 font-label text-xs text-faded;
+  }
+  .prose-library {
+    @apply font-body text-base leading-[1.85] text-parchment;
+  }
+  .prose-library > p {
+    @apply my-5;
+  }
+  .prose-library > h2 {
+    @apply mb-3 mt-12 font-headline text-2xl text-parchment;
+  }
+  .prose-library > h3 {
+    @apply mb-2 mt-8 font-headline text-xl text-parchment;
+  }
+  .prose-library > ul {
+    @apply my-5 list-disc space-y-2 pl-6;
+  }
+  .prose-library > ol {
+    @apply my-5 list-decimal space-y-2 pl-6;
+  }
+  .prose-library > blockquote {
+    @apply my-6 border-l-2 border-gold pl-5 italic text-faded;
+  }
+  .prose-library a {
+    @apply text-gold underline underline-offset-4 hover:text-gold-leaf;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <rect width="640" height="480" fill="#16130e"/>
+  <rect x="18" y="18" width="604" height="444" fill="none" stroke="#4d4639" stroke-width="2"/>
+  <rect x="28" y="28" width="584" height="424" fill="none" stroke="#e8c176" stroke-width="1" opacity="0.5"/>
+  <g stroke="#e8c176" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="230" y="110" width="60" height="186" rx="6"/>
+    <rect x="290" y="90" width="60" height="206" rx="6"/>
+    <rect x="350" y="110" width="60" height="186" rx="6"/>
+    <path d="M230 146 h 60 M290 126 h 60 M350 146 h 60 M230 260 h 60 M290 260 h 60 M350 260 h 60"/>
+    <path d="M260 186 q 20 10 40 0 M320 166 q 20 10 40 0 M380 186 q -20 10 -40 0"/>
+    <path d="M96 96 h 34 M96 96 v 34 M544 96 h -34 M544 96 v 34 M96 384 h 34 M96 384 v -34 M544 384 h -34 M544 384 v -34"/>
+  </g>
+  <text x="320" y="428" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#e9e1d8">H</text>
+</svg>

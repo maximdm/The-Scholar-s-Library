@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <rect width="640" height="480" fill="#16130e"/>
+  <rect x="18" y="18" width="604" height="444" fill="none" stroke="#4d4639" stroke-width="2"/>
+  <rect x="28" y="28" width="584" height="424" fill="none" stroke="#e8c176" stroke-width="1" opacity="0.5"/>
+  <g stroke="#e8c176" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 110 q 26 34 0 56 q -26 -22 0 -56 Z"/>
+    <path d="M320 166 v 14"/>
+    <path d="M296 180 h 48 v 96 h -48 Z"/>
+    <path d="M304 200 h 32 M304 220 h 32 M304 240 h 32"/>
+    <path d="M200 296 q 60 -26 120 0 q 60 -26 120 0 v 44 q -60 -26 -120 0 q -60 -26 -120 0 Z"/>
+    <path d="M320 296 v 44"/>
+    <path d="M96 96 h 34 M96 96 v 34 M544 96 h -34 M544 96 v 34 M96 384 h 34 M96 384 v -34 M544 384 h -34 M544 384 v -34"/>
+  </g>
+  <text x="320" y="428" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#e9e1d8">M</text>
+</svg>

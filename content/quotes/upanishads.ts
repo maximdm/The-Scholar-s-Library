@@ -1,0 +1,98 @@
+import { QuoteSchema } from "@/lib/content/schema";
+import type { Quote } from "@/lib/content/types";
+
+/**
+ * Verified quote pool for Indian Upanishads (docs/PLAN.md §3.5).
+ * Every line is a translation or a received-canon formula, so every caveatFlag
+ * carries an explicit caveat (ADR-0012) and a public-domain source (ADR-0013).
+ */
+export const upanishadsQuotes: Quote[] = [
+  {
+    id: "upanishad-that-thou-art",
+    text: "That thou art.",
+    attribution: { personId: "uddalaka-aruni", label: "Uddalaka Aruni", caveatFlag: "translation" },
+    sourceRef: "chandogya-upanishad-6.8.7", reviewedAt: "2026-12-16",
+    caveat: "Sanskrit tat tvam asi; the teaching is addressed to his son Svetaketu in a dialogue.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Uddālaka Āruṇi"],
+    distractors: ["Yajnavalkya", "Adi Shankara", "Nagarjuna"], verified: true,
+  },
+  {
+    id: "upanishad-not-this-not-that",
+    text: "Not this, not that.",
+    attribution: { personId: "yajnavalkya", label: "Yajnavalkya", caveatFlag: "translation" },
+    sourceRef: "brihadaranyaka-upanishad-2.3.6", reviewedAt: "2026-12-16",
+    caveat: "Sanskrit neti neti; a method of negation rather than a doctrine in one sentence.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Yājñavalkya"],
+    distractors: ["Uddalaka Aruni", "Nagarjuna", "Kanada"], verified: true,
+  },
+  {
+    id: "upanishad-self-is-brahman",
+    text: "This self is Brahman.",
+    attribution: { personId: "yajnavalkya", label: "Yajnavalkya", caveatFlag: "translation" },
+    sourceRef: "brihadaranyaka-upanishad-4.4.5", reviewedAt: "2026-12-16",
+    caveat: "Sanskrit ayam atma brahma; a mahavakya formula quoted in later Vedanta.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 3, kinds: ["identify-speaker"],
+    aliases: ["Yājñavalkya"],
+    distractors: ["Adi Shankara", "Uddalaka Aruni", "Gautama Buddha"], verified: true,
+  },
+  {
+    id: "upanishad-six-categories",
+    text: "Substance, quality, action, generality, particularity and inherence: these are the categories.",
+    attribution: { personId: "kanada", label: "Kanada", caveatFlag: "translation" },
+    sourceRef: "vaisheshika-sutra-1.1", reviewedAt: "2026-12-16",
+    caveat: "Condensed translation of the six padarthas; sutra numbers and wording vary by edition.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Kaṇāda", "Konada"],
+    distractors: ["Nagarjuna", "Adi Shankara", "Yajnavalkya"], verified: true,
+  },
+  {
+    id: "upanishad-all-conditioned-impermanent",
+    text: "All conditioned things are impermanent.",
+    attribution: { personId: "gautama-buddha", label: "Gautama Buddha", caveatFlag: "oral-canon" },
+    sourceRef: "dhammapada-277", reviewedAt: "2026-12-16",
+    caveat: "Pali sabbe sankhara anicca, from an orally transmitted canon fixed in writing centuries later.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 1, kinds: ["identify-speaker"],
+    aliases: ["The Buddha", "Siddhartha Gautama"],
+    distractors: ["Nagarjuna", "Kanada", "Uddalaka Aruni"], verified: true,
+  },
+  {
+    id: "upanishad-be-lamps-unto-yourselves",
+    text: "Be lamps unto yourselves.",
+    attribution: { personId: "gautama-buddha", label: "Gautama Buddha", caveatFlag: "oral-canon" },
+    sourceRef: "mahaparinibbana-sutta-2.26", reviewedAt: "2026-12-16",
+    caveat: "Pali attadipa; a standard English rendering of a line in the Digha Nikaya, an oral canon.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["The Buddha", "Siddhartha Gautama"],
+    distractors: ["Adi Shankara", "Yajnavalkya", "Nagarjuna"], verified: true,
+  },
+  {
+    id: "upanishad-dependent-emptiness",
+    text: "Whatever is dependently arisen, that is emptiness.",
+    attribution: { personId: "nagarjuna", label: "Nagarjuna", caveatFlag: "translation" },
+    sourceRef: "mulamadhyamakakarika-24.18", reviewedAt: "2026-12-16",
+    caveat: "Translation from the Madhyamaka Karika; emptiness means dependent origination, not nothingness.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Nāgārjuna"],
+    distractors: ["Adi Shankara", "Kanada", "Gautama Buddha"], verified: true,
+  },
+  {
+    id: "upanishad-brahman-is-real",
+    text: "Brahman is real, the world is false, the self is none other than Brahman.",
+    attribution: { personId: "adi-shankara", label: "Adi Shankara", caveatFlag: "later-formula" },
+    sourceRef: "vivekachudamani-20", reviewedAt: "2026-12-16",
+    caveat: "A famous Advaita formula from the Vivekachudamani, whose authorship is disputed among scholars.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["upanishads"], difficulty: 5, kinds: ["identify-speaker"],
+    aliases: ["Ādi Śaṅkara", "Shankara"],
+    distractors: ["Yajnavalkya", "Nagarjuna", "Uddalaka Aruni"], verified: true,
+  },
+].map((q) => QuoteSchema.parse(q));

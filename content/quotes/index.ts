@@ -1,0 +1,37 @@
+import type { Quote } from "@/lib/content/types";
+import { kingOfElementsQuotes } from "./king-of-elements";
+import { geometersCourtQuotes } from "./geometers-court";
+import { measureOfTheWorldQuotes } from "./measure-of-the-world";
+import { politicizingPhilosophizingQuotes } from "./politicizing-philosophizing";
+import { upanishadsQuotes } from "./upanishads";
+import { hundredSchoolsQuotes } from "./hundred-schools";
+import { longBridgeQuotes } from "./long-bridge";
+import { morningOfNightQuotes } from "./morning-of-night";
+import { christianPhilosophersQuotes } from "./christian-philosophers";
+import { laicEuropeQuotes } from "./laic-europe";
+import { noEuropeQuotes } from "./no-europe";
+import { theHumanistsQuotes } from "./the-humanists";
+import { theNewHeavensQuotes } from "./the-new-heavens";
+
+/** All shipped quotes. Content-integrity tests validate this aggregate. */
+export const allQuotes: Quote[] = [
+  ...kingOfElementsQuotes,
+  ...geometersCourtQuotes,
+  ...measureOfTheWorldQuotes,
+  ...politicizingPhilosophizingQuotes,
+  ...upanishadsQuotes,
+  ...hundredSchoolsQuotes,
+  ...longBridgeQuotes,
+  ...morningOfNightQuotes,
+  ...christianPhilosophersQuotes,
+  ...laicEuropeQuotes,
+  ...noEuropeQuotes,
+  ...theHumanistsQuotes,
+  ...theNewHeavensQuotes,
+];
+
+export { fakeItems } from "./fakes";
+
+export function quotesForScenario(scenarioId: string): Quote[] {
+  return allQuotes.filter((q) => q.scenarioIds.includes(scenarioId));
+}

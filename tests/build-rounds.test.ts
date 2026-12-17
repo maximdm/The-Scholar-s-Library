@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { getScenario } from "@/lib/campaign/registry";
+import { allQuotes, fakeItems } from "@/content/quotes";
+import { people } from "@/content/people";
+import type { Person } from "@/lib/content/types";
+import { buildRounds } from "@/lib/game/build-rounds";
+import { pickDistractors } from "@/lib/game/distractors";
+
+describe("buildRounds", () => {
+  const scenario = getScenario("king-of-elements")!;
+  const rounds = buildRounds(scenario, allQuotes);
+
+  it("builds one round per quote in the pool", () => {
+    expect(rounds).toHaveLength(scenario.quotePool.length);
+  });
+
+  it("always has four options and a valid correct index", () => {
+    for (const round of rounds) {
+      expect(round.options).toHaveLength(4);
+      expect(round.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(round.correctIndex).toBeLessThan(4);
+    }
+  });
+
+  it("rotates the correct answer across slots", () => {
+    expect(new Set(rounds.map((r) => r.correctIndex)).size).toBeGreaterThan(1);
+  });
+
+  it("mixes in a spot-the-fake round when fakes exist", () => {
+    const withFakes = buildRounds(scenario, allQuotes, people, fakeItems);
+    const fakeRounds = withFakes.filter((r) => r.kind === "spot-the-fake");
+    expect(fakeRounds).toHaveLength(1);
+    const fake = fakeItems.find((f) => f.scenarioIds.includes(scenario.id))!;
+    expect(fakeRounds[0].options[fakeRounds[0].correctIndex]).toBe(fake.text);
+    expect(fakeRounds[0].prompt).toBe("Which line is the impostor?");
+  });
+
+  it("adds a clue ladder to alternating rounds", () => {
+    const withClues = buildRounds(scenario, allQuotes, people);
+    expect(withClues[0].clues).toBeUndefined();
+    expect(withClues[1].clues).toBeDefined();
+  });
+
+  it("omits the era clue outside shelf mode", () => {
+    const withClues = buildRounds(scenario, allQuotes, people);
+    expect(withClues[1].clues?.some((clue) => clue.startsWith("Era:"))).toBe(false);
+  });
+
+  it("keeps the era clue in shelf mode", () => {
+    const shelf = { ...scenario, distractorMode: "shelf" as const };
+    const withClues = buildRounds(shelf, allQuotes, people);
+    expect(withClues[1].clues).toContain("Era: Ancient Greece");
+  });
+
+  it("attaches a real hint that the clue ladder is not already showing", () => {
+    const withPeople = buildRounds(scenario, allQuotes, people);
+    for (const round of withPeople) {
+      if (round.kind === "spot-the-fake") continue;
+      expect(round.hint, round.roundId).toBeDefined();
+      expect(round.clues ?? []).not.toContain(round.hint);
+      expect(round.hint).not.toContain(round.options[round.correctIndex]);
+    }
+  });
+
+  it("draws cross-era distractors in library mode", () => {
+    const withPeople = buildRounds(scenario, allQuotes, people);
+    const hasCrossEra = withPeople.some((round) => {
+      if (round.kind === "spot-the-fake") return false;
+      const quote = allQuotes.find((q) => q.id === round.quoteId);
+      if (!quote) return false;
+      return round.options.some((option) => {
+        const person = people.find((p) => p.name === option);
+        return person !== undefined && person.era !== quote.era;
+      });
+    });
+    expect(hasCrossEra).toBe(true);
+  });
+
+  it("never repeats an option and keeps the correct label exactly once", () => {
+    for (const round of buildRounds(scenario, allQuotes, people, fakeItems)) {
+      expect(new Set(round.options).size).toBe(round.options.length);
+      const correct = round.options[round.correctIndex];
+      expect(round.options.filter((option) => option === correct)).toHaveLength(1);
+    }
+  });
+
+  it("excludes a person whose alias matches the correct label", () => {
+    const quote = allQuotes.find((q) => q.id === "all-things-are-water")!;
+    const impostor: Person = {
+      ...people[0],
+      id: "impostor",
+      name: "Impostor",
+      aliases: ["Thales"],
+      era: "modern",
+    };
+    const labels = pickDistractors(quote, [...people, impostor], "wild", "test-round");
+    expect(labels).not.toContain("Impostor");
+  });
+
+  it("uses stable round ids and deterministic options", () => {
+    expect(new Set(rounds.map((r) => r.roundId)).size).toBe(rounds.length);
+    expect(buildRounds(scenario, allQuotes)).toEqual(rounds);
+    expect(buildRounds(scenario, allQuotes, people)).toEqual(
+      buildRounds(scenario, allQuotes, people),
+    );
+  });
+});

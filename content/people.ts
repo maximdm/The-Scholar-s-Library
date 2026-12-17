@@ -1,0 +1,411 @@
+import { PersonSchema } from "@/lib/content/schema";
+import type { Person } from "@/lib/content/types";
+
+/** Person records for implemented scenarios. `articleSlug` links to the atlas article. */
+export const people: Person[] = [
+  {
+    id: "thales", name: "Thales", lifespan: "c. 624–546 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Thales of Miletus"],
+    sourceRef: "aristotle-metaphysics-a3", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "anaximander", name: "Anaximander", lifespan: "c. 610–546 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Anaximandros"],
+    sourceRef: "simplicius-physics-commentary", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "anaximenes", name: "Anaximenes", lifespan: "c. 585–528 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Anaximenēs"],
+    sourceRef: "aristotle-metaphysics-a3", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "heraclitus", name: "Heraclitus", lifespan: "c. 535–475 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Herakleitos", "Heraclitus of Ephesus"],
+    sourceRef: "diels-kranz-22b", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "pythagoras", name: "Pythagoras", lifespan: "c. 570–495 BCE", era: "ancient-greece",
+    region: "mediterranean", school: "Pythagoreanism", aliases: ["Pythagoras of Samos"],
+    articleSlug: "pythagoras",
+    sourceRef: "aristotle-metaphysics-a5", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "aristotle", name: "Aristotle", lifespan: "384–322 BCE", era: "ancient-greece",
+    region: "mediterranean", school: "Peripatetic", aliases: ["Aristotelēs"],
+    sourceRef: "aristotle-politics-i2", reviewedAt: "2026-12-16",
+  },
+  // The Geometer's Court
+  {
+    id: "eudoxus", name: "Eudoxus", lifespan: "c. 390–337 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Eudoxus of Cnidus"],
+    sourceRef: "euclid-elements-v-definition-5", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "archimedes", name: "Archimedes", lifespan: "c. 287–212 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Archimedes of Syracuse"],
+    sourceRef: "pappus-collection-viii", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "euclid", name: "Euclid", lifespan: "fl. c. 300 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Euclid of Alexandria"],
+    sourceRef: "euclid-elements-i-postulate-5", reviewedAt: "2026-12-16",
+  },
+  // The Measure of the World
+  {
+    id: "eratosthenes", name: "Eratosthenes", lifespan: "c. 276–194 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Eratosthenes of Cyrene"],
+    sourceRef: "cleomedes-on-the-circular-motions-i", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "claudius-ptolemy", name: "Claudius Ptolemy", lifespan: "c. 100–170 CE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Ptolemy", "Ptolemy of Alexandria"],
+    sourceRef: "ptolemy-almagest-i", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "theophrastus", name: "Theophrastus", lifespan: "c. 371–287 BCE", era: "ancient-greece",
+    region: "mediterranean", school: "Peripatetic", aliases: ["Theophrastus of Eresos"],
+    sourceRef: "theophrastus-historia-plantarum-i", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "hipparchus", name: "Hipparchus", lifespan: "c. 190–120 BCE", era: "ancient-greece",
+    region: "mediterranean", aliases: ["Hipparchus of Nicaea"],
+    sourceRef: "ptolemy-almagest-vii", reviewedAt: "2026-12-16",
+  },
+  // Politicizing Philosophizing
+  {
+    id: "cicero", name: "Cicero", lifespan: "106–43 BCE", era: "rome",
+    region: "mediterranean", aliases: ["Marcus Tullius Cicero"],
+    sourceRef: "cicero-de-legibus-iii", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "marcus-aurelius", name: "Marcus Aurelius", lifespan: "121–180 CE", era: "rome",
+    region: "mediterranean", school: "Stoicism", aliases: ["Marcus Aurelius Antoninus"],
+    sourceRef: "marcus-aurelius-meditations-iv", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "seneca", name: "Seneca", lifespan: "c. 4 BCE–65 CE", era: "rome",
+    region: "mediterranean", school: "Stoicism", aliases: ["Seneca the Younger", "Lucius Annaeus Seneca"],
+    sourceRef: "seneca-de-brevitate-vitae-i", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "epictetus", name: "Epictetus", lifespan: "c. 50–135 CE", era: "rome",
+    region: "mediterranean", school: "Stoicism", aliases: ["Epiktetos"],
+    sourceRef: "epictetus-enchiridion-1", reviewedAt: "2026-12-16",
+  },
+  // Indian Upanishads (Asian Thought)
+  {
+    id: "uddalaka-aruni", name: "Uddalaka Aruni", era: "asian-thought", region: "india",
+    aliases: ["Uddālaka Āruṇi"], sourceRef: "chandogya-upanishad-6", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "yajnavalkya", name: "Yajnavalkya", era: "asian-thought", region: "india",
+    aliases: ["Yājñavalkya"], sourceRef: "brihadaranyaka-upanishad", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "kanada", name: "Kanada", era: "asian-thought", region: "india", school: "Vaisheshika",
+    aliases: ["Kaṇāda", "Konada"], sourceRef: "vaisheshika-sutra", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "gautama-buddha", name: "Gautama Buddha", era: "asian-thought", region: "india",
+    aliases: ["The Buddha", "Siddhartha Gautama"], sourceRef: "dhammapada-277",
+    reviewedAt: "2026-12-16",
+  },
+  {
+    id: "nagarjuna", name: "Nagarjuna", era: "asian-thought", region: "india", school: "Madhyamaka",
+    aliases: ["Nāgārjuna"], sourceRef: "mulamadhyamakakarika-24-18", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "adi-shankara", name: "Adi Shankara", era: "asian-thought", region: "india",
+    school: "Advaita Vedanta", aliases: ["Ādi Śaṅkara", "Shankara"],
+    sourceRef: "vivekachudamani-20", reviewedAt: "2026-12-16",
+  },
+  // Hundred Schools of Thought (Asian Thought)
+  {
+    id: "confucius", name: "Confucius", lifespan: "551–479 BCE", era: "asian-thought",
+    region: "china", school: "Confucianism", aliases: ["Kongzi", "Kong Qiu"],
+    sourceRef: "analects", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "mozi", name: "Mozi", lifespan: "c. 470–391 BCE", era: "asian-thought",
+    region: "china", school: "Mohism", aliases: ["Mo Di"], sourceRef: "mozi-jian-ai",
+    reviewedAt: "2026-12-16",
+  },
+  {
+    id: "mencius", name: "Mencius", lifespan: "c. 372–289 BCE", era: "asian-thought",
+    region: "china", school: "Confucianism", aliases: ["Mengzi"], sourceRef: "mencius",
+    reviewedAt: "2026-12-16",
+  },
+  {
+    id: "li-kui", name: "Li Kui", lifespan: "fl. c. 400 BCE", era: "asian-thought",
+    region: "china", school: "Legalism", aliases: ["Li Kui of Wei"],
+    sourceRef: "han-shu-yiwenzhi", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "laozi", name: "Laozi", lifespan: "traditional: 6th century BCE", era: "asian-thought",
+    region: "china", school: "Daoism", aliases: ["Lao Tzu", "Lao Dan"],
+    sourceRef: "dao-de-jing", reviewedAt: "2026-12-16",
+  },
+  // The Long Bridge (Asian Thought)
+  {
+    id: "zarathustra", name: "Zarathustra", era: "long-bridge", region: "persia",
+    aliases: ["Zarathushtra", "Zoroaster"], sourceRef: "gathas-yasna-30",
+    reviewedAt: "2026-12-16",
+  },
+  {
+    id: "hypatia", name: "Hypatia", lifespan: "c. 355–415 CE", era: "long-bridge",
+    region: "mediterranean", aliases: ["Hypatia of Alexandria"],
+    sourceRef: "socrates-scholasticus-vii", reviewedAt: "2026-12-16",
+  },
+  {
+    id: "al-farabi", name: "Al-Farabi", lifespan: "c. 872–950 CE", era: "long-bridge",
+    region: "islamic-golden-age", school: "Islamic philosophy",
+    aliases: ["Alpharabius", "Abu Nasr al-Farabi"], sourceRef: "al-farabi-al-madina-al-fadila",
+    reviewedAt: "2026-12-16",
+  },
+  {
+    id: "avicenna", name: "Avicenna", lifespan: "980–1037 CE", era: "long-bridge",
+    region: "islamic-golden-age", school: "Islamic philosophy",
+    aliases: ["Ibn Sina", "Abu Ali al-Husayn ibn Sina"], sourceRef: "avicenna-al-shifa",
+    reviewedAt: "2026-12-16",
+  },
+  // The Morning of Night (Dark Ages, Bright Thought)
+  {
+    id: "boethius", name: "Boethius", lifespan: "c. 480–524", era: "medieval",
+    region: "mediterranean", aliases: ["Anicius Manlius Severinus Boethius"],
+    sourceRef: "boethius-consolation-ii-4", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "cassiodorus", name: "Cassiodorus", lifespan: "c. 485–585", era: "medieval",
+    region: "mediterranean", aliases: ["Flavius Magnus Aurelius Cassiodorus Senator"],
+    sourceRef: "cassiodorus-institutiones-i", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "isidore-of-seville", name: "Isidore of Seville", lifespan: "c. 560–636", era: "medieval",
+    region: "europe", aliases: ["Isidorus Hispalensis"],
+    sourceRef: "isidore-etymologiae", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "pseudo-dionysius", name: "Pseudo-Dionysius", lifespan: "fl. c. 500", era: "medieval",
+    region: "mediterranean", aliases: ["Dionysius the Areopagite (pseudonym)", "Pseudo-Dionysius the Areopagite"],
+    sourceRef: "pseudo-dionysius-mystical-theology-2", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "john-scotus-eriugena", name: "John Scotus Eriugena", lifespan: "c. 800–877", era: "medieval",
+    region: "europe", aliases: ["Johannes Scotus Eriugena", "John the Scot"],
+    sourceRef: "eriugena-periphyseon-i", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "alcuin-of-york", name: "Alcuin of York", lifespan: "c. 735–804", era: "medieval",
+    region: "europe", aliases: ["Alcuin", "Flaccus Albinus Alcuinus"],
+    sourceRef: "alcuin-epistola-124", reviewedAt: "2026-12-17",
+  },
+  // Christian Philosophers (Dark Ages, Bright Thought)
+  {
+    id: "anselm", name: "Anselm of Canterbury", lifespan: "1033–1109", era: "medieval",
+    region: "europe", aliases: ["Anselm", "Saint Anselm"],
+    sourceRef: "anselm-proslogion-2", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "peter-abelard", name: "Peter Abelard", lifespan: "1079–1142", era: "medieval",
+    region: "europe", school: "Scholasticism", aliases: ["Petrus Abaelardus"],
+    sourceRef: "abelard-sic-et-non-prologue", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "hildegard-of-bingen", name: "Hildegard of Bingen", lifespan: "1098–1179", era: "medieval",
+    region: "europe", aliases: ["Hildegardis Bingensis", "Saint Hildegard"],
+    sourceRef: "hildegard-epistolarium-40r", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "bonaventure", name: "Bonaventure", lifespan: "c. 1217–1274", era: "medieval",
+    region: "europe", school: "Franciscan", aliases: ["Bonaventura", "John of Fidanza"],
+    sourceRef: "bonaventure-itinerarium-vii-6", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "thomas-aquinas", name: "Thomas Aquinas", lifespan: "1225–1274", era: "medieval",
+    region: "europe", school: "Scholasticism", aliases: ["Aquinas", "Doctor Angelicus"],
+    sourceRef: "aquinas-summa-i-1-8", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "john-duns-scotus", name: "John Duns Scotus", lifespan: "c. 1266–1308", era: "medieval",
+    region: "europe", school: "Franciscan", aliases: ["Duns Scotus", "Doctor Subtilis"],
+    sourceRef: "scotus-ordinatio-i-1-4", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "william-of-ockham", name: "William of Ockham", lifespan: "c. 1287–1347", era: "medieval",
+    region: "europe", school: "Franciscan", aliases: ["Ockham", "Doctor Invincibilis"],
+    sourceRef: "ockham-sentences-i-27-2", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "meister-eckhart", name: "Meister Eckhart", lifespan: "c. 1260–1328", era: "medieval",
+    region: "europe", school: "Dominican", aliases: ["Eckhart von Hochheim"],
+    sourceRef: "eckhart-predigt-12", reviewedAt: "2026-12-17",
+  },
+  // Laic Europe (Dark Ages, Bright Thought)
+  {
+    id: "adelard-of-bath", name: "Adelard of Bath", lifespan: "c. 1080–c. 1152", era: "medieval",
+    region: "europe", aliases: ["Adelardus Bathoniensis"],
+    sourceRef: "adelard-quaestiones-naturales", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "william-of-conches", name: "William of Conches", lifespan: "c. 1090–c. 1154", era: "medieval",
+    region: "europe", school: "Chartres", aliases: ["Guillaume de Conches"],
+    sourceRef: "william-of-conches-philosophia-i-15", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "bernard-of-chartres", name: "Bernard of Chartres", lifespan: "d. c. 1130", era: "medieval",
+    region: "europe", school: "Chartres", aliases: ["Bernardus Carnotensis"],
+    sourceRef: "john-of-salisbury-metalogicon-iii-4", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "gerard-of-cremona", name: "Gerard of Cremona", lifespan: "c. 1114–1187", era: "medieval",
+    region: "europe", aliases: ["Gerardus Cremonensis"],
+    sourceRef: "gerard-of-cremona-almagest-translation", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "irnerius", name: "Irnerius", lifespan: "c. 1050–c. 1125", era: "medieval",
+    region: "europe", aliases: ["Irnerius of Bologna", "Wernerius"],
+    sourceRef: "irnerius-corpus-iuris-civilis-glosses", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "john-of-salisbury", name: "John of Salisbury", lifespan: "c. 1115–1180", era: "medieval",
+    region: "europe", school: "Chartres", aliases: ["Johannes Sarisberiensis"],
+    sourceRef: "john-of-salisbury-metalogicon-iii-4", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "dante", name: "Dante Alighieri", lifespan: "1265–1321", era: "medieval",
+    region: "europe", aliases: ["Dante"], sourceRef: "dante-inferno-xxvi",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "marsilius-of-padua", name: "Marsilius of Padua", lifespan: "c. 1280–c. 1343", era: "medieval",
+    region: "europe", aliases: ["Marsiglio dei Mainardini"],
+    sourceRef: "marsilius-defensor-pacis-i-12", reviewedAt: "2026-12-17",
+  },
+  // No Europe (Dark Ages, Bright Thought)
+  {
+    id: "al-ghazali", name: "Al-Ghazali", lifespan: "1058–1111", era: "medieval",
+    region: "islamic-golden-age", school: "Ash'arism and Sufism",
+    aliases: ["Abu Hamid al-Ghazali", "Algazel"], sourceRef: "al-ghazali-munqidh",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "averroes", name: "Averroes", lifespan: "1126–1198", era: "medieval",
+    region: "islamic-golden-age", school: "Peripatetic",
+    aliases: ["Ibn Rushd", "Abu al-Walid Muhammad ibn Rushd"],
+    sourceRef: "averroes-decisive-treatise", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "ibn-tufayl", name: "Ibn Tufayl", lifespan: "c. 1105–1185", era: "medieval",
+    region: "islamic-golden-age", aliases: ["Abu Bakr Muhammad ibn Tufayl"],
+    sourceRef: "ibn-tufayl-hayy-ibn-yaqzan", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "maimonides", name: "Maimonides", lifespan: "1138–1204", era: "medieval",
+    region: "mediterranean", school: "Jewish philosophy",
+    aliases: ["Moses ben Maimon", "Rambam"], sourceRef: "maimonides-mishneh-torah-yesodei-1-1",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "judah-halevi", name: "Judah Halevi", lifespan: "c. 1075–1141", era: "medieval",
+    region: "mediterranean", aliases: ["Yehuda ha-Levi"], sourceRef: "halevi-kuzari-ii-36",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "ibn-khaldun", name: "Ibn Khaldun", lifespan: "1332–1406", era: "medieval",
+    region: "islamic-golden-age", aliases: ["Abd al-Rahman ibn Khaldun"],
+    sourceRef: "ibn-khaldun-muqaddimah", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "ramanuja", name: "Ramanuja", lifespan: "1017–1137", era: "medieval",
+    region: "india", school: "Vishishtadvaita", aliases: ["Rāmānuja", "Sri Ramanuja"],
+    sourceRef: "ramanuja-sri-bhashya-1-1-1", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "zhu-xi", name: "Zhu Xi", lifespan: "1130–1200", era: "medieval",
+    region: "china", school: "Neo-Confucianism", aliases: ["Chu Hsi", "Zhu Yuanhui"],
+    sourceRef: "zhu-xi-guan-shu-you-gan", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "zhou-dunyi", name: "Zhou Dunyi", lifespan: "1017–1073", era: "medieval",
+    region: "china", aliases: ["Zhou Lianshu", "Zhou Maoshu"],
+    sourceRef: "zhou-dunyi-taiji-tushuo", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "dogen", name: "Dogen", lifespan: "1200–1253", era: "medieval",
+    school: "Zen Buddhism", aliases: ["Eihei Dogen", "Dōgen"],
+    sourceRef: "dogen-shobogenzo-genjokoan", reviewedAt: "2026-12-17",
+  },
+  // The Humanists (Renaissance & Reformation)
+  {
+    id: "ficino", name: "Marsilio Ficino", lifespan: "1433–1499", era: "early-modern",
+    region: "europe", school: "Platonism", aliases: ["Marsilius Ficinus"],
+    sourceRef: "ficino-platonic-theology-iii-2-1", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "pico-della-mirandola", name: "Giovanni Pico della Mirandola", lifespan: "1463–1494",
+    era: "early-modern", region: "europe", school: "Platonism",
+    aliases: ["Pico della Mirandola", "Giovanni Pico"],
+    sourceRef: "pico-oratio-de-hominis-dignitate", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "erasmus", name: "Erasmus", lifespan: "1466–1536", era: "early-modern",
+    region: "europe", school: "Humanism", aliases: ["Desiderius Erasmus", "Erasmus of Rotterdam"],
+    sourceRef: "erasmus-adagia-iv-i-1", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "thomas-more", name: "Thomas More", lifespan: "1478–1535", era: "early-modern",
+    region: "europe", school: "Humanism", aliases: ["Saint Thomas More"],
+    sourceRef: "paris-newsletter-1535", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "juan-luis-vives", name: "Juan Luis Vives", lifespan: "1493–1540", era: "early-modern",
+    region: "europe", school: "Humanism", aliases: ["Joannes Ludovicus Vives"],
+    sourceRef: "vives-exercitatio-linguae-latinae", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "montaigne", name: "Michel de Montaigne", lifespan: "1533–1592", era: "early-modern",
+    region: "europe", school: "Skepticism", aliases: ["Michel Eyquem de Montaigne"],
+    sourceRef: "montaigne-essais-ii-12", reviewedAt: "2026-12-17",
+  },
+  // The New Heavens (Renaissance & Reformation)
+  {
+    id: "copernicus", name: "Nicolaus Copernicus", lifespan: "1473–1543", era: "early-modern",
+    region: "europe", school: "Renaissance astronomy",
+    aliases: ["Copernicus", "Mikołaj Kopernik"], sourceRef: "copernicus-de-revolutionibus-i-10",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "tycho", name: "Tycho Brahe", lifespan: "1546–1601", era: "early-modern",
+    region: "europe", school: "Renaissance astronomy", aliases: ["Tyge Brahe"],
+    sourceRef: "tycho-astronomiae-instaurationes-mechanica", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "giordano-bruno", name: "Giordano Bruno", lifespan: "1548–1600", era: "early-modern",
+    region: "europe", school: "Hermeticism and Platonism", aliases: ["Filippo Bruno", "Bruno"],
+    sourceRef: "bruno-de-l-infinito-universo-e-mondi", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "telesio", name: "Bernardino Telesio", lifespan: "1509–1588", era: "early-modern",
+    region: "europe", aliases: ["Telesio"], sourceRef: "telesio-de-rerum-natura",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "patrizi", name: "Francesco Patrizi", lifespan: "1529–1597", era: "early-modern",
+    region: "europe", aliases: ["Franciscus Patricius", "Patrizi"],
+    sourceRef: "patrizi-nova-de-universis-philosophia", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "kepler", name: "Johannes Kepler", lifespan: "1571–1630", era: "early-modern",
+    region: "europe", school: "Renaissance astronomy", aliases: ["Kepler"],
+    sourceRef: "kepler-letter-herwart-1605", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "galileo", name: "Galileo Galilei", lifespan: "1564–1642", era: "early-modern",
+    region: "europe", school: "Copernicanism", aliases: ["Galileo"],
+    sourceRef: "galileo-il-saggiatore", reviewedAt: "2026-12-17",
+  },
+].map((p) => PersonSchema.parse(p));
+
+export function getPerson(id: string): Person | undefined {
+  return people.find((p) => p.id === id);
+}

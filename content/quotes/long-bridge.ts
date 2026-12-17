@@ -1,0 +1,98 @@
+import { QuoteSchema } from "@/lib/content/schema";
+import type { Quote } from "@/lib/content/types";
+
+/**
+ * Verified quote pool for The Long Bridge (docs/PLAN.md §3.5).
+ * Every line is a translation, a paraphrase or a report, so each carries an
+ * explicit caveat (ADR-0012) and a public-domain source (ADR-0013).
+ */
+export const longBridgeQuotes: Quote[] = [
+  {
+    id: "long-bridge-good-thoughts",
+    text: "Good thoughts, good words, good deeds.",
+    attribution: { personId: "zarathustra", label: "Zarathustra", caveatFlag: "later-formula" },
+    sourceRef: "zoroastrian-tradition; gathas-yasna-30", reviewedAt: "2026-12-16",
+    caveat: "A traditional Zoroastrian motto summarizing the Gathas, not a verbatim verse of Zarathustra.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Zarathushtra", "Zoroaster"],
+    distractors: ["Hypatia", "Al-Farabi", "Avicenna"], verified: true,
+  },
+  {
+    id: "long-bridge-two-choices",
+    text: "Truth and falsehood stand before every person as a choice.",
+    attribution: { personId: "zarathustra", label: "Zarathustra", caveatFlag: "paraphrase" },
+    sourceRef: "gathas-yasna-30", reviewedAt: "2026-12-16",
+    caveat: "Paraphrase of Yasna 30; the Gathas were transmitted orally and their dating is debated.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Zarathushtra"],
+    distractors: ["Al-Farabi", "Hypatia", "Avicenna"], verified: true,
+  },
+  {
+    id: "long-bridge-hypatia-teaching",
+    text: "She expounded the writings of Plato and Aristotle to her students in Alexandria.",
+    attribution: { personId: "hypatia", label: "Hypatia", caveatFlag: "reported" },
+    sourceRef: "socrates-scholasticus-ecclesiastical-history-vii", reviewedAt: "2026-12-16",
+    caveat: "A report about Hypatia by Socrates Scholasticus, not her own words: no writings of Hypatia survive.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 3, kinds: ["identify-speaker"],
+    aliases: ["Hypatia of Alexandria"],
+    distractors: ["Zarathustra", "Al-Farabi", "Avicenna"], verified: true,
+  },
+  {
+    id: "long-bridge-farabi-virtuous-city",
+    text: "The virtuous city resembles a healthy body, whose ruler is the philosopher.",
+    attribution: { personId: "al-farabi", label: "Al-Farabi", caveatFlag: "paraphrase" },
+    sourceRef: "al-farabi-al-madina-al-fadila", reviewedAt: "2026-12-16",
+    caveat: "Condensed from the Virtuous City, where the ruler is compared both to a physician and to the heart.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Alpharabius", "Abu Nasr al-Farabi"],
+    distractors: ["Avicenna", "Zarathustra", "Hypatia"], verified: true,
+  },
+  {
+    id: "long-bridge-farabi-harmony",
+    text: "Philosophy must harmonize the wisdom of Plato with that of Aristotle.",
+    attribution: { personId: "al-farabi", label: "Al-Farabi", caveatFlag: "paraphrase" },
+    sourceRef: "al-farabi-al-jam-bayn-ray-alfilsoofayn", reviewedAt: "2026-12-16",
+    caveat: "Paraphrase of his Harmony of the Two Sages; how far the two can be reconciled is still contested.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 5, kinds: ["identify-speaker"],
+    aliases: ["Abu Nasr al-Farabi"],
+    distractors: ["Avicenna", "Hypatia", "Zarathustra"], verified: true,
+  },
+  {
+    id: "long-bridge-floating-man",
+    text: "Suspend a man in the air, cut off from every sensation: he would still affirm his own existence.",
+    attribution: { personId: "avicenna", label: "Avicenna", caveatFlag: "paraphrase" },
+    sourceRef: "avicenna-al-shifa-al-nafs-i-1", reviewedAt: "2026-12-16",
+    caveat: "Paraphrase of the floating man thought experiment; the man is imagined with adult reason but no sensory input.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 3, kinds: ["identify-speaker"],
+    aliases: ["Ibn Sina"],
+    distractors: ["Al-Farabi", "Zarathustra", "Hypatia"], verified: true,
+  },
+  {
+    id: "long-bridge-necessary-existent",
+    text: "There is a being whose existence is necessary, and everything else is possible in itself.",
+    attribution: { personId: "avicenna", label: "Avicenna", caveatFlag: "translation" },
+    sourceRef: "avicenna-al-shifa-al-ilahiyyat-i", reviewedAt: "2026-12-16",
+    caveat: "Condensed translation of the necessary/possible distinction; the full argument runs through contingency and regress.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Ibn Sina"],
+    distractors: ["Al-Farabi", "Hypatia", "Zarathustra"], verified: true,
+  },
+  {
+    id: "long-bridge-canon-medicine",
+    text: "Medicine is the science by which we learn the states of the human body in health and in disease.",
+    attribution: { personId: "avicenna", label: "Avicenna", caveatFlag: "translation" },
+    sourceRef: "avicenna-al-qanun-fi-al-tibb-i-1", reviewedAt: "2026-12-16",
+    caveat: "Translated from the opening definition of the Canon of Medicine, a standard medical text in Latin Europe for centuries.",
+    rightsStatus: "public-domain", era: "long-bridge",
+    scenarioIds: ["long-bridge"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Ibn Sina"],
+    distractors: ["Hypatia", "Al-Farabi", "Zarathustra"], verified: true,
+  },
+].map((q) => QuoteSchema.parse(q));

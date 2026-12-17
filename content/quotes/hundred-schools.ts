@@ -1,0 +1,98 @@
+import { QuoteSchema } from "@/lib/content/schema";
+import type { Quote } from "@/lib/content/types";
+
+/**
+ * Verified quote pool for Hundred Schools of Thought (docs/PLAN.md §3.5).
+ * Classical Chinese lines are translations or later reconstructions, so each
+ * carries an explicit caveat (ADR-0012) and a public-domain source (ADR-0013).
+ */
+export const hundredSchoolsQuotes: Quote[] = [
+  {
+    id: "hundred-schools-confucius-virtue",
+    text: "Lead the people by virtue and restrain them by ritual, and they will have a sense of shame and become good.",
+    attribution: { personId: "confucius", label: "Confucius", caveatFlag: "translation" },
+    sourceRef: "analects-2.3", reviewedAt: "2026-12-16",
+    caveat: "Analects 2.3; a condensed English rendering, and the Chinese terms li and de have no single settled translation.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 3, kinds: ["identify-speaker"],
+    aliases: ["Kongzi", "Kong Qiu"],
+    distractors: ["Mozi", "Mencius", "Laozi"], verified: true,
+  },
+  {
+    id: "hundred-schools-confucius-golden-rule",
+    text: "Do not impose on others what you do not wish for yourself.",
+    attribution: { personId: "confucius", label: "Confucius", caveatFlag: "translation" },
+    sourceRef: "analects-15.24", reviewedAt: "2026-12-16",
+    caveat: "Analects 15.24; a parallel formulation appears at 12.2, so the exact passage depends on the citation.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 1, kinds: ["identify-speaker"],
+    aliases: ["Kongzi"],
+    distractors: ["Laozi", "Mencius", "Li Kui"], verified: true,
+  },
+  {
+    id: "hundred-schools-mozi-jian-ai",
+    text: "If everyone loves others as he loves himself, the world will have no aggression.",
+    attribution: { personId: "mozi", label: "Mozi", caveatFlag: "paraphrase" },
+    sourceRef: "mozi-jian-ai-i", reviewedAt: "2026-12-16",
+    caveat: "Condensed from the Jian Ai chapters; Mohist universal care is a duty of impartial concern, not an emotion.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 3, kinds: ["identify-speaker"],
+    aliases: ["Mo Di"],
+    distractors: ["Confucius", "Mencius", "Laozi"], verified: true,
+  },
+  {
+    id: "hundred-schools-mozi-against-war",
+    text: "To attack an innocent state and seize its people and wealth is the greatest of crimes.",
+    attribution: { personId: "mozi", label: "Mozi", caveatFlag: "paraphrase" },
+    sourceRef: "mozi-fei-gong-i", reviewedAt: "2026-12-16",
+    caveat: "Paraphrase of the Against Aggressive War chapters; the argument is that war is murder on a grand scale.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Mo Di"],
+    distractors: ["Li Kui", "Confucius", "Mencius"], verified: true,
+  },
+  {
+    id: "hundred-schools-mencius-people",
+    text: "The people are of supreme importance, the altars of soil and grain come next, and the ruler is least.",
+    attribution: { personId: "mencius", label: "Mencius", caveatFlag: "translation" },
+    sourceRef: "mencius-7b14", reviewedAt: "2026-12-16",
+    caveat: "Mencius 7B14; the altars of soil and grain stand for the state itself, so the line is political, not merely moral.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Mengzi"],
+    distractors: ["Confucius", "Mozi", "Li Kui"], verified: true,
+  },
+  {
+    id: "hundred-schools-mencius-human-nature",
+    text: "Human nature is good, as water tends downward.",
+    attribution: { personId: "mencius", label: "Mencius", caveatFlag: "paraphrase" },
+    sourceRef: "mencius-6a2", reviewedAt: "2026-12-16",
+    caveat: "Paraphrase of Mencius 6A2, an argument with Gaozi; 'good' means possessing sprouts of virtue, not being perfect.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 2, kinds: ["identify-speaker"],
+    aliases: ["Mengzi"],
+    distractors: ["Mozi", "Laozi", "Confucius"], verified: true,
+  },
+  {
+    id: "hundred-schools-laozi-way",
+    text: "The way that can be spoken of is not the constant way.",
+    attribution: { personId: "laozi", label: "Laozi", caveatFlag: "translation" },
+    sourceRef: "dao-de-jing-1", reviewedAt: "2026-12-16",
+    caveat: "Dao De Jing 1; the word dao also means 'to speak', so the line puns on the term it defines.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 4, kinds: ["identify-speaker"],
+    aliases: ["Lao Tzu"],
+    distractors: ["Confucius", "Mencius", "Mozi"], verified: true,
+  },
+  {
+    id: "hundred-schools-li-kui-law",
+    text: "The law must be published, clear and enforced without exception.",
+    attribution: { personId: "li-kui", label: "Li Kui", caveatFlag: "reported" },
+    sourceRef: "han-shu-yiwenzhi", reviewedAt: "2026-12-16",
+    caveat: "No text of Li Kui survives; this is a modern summary of the Canon of Laws (Fajing) as described in Han sources.",
+    rightsStatus: "public-domain", era: "asian-thought",
+    scenarioIds: ["hundred-schools"], difficulty: 5, kinds: ["identify-speaker"],
+    aliases: ["Li Kui of Wei"],
+    distractors: ["Mozi", "Confucius", "Laozi"], verified: true,
+  },
+].map((q) => QuoteSchema.parse(q));

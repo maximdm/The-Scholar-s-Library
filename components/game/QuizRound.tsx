@@ -1,0 +1,297 @@
+"use client";
+
+import { useEffect, useReducer, useRef, useState } from "react";
+import Link from "next/link";
+import type { ScenarioDef } from "@/lib/content/types";
+import { createInitialState, DEFAULT_TIME_PER_ROUND_MS, gameReducer } from "@/lib/game/rounds";
+import { currentRound, starsFor } from "@/lib/game/types";
+import type { QuizSummary, RoundView } from "@/lib/game/types";
+import { getOrCreateProgress, saveProgress } from "@/lib/progress/storage";
+import { grantUnlocks, recordScenarioResult } from "@/lib/progress/types";
+import { AnswerOption } from "./AnswerOption";
+import { QuoteCard } from "./QuoteCard";
+
+/** Clues of a clue-ladder round reveal one at a time. */
+const CLUE_INTERVAL_MS = 5_000;
+
+export function QuizRound({
+  scenario,
+  rounds,
+  onFinished,
+  paused = false,
+}: {
+  scenario: ScenarioDef;
+  rounds: RoundView[];
+  onFinished: (summary: QuizSummary) => void;
+  /** Holds the round clock (e.g. while the first-run tutorial is open). */
+  paused?: boolean;
+}) {
+  const [state, dispatch] = useReducer(gameReducer, rounds, (r) =>
+    createInitialState(r, scenario.hintTokens),
+  );
+  const [remaining, setRemaining] = useState(DEFAULT_TIME_PER_ROUND_MS);
+  const [pending, setPending] = useState<number | null>(null);
+  const startedAt = useRef(0);
+  const onFinishedRef = useRef(onFinished);
+  const round = currentRound(state);
+  const stars = starsFor(state.score, state.rounds);
+  const revealed = state.phase === "revealed";
+
+  // Keep the latest callback without making it an effect dependency.
+  useEffect(() => {
+    onFinishedRef.current = onFinished;
+  });
+
+  useEffect(() => {
+    if (paused || state.phase !== "answering" || !round) return;
+    startedAt.current = Date.now();
+    setRemaining(DEFAULT_TIME_PER_ROUND_MS);
+    const id = window.setInterval(() => {
+      const elapsed = Date.now() - startedAt.current;
+      setRemaining(Math.max(0, DEFAULT_TIME_PER_ROUND_MS - elapsed));
+      if (elapsed >= DEFAULT_TIME_PER_ROUND_MS) {
+        window.clearInterval(id);
+        dispatch({ type: "ROUND_TIMEOUT", roundId: round.roundId });
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [paused, state.phase, state.currentIndex, round]);
+
+  // A new round or a reveal clears any pending selection.
+  useEffect(() => {
+    setPending(null);
+  }, [state.currentIndex, state.phase]);
+
+  // A hint that removes the pending option must not leave it selected.
+  useEffect(() => {
+    if (pending !== null && state.hintRemovedOptions.includes(pending)) setPending(null);
+  }, [state.hintRemovedOptions, pending]);
+
+  // Persist progress once, when the scenario finishes (ADR-0016).
+  useEffect(() => {
+    if (state.phase !== "finished") return;
+    const missed = state.results.filter((r) => !r.correct).map((r) => r.roundId);
+    let progress = recordScenarioResult(getOrCreateProgress(), scenario.id, {
+      stars,
+      score: state.score,
+      completedRounds: state.results.length,
+      missedQuotes: missed,
+    });
+    if (stars >= 2) progress = grantUnlocks(progress, scenario.unlocks);
+    saveProgress(progress);
+    onFinishedRef.current({
+      stars,
+      score: state.score,
+      bestStreak: state.bestStreak,
+      results: state.results,
+      rounds: state.rounds,
+    });
+  }, [state.phase, state.score, state.results, state.bestStreak, state.rounds, stars, scenario.id, scenario.unlocks]);
+
+  if (!round && state.phase !== "finished") {
+    return <p className="font-body text-faded">No rounds available for this scenario yet.</p>;
+  }
+
+  if (state.phase === "finished") return null;
+
+  const lastResult = state.results[state.results.length - 1];
+  const chosen = revealed ? state.selectedIndex : pending;
+  const cluesShown = round?.clues
+    ? Math.min(
+        round.clues.length,
+        Math.floor((DEFAULT_TIME_PER_ROUND_MS - remaining) / CLUE_INTERVAL_MS),
+      )
+    : 0;
+
+  function lockAnswer() {
+    if (pending === null || !round) return;
+    dispatch({
+      type: "ANSWER",
+      roundId: round.roundId,
+      optionIndex: pending,
+      elapsedMs: DEFAULT_TIME_PER_ROUND_MS - remaining,
+      revealedClues: cluesShown,
+    });
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href="/campaign"
+          aria-label="Leave scenario"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wood font-label text-xs text-faded hover:text-gold"
+        >
+          ✕
+        </Link>
+        <ol className="flex flex-1 gap-1" aria-label="Round progress">
+          {state.rounds.map((r, index) => (
+            <li
+              key={r.roundId}
+              aria-current={index === state.currentIndex ? "step" : undefined}
+              className={`h-1.5 flex-1 rounded-full ${
+                index < state.currentIndex ? "bg-gold-leaf" : index === state.currentIndex ? "bg-gold" : "bg-wood"
+              }`}
+            />
+          ))}
+        </ol>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            disabled={revealed || state.fiftyUsedOnRound || state.hintTokens <= 0}
+            onClick={() => round && dispatch({ type: "USE_HINT", roundId: round.roundId })}
+            className="rounded-full bg-wood px-2.5 py-1.5 font-label text-[11px] text-faded hover:text-gold disabled:opacity-40"
+          >
+            50/50
+          </button>
+          <button
+            type="button"
+            disabled={revealed || state.clueUsedOnRound || !round?.hint || state.hintTokens <= 0}
+            onClick={() => round && dispatch({ type: "USE_CLUE", roundId: round.roundId })}
+            className="rounded-full bg-wood px-2.5 py-1.5 font-label text-[11px] text-faded hover:text-gold disabled:opacity-40"
+          >
+            Hint
+          </button>
+          <span className="font-label text-[10px] tabular-nums text-outline">
+            <span aria-hidden="true">{state.hintTokens}</span>
+            <span className="sr-only">{state.hintTokens} hint tokens left</span>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-baseline justify-between gap-3 font-label text-xs">
+          <p className="truncate text-faded">{scenario.title}</p>
+          <p className="shrink-0 text-outline">
+            <span className="text-parchment">{state.score}</span> pts ·{" "}
+            <span className="text-gold">{state.streak}×</span> ·{" "}
+            <span className="tabular-nums">{Math.ceil(remaining / 1000)}s</span>
+          </p>
+        </div>
+        <div
+          className="mt-1.5 h-1 overflow-hidden rounded-full bg-wood"
+          role="progressbar"
+          aria-label="Time remaining this round"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round((remaining / DEFAULT_TIME_PER_ROUND_MS) * 100)}
+        >
+          <div
+            className={`h-full rounded-full transition-[width] ${remaining < 5_000 ? "bg-rose" : "bg-gold"}`}
+            style={{ width: `${(remaining / DEFAULT_TIME_PER_ROUND_MS) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      <QuoteCard
+        text={round!.text}
+        prompt={round!.prompt ?? "Who said this?"}
+        plain={round!.kind === "spot-the-fake"}
+      />
+
+      {round!.clues && (
+        <ul aria-label="Clues" className="space-y-1.5">
+          {(revealed ? round!.clues : round!.clues.slice(0, cluesShown)).map((clue) => (
+            <li key={clue} className="animate-fade-in font-label text-xs text-faded">
+              <span aria-hidden="true" className="mr-1.5 text-gold">•</span>
+              {clue}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {state.revealedHintClues.length > 0 && (
+        <ul aria-label="Hints" className="space-y-1.5">
+          {state.revealedHintClues.map((hint) => (
+            <li
+              key={hint}
+              className="animate-fade-in rounded-lg bg-blue-container px-3 py-2 font-label text-xs text-blue"
+            >
+              <span aria-hidden="true" className="mr-1.5 font-semibold">?</span>
+              {hint}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="grid gap-2.5" role="group" aria-label="Answer options">
+        {round!.options.map((label, index) => {
+          const isCorrect = index === round!.correctIndex;
+          const optionState =
+            revealed && isCorrect ? "correct" :
+            revealed && chosen === index ? "wrong" :
+            !revealed && pending === index ? "selected" : "neutral";
+          return (
+            <AnswerOption
+              key={`${round!.roundId}-${index}`}
+              index={index}
+              label={label}
+              state={optionState}
+              removed={state.hintRemovedOptions.includes(index)}
+              onSelect={() => setPending(index)}
+            />
+          );
+        })}
+      </div>
+
+      <div aria-live="polite">
+        {revealed && (
+          <section className="card space-y-2 border-l-2 border-l-gold p-5">
+            <p className="font-label text-sm font-semibold text-gold">
+              {round!.kind === "spot-the-fake"
+                ? "The impostor"
+                : lastResult?.correct
+                  ? "Correct"
+                  : "Not quite"}{" "}
+              — {round!.options[round!.correctIndex]}
+            </p>
+            {round!.caveat && <p className="font-body text-sm leading-relaxed text-faded">{round!.caveat}</p>}
+            {round!.sourceRef && (
+              <p className="font-label text-[11px] text-outline">Source: {round!.sourceRef}</p>
+            )}
+          </section>
+        )}
+      </div>
+
+      <div className="sticky bottom-16 z-10 flex items-center justify-between gap-3 rounded-full bg-shelf/95 p-2 pl-4 outline outline-1 outline-outline-quiet backdrop-blur md:bottom-2">
+        <button
+          type="button"
+          disabled={revealed}
+          onClick={() => round && dispatch({ type: "SKIP", roundId: round.roundId })}
+          className="font-label text-sm text-faded hover:text-gold disabled:opacity-40"
+        >
+          Skip
+        </button>
+        {revealed ? (
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "NEXT", roundId: round!.roundId })}
+            className="btn-primary"
+          >
+            Next question
+          </button>
+        ) : (
+          <button type="button" disabled={pending === null} onClick={lockAnswer} className="btn-primary">
+            Lock answer
+          </button>
+        )}
+      </div>
+
+      <section aria-label="Collectibles" className="card p-4">
+        <p className="font-label text-[11px] uppercase tracking-wider text-gold">Collectibles</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {scenario.collectibles.map((chip, index) => (
+            <span
+              key={chip}
+              className={`rounded-full px-3 py-1 font-label text-xs ${
+                index < state.results.length ? "bg-sand-container text-parchment" : "bg-wood text-outline"
+              }`}
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

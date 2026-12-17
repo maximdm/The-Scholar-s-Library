@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Local environment / secrets — .env.local must never be committed
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local Supabase CLI state (project link, versions)
+supabase/.temp/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,48 @@
+{
+  "name": "scholars-library",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "node scripts/sync-notices.mjs",
+    "notices:sync": "node scripts/sync-notices.mjs",
+    "supabase:check": "node scripts/check-supabase.mjs",
+    "supabase:push": "supabase db push --remote --yes",
+    "supabase:verify": "node scripts/verify-live.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:content": "vitest run tests/content-integrity.test.ts tests/registry.test.ts tests/articles.test.ts tests/relay-contract.test.ts tests/collage.test.ts",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "2.120.1",
+    "@world-map/core": "file:./vendor/world-map",
+    "gray-matter": "^4.0.3",
+    "next": "16.5.2",
+    "next-mdx-remote": "6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.171.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@testing-library/react": "16.3.3",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.5.1",
+    "supabase": "3.6.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
+  }
+}

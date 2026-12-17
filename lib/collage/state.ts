@@ -1,0 +1,189 @@
+import type { CollageCard } from "@/lib/content/types";
+import { filterCards, shuffleCards, shuffleIds } from "./shuffle";
+import type { CollageFilters } from "./shuffle";
+
+/** Pure, unscored creative-mode state (ADR-0014). No timer, score, streak or unlock. */
+export interface PlacedCard {
+  cardId: string;
+  x: number;
+  y: number;
+  rotation: number;
+}
+
+export interface CollageState {
+  order: string[];
+  hand: string[];
+  placed: PlacedCard[];
+  line: string[];
+  recent: string[];
+  seed: number;
+  title: string;
+  filters: CollageFilters;
+  selected: string | null;
+  history: CollageState[];
+}
+
+export type CollageAction =
+  | { type: "DRAW"; count?: number }
+  | { type: "SHUFFLE"; seed: number }
+  | { type: "RESEED"; seed: number }
+  | { type: "NEW"; seed: number; cards: CollageCard[] }
+  | { type: "FILTERS"; filters: CollageFilters; cards: CollageCard[] }
+  | { type: "PLACE"; cardId: string; x: number; y: number }
+  | { type: "MOVE"; cardId: string; x: number; y: number }
+  | { type: "REMOVE"; cardId: string }
+  | { type: "ADD_TO_LINE"; cardId: string }
+  | { type: "REMOVE_FROM_LINE"; index: number }
+  | { type: "REORDER_LINE"; from: number; to: number }
+  | { type: "SELECT"; cardId: string | null }
+  | { type: "SET_TITLE"; title: string }
+  | { type: "CLEAR" }
+  | { type: "UNDO" }
+  | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[] };
+
+const MAX_HAND = 8;
+const MAX_HISTORY = 20;
+
+export function createCollageState(cards: CollageCard[], seed = 1, title = "Untitled thought"): CollageState {
+  return {
+    order: shuffleCards(cards, seed).map((c) => c.id),
+    hand: [],
+    placed: [],
+    line: [],
+    recent: [],
+    seed,
+    title,
+    filters: {},
+    selected: null,
+    history: [],
+  };
+}
+
+function snapshot(state: CollageState): CollageState {
+  return { ...state, history: [] };
+}
+
+function withHistory(state: CollageState, next: CollageState): CollageState {
+  return { ...next, history: [...state.history, snapshot(state)].slice(-MAX_HISTORY) };
+}
+
+export function collageReducer(state: CollageState, action: CollageAction): CollageState {
+  switch (action.type) {
+    case "DRAW": {
+      const count = Math.min(action.count ?? 1, MAX_HAND - state.hand.length);
+      if (count <= 0 || state.order.length === 0) return state;
+      const drawn = state.order.slice(0, count);
+      return withHistory(state, {
+        ...state,
+        order: state.order.slice(count),
+        hand: [...state.hand, ...drawn],
+        recent: [...drawn.reverse(), ...state.recent].slice(0, 5),
+      });
+    }
+
+    case "SHUFFLE":
+      return withHistory(state, {
+        ...state,
+        order: shuffleIds(state.order, action.seed),
+        seed: action.seed,
+      });
+
+    // Reorders the remaining deck without touching the undo history. Dispatched
+    // once on mount so every visit starts from a different deal.
+    case "RESEED":
+      return { ...state, order: shuffleIds(state.order, action.seed), seed: action.seed };
+
+    // A fresh desk: new seed, full deck, nothing placed, no line, no history.
+    case "NEW":
+      return createCollageState(action.cards, action.seed);
+
+    case "FILTERS":
+      return withHistory(state, {
+        ...state,
+        filters: action.filters,
+        order: shuffleCards(filterCards(action.cards, action.filters), state.seed).map((c) => c.id),
+      });
+
+    case "PLACE": {
+      const inHand = state.hand.includes(action.cardId);
+      const alreadyPlaced = state.placed.some((p) => p.cardId === action.cardId);
+      if (!inHand && !alreadyPlaced) return state;
+      return withHistory(state, {
+        ...state,
+        hand: state.hand.filter((id) => id !== action.cardId),
+        placed: [
+          ...state.placed.filter((p) => p.cardId !== action.cardId),
+          { cardId: action.cardId, x: action.x, y: action.y, rotation: ((state.placed.length * 7) % 9) - 4 },
+        ],
+        selected: action.cardId,
+      });
+    }
+
+    case "MOVE":
+      return {
+        ...state,
+        placed: state.placed.map((p) => (p.cardId === action.cardId ? { ...p, x: action.x, y: action.y } : p)),
+      };
+
+    case "REMOVE": {
+      const placed = state.placed.find((p) => p.cardId === action.cardId);
+      if (!placed) return state;
+      return withHistory(state, {
+        ...state,
+        placed: state.placed.filter((p) => p.cardId !== action.cardId),
+        hand: [...state.hand, action.cardId],
+        line: state.line.filter((id) => id !== action.cardId),
+        selected: null,
+      });
+    }
+
+    case "ADD_TO_LINE": {
+      if (state.line.includes(action.cardId)) return state;
+      if (!state.placed.some((p) => p.cardId === action.cardId)) return state;
+      return withHistory(state, { ...state, line: [...state.line, action.cardId] });
+    }
+
+    case "REMOVE_FROM_LINE":
+      return withHistory(state, { ...state, line: state.line.filter((_, i) => i !== action.index) });
+
+    case "REORDER_LINE": {
+      const { from, to } = action;
+      if (from < 0 || to < 0 || from >= state.line.length || to >= state.line.length || from === to) return state;
+      const line = [...state.line];
+      const [moved] = line.splice(from, 1);
+      line.splice(to, 0, moved);
+      return withHistory(state, { ...state, line });
+    }
+
+    case "SELECT":
+      return { ...state, selected: action.cardId };
+
+    case "SET_TITLE":
+      return { ...state, title: action.title.slice(0, 80) };
+
+    case "CLEAR":
+      return withHistory(state, { ...state, placed: [], line: [], hand: [], selected: null });
+
+    case "LOAD":
+      return withHistory(state, {
+        ...state,
+        title: action.title,
+        placed: action.placed,
+        line: action.line,
+        // Restore the saved deal when present; older saves fall back to the current deck.
+        seed: action.seed ?? state.seed,
+        order: action.order ?? state.order,
+        hand: action.hand ?? state.hand.filter((id) => !action.placed.some((p) => p.cardId === id)),
+        selected: null,
+      });
+
+    case "UNDO": {
+      if (state.history.length === 0) return state;
+      const previous = state.history[state.history.length - 1];
+      return { ...previous, history: state.history.slice(0, -1) };
+    }
+
+    default:
+      return state;
+  }
+}

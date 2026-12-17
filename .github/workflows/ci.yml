@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The map library is a local `file:` dependency whose dist/ is gitignored upstream.
+      # It MUST be built before the root npm ci (see docs/MAP_SPIKE.md).
+      - name: Build vendored @world-map/core
+        working-directory: vendor/world-map
+        run: npm ci && npm run build
+
+      - name: Install app dependencies
+        run: npm ci
+
+      # ADR-0012 / ADR-0013 / ADR-0015 gates: evidence, caveats, rights, no restricted content.
+      - name: Content integrity gates
+        run: npm run verify:content
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production build (also syncs third-party notices)
+        run: npm run build
+
+      - name: Verify notices shipped
+        run: test -f public/THIRD_PARTY_NOTICES.md
+
+      - name: Supabase config check
+        if: ${{ env.NEXT_PUBLIC_SUPABASE_URL != '' }}
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: npm run supabase:check
