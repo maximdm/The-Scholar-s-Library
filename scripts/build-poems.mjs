@@ -11,6 +11,7 @@
  *   pg1001.txt   Divine Comedy: Hell (Longfellow, 1867)
  *   pg1531.txt   Othello (Shakespeare)
  *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
+ *   pg2388.txt   The Song Celestial, or Bhagavad Gita (Arnold, 1885)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -240,6 +241,45 @@ function parseGilgamesh(lines) {
   return sections;
 }
 
+/* --------------------------------------------------------------- Mahabharata */
+
+/**
+ * Bhagavad Gita from Edwin Arnold's The Song Celestial (1885), a bounded
+ * selection of the Mahabharata. Speaker labels are dropped; footnotes end it.
+ */
+function parseMahabharata(lines) {
+  const sections = [];
+  const speaker = /^[A-Z][A-Za-z ]{1,30}:\s*$/;
+  let current = null;
+
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    const heading = text.match(/^CHAPTER ([IVXL]+)\s*$/);
+    if (heading) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(heading[1]);
+      current = {
+        id: `mahabharata-gita-chapter-${number}`,
+        title: `Chapter ${heading[1]}`,
+        lines: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    if (/^\[FN#/.test(text)) {
+      sections.push(current);
+      current = null;
+      break;
+    }
+    if (!text) continue;
+    if (speaker.test(text)) continue;
+    if (/^\d+$/.test(text)) continue;
+    current.lines.push(text.replace(/\[FN#\d+\]/g, "").trim());
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* ------------------------------------------------------------------ Eminescu */
 
 const HTML_ENTITIES = {
@@ -343,6 +383,20 @@ const poems = [
       reviewedAt: "2026-12-17",
     },
     sections: parseOthello(readGutenberg(1531)),
+  },
+  {
+    file: "mahabharata-gita.json",
+    meta: {
+      id: "mahabharata-gita",
+      title: "Mahabharata: Bhagavad Gita",
+      author: "Vyasa (traditional)",
+      translator: "Sir Edwin Arnold",
+      translationYear: 1885,
+      rightsStatus: "public-domain",
+      sourceRef: "arnold-song-celestial-1885",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseMahabharata(readGutenberg(2388)),
   },
   {
     file: "eminescu-letter-iii.json",

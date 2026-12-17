@@ -4,10 +4,11 @@ import inferno from "@/content/poems/inferno.json";
 import othello from "@/content/poems/othello.json";
 import gilgamesh from "@/content/poems/gilgamesh.json";
 import eminescu from "@/content/poems/eminescu-letter-iii.json";
+import mahabharata from "@/content/poems/mahabharata-gita.json";
 import distractorSamples from "@/content/poems/distractors.json";
 import { PoemSchema } from "@/lib/poems/types";
 
-const poems = [odyssey, inferno, othello, gilgamesh, eminescu].map((poem) =>
+const poems = [odyssey, inferno, othello, gilgamesh, eminescu, mahabharata].map((poem) =>
   PoemSchema.parse(poem),
 );
 
@@ -19,6 +20,7 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("othello")!.sections).toHaveLength(15);
     expect(byId.get("gilgamesh")!.sections.length).toBeGreaterThan(0);
     expect(byId.get("eminescu-letter-iii")!.sections).toHaveLength(12);
+    expect(byId.get("mahabharata-gita")!.sections).toHaveLength(18);
   });
 
   it("keeps Inferno cantos in order", () => {
