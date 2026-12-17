@@ -9,6 +9,7 @@ import {
   accuracyPercent,
   buildVerseOptions,
   classifyOption,
+  mashupLine,
   mashupText,
   mashupTitle,
   type MashupEntry,
@@ -17,7 +18,6 @@ import {
 } from "@/lib/poetry/verses";
 
 const CARD_LETTERS = ["A", "B", "C", "D", "E"];
-const CONTEXT_LINES = 3;
 
 const CHOICE_TEXT: Record<VerseChoice, string> = {
   "right-place": "Right place: that is the next line.",
@@ -42,6 +42,7 @@ export function VerseCards() {
   const [entries, setEntries] = useState<MashupEntry[]>([]);
   const [finished, setFinished] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [variant, setVariant] = useState<"mine" | "original">("mine");
 
   const section = poem?.sections[sectionIndex];
   const total = section?.lines.length ?? 0;
@@ -271,21 +272,56 @@ export function VerseCards() {
             </div>
           ) : (
             <div className="mt-5 space-y-3 border-t border-outline-quiet/50 pt-5">
-              <ol
-                aria-label="Lines before this one"
-                className="space-y-1 font-body text-base leading-relaxed sm:text-lg"
-              >
-                {section.lines
-                  .slice(Math.max(0, lineIndex - CONTEXT_LINES), lineIndex)
-                  .map((line, index, shown) => (
+              <div className="space-y-2">
+                <div role="group" aria-label="Poem variant" className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={variant === "mine"}
+                    onClick={() => setVariant("mine")}
+                    className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
+                      variant === "mine"
+                        ? "bg-gold-leaf text-ink-on-gold"
+                        : "bg-wood text-faded hover:text-gold"
+                    }`}
+                  >
+                    Your version
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={variant === "original"}
+                    onClick={() => setVariant("original")}
+                    className={`rounded-full px-3 py-1 font-label text-[11px] transition-colors ${
+                      variant === "original"
+                        ? "bg-gold-leaf text-ink-on-gold"
+                        : "bg-wood text-faded hover:text-gold"
+                    }`}
+                  >
+                    Original
+                  </button>
+                </div>
+
+                <ol
+                  aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
+                  className="max-h-56 space-y-1 overflow-y-auto rounded-lg bg-ink-deep p-3 font-body text-base leading-relaxed sm:text-lg"
+                >
+                  {(variant === "mine"
+                    ? [section.lines[0], ...entries.map(mashupLine)]
+                    : section.lines.slice(0, lineIndex + (selected ? 1 : 0))
+                  ).map((line, index, list) => (
                     <li
-                      key={`${lineIndex}-${index}`}
-                      className={index === shown.length - 1 ? "text-parchment" : "text-faded"}
+                      key={`${variant}-${index}`}
+                      className={index === list.length - 1 ? "text-parchment" : "text-faded"}
                     >
                       {line}
                     </li>
                   ))}
-              </ol>
+                </ol>
+                <p className="font-label text-[10px] text-outline">
+                  {variant === "mine"
+                    ? "Your picks so far. After a miss, the real line follows in parentheses."
+                    : "The poem as translated, up to this point."}
+                </p>
+              </div>
 
               <p className="font-label text-xs uppercase tracking-wider text-faded">
                 What comes next? Choose a card.
