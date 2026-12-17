@@ -554,6 +554,33 @@ export const people: Person[] = [
     region: "europe", school: "German Idealism", aliases: ["Fichte"],
     sourceRef: "fichte-wissenschaftslehre-1794", reviewedAt: "2026-12-17",
   },
+  // German Idealism & Its Shadow (The Long 19th Century)
+  {
+    id: "schelling", name: "Friedrich Wilhelm Joseph Schelling", lifespan: "1775–1854",
+    era: "enlightenment", region: "europe", school: "German Idealism",
+    aliases: ["Schelling"], sourceRef: "schelling-ideen-zu-einer-philosophie", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "hegel", name: "Georg Wilhelm Friedrich Hegel", lifespan: "1770–1831",
+    era: "enlightenment", region: "europe", school: "German Idealism",
+    aliases: ["Hegel"], sourceRef: "hegel-grundlinien-rechtsphilosophie", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "schopenhauer", name: "Arthur Schopenhauer", lifespan: "1788–1860",
+    era: "enlightenment", region: "europe", school: "Pessimism",
+    aliases: ["Schopenhauer"], sourceRef: "schopenhauer-die-welt-als-wille-i-1",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "feuerbach", name: "Ludwig Feuerbach", lifespan: "1804–1872", era: "enlightenment",
+    region: "europe", school: "Left Hegelianism", aliases: ["Feuerbach"],
+    sourceRef: "feuerbach-die-naturwissenschaft", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "kierkegaard", name: "Søren Kierkegaard", lifespan: "1813–1855", era: "enlightenment",
+    region: "europe", school: "Existentialism", aliases: ["Kierkegaard"],
+    sourceRef: "kierkegaard-journalen-1843", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

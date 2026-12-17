@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "german-idealism",
+    title: "Keeper of the Dialectic",
+    card: {
+      imageSrc: "/images/rewards/german-idealism.svg",
+      alt: "A gold ascending spiral over three stepped lines, above the letter G.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "the-critical-turn",
     title: "Keeper of the Limits",
     card: {

@@ -356,8 +356,11 @@ Hume (two) and Reid, with person records for all five.
 and Wollstonecraft, with person records for the whole roster.
 
 **The Critical Turn** (2026-12-17) completed Enlightenment Salon: eight lines from Kant (three),
-Hamann, Herder, Mendelssohn, Lessing and Fichte, with person records for all six. Eighteen
-scenarios are implemented.
+Hamann, Herder, Mendelssohn, Lessing and Fichte, with person records for all six.
+
+**German Idealism & Its Shadow** (2026-12-17) opened The Long 19th Century: eight lines from
+Hegel (two), Fichte, Schelling, Schopenhauer, Feuerbach and Kierkegaard (two), with person
+records for the whole roster. Nineteen scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit

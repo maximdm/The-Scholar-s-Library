@@ -17,6 +17,7 @@ import { theRationalistsQuotes } from "./the-rationalists";
 import { theEmpiricistsQuotes } from "./the-empiricists";
 import { theSalonQuotes } from "./the-salon";
 import { theCriticalTurnQuotes } from "./the-critical-turn";
+import { germanIdealismQuotes } from "./german-idealism";
 
 /** All shipped quotes. Content-integrity tests validate this aggregate. */
 export const allQuotes: Quote[] = [
@@ -38,6 +39,7 @@ export const allQuotes: Quote[] = [
   ...theEmpiricistsQuotes,
   ...theSalonQuotes,
   ...theCriticalTurnQuotes,
+  ...germanIdealismQuotes,
 ];
 
 export { fakeItems } from "./fakes";
