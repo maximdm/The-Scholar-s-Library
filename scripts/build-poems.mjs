@@ -13,6 +13,7 @@
  *   pg11000.txt  An Old Babylonian Version of the Gilgamesh Epic (Jastrow & Clay, 1920)
  *   pg2388.txt   The Song Celestial, or Bhagavad Gita (Arnold, 1885)
  *   pg16464.txt  Táin Bó Cúailnge (Dunn, 1914)
+ *   pg981.txt    Beowulf (Gummere, 1910)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -272,6 +273,39 @@ function parseGilgamesh(lines) {
   return sections;
 }
 
+/* ------------------------------------------------------------------- Beowulf */
+
+/** Gummere's verse translation: a Prelude plus Roman-numeral sections I–XLI. */
+function parseBeowulf(lines) {
+  const sections = [];
+  let current = null;
+
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    if (text === "PRELUDE OF THE FOUNDER OF THE DANISH HOUSE") {
+      if (current?.lines.length) sections.push(current);
+      current = { id: "beowulf-prelude", title: "Prelude", lines: [] };
+      continue;
+    }
+    if (/^[IVXL]+$/.test(text)) {
+      if (current?.lines.length) sections.push(current);
+      current = { id: `beowulf-${text.toLowerCase()}`, title: `Section ${text}`, lines: [] };
+      continue;
+    }
+    if (!current || !text) continue;
+    // Endnotes start with a {39a}-style marker; inline markers are mid-line.
+    if (/^\{\w+\}/.test(text) || /^Footnotes:?$/.test(text)) break;
+    if (/^\[Illustration/.test(text)) continue;
+    const line = text
+      .replace(/\{\w+\}/g, "")
+      .replace(/\[\d+\]/g, "")
+      .trim();
+    if (line) current.lines.push(line);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* --------------------------------------------------------------------- Táin */
 
 /**
@@ -432,6 +466,20 @@ const poems = [
       reviewedAt: "2026-12-17",
     },
     sections: parseOdyssey(readGutenberg(3160)),
+  },
+  {
+    file: "beowulf.json",
+    meta: {
+      id: "beowulf",
+      title: "Beowulf",
+      author: "Anonymous",
+      translator: "Francis B. Gummere",
+      translationYear: 1910,
+      rightsStatus: "public-domain",
+      sourceRef: "gummere-beowulf-1910",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseBeowulf(readGutenberg(981)),
   },
   {
     file: "tain-bo-cuailnge.json",
