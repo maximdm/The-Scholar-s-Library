@@ -120,6 +120,19 @@ export function RelayLanding() {
           </div>
         </div>
 
+        <div className="rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet">
+          <h2 className="font-headline text-2xl">Practise solo</h2>
+          <p className="mt-2 font-body text-sm text-faded">
+            Learn the Relay poems line by line. No timer and no score.
+          </p>
+          <Link
+            href="/multiplayer/practice"
+            className="mt-4 inline-block rounded-full bg-gold px-6 py-2 font-label text-sm text-ink-on-gold"
+          >
+            Open practice
+          </Link>
+        </div>
+
         {error && <p className="font-label text-sm text-rose">{error}</p>}
       </div>
 
