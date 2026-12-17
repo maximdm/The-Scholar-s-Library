@@ -72,20 +72,46 @@ function summarize(name, sections) {
 
 /* ------------------------------------------------------------------ Odyssey */
 
-function parseOdyssey(lines) {
+/** Indices of a table-of-contents run of BOOK headings (3+ within 5 lines). */
+function contentsHeadingLines(lines) {
+  const indexes = [];
+  lines.forEach((line, index) => {
+    if (/^BOOK [IVXL]+\.?$/.test(line.trim())) indexes.push(index);
+  });
+  const toc = new Set();
+  let run = [];
+  for (let cursor = 0; cursor <= indexes.length; cursor += 1) {
+    const index = indexes[cursor];
+    if (index !== undefined && (run.length === 0 || index - run[run.length - 1] <= 2)) {
+      run.push(index);
+      continue;
+    }
+    if (run.length >= 3) for (const entry of run) toc.add(entry);
+    run = index !== undefined ? [index] : [];
+  }
+  return toc;
+}
+
+/** Shared by Pope's Odyssey and Dryden's Aeneid: BOOK heading, argument, verse. */
+function parseBookVerse(lines, idPrefix) {
   const sections = [];
+  const contents = contentsHeadingLines(lines);
   let current = null;
   let skipping = false;
   let gaps = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
     const raw = lines[index];
-    const heading = raw.match(/^BOOK ([IVXL]+)\.\s*$/);
+    const heading = raw.trim().match(/^BOOK ([IVXL]+)\.?$/);
     if (heading) {
-      if (current && skipping) throw new Error(`${current.id}: verse start not found`);
+      if (contents.has(index)) continue;
+      // A table-of-contents heading has no lines yet and is simply replaced.
+      if (current && skipping && current.lines.length) {
+        throw new Error(`${current.id}: verse start not found`);
+      }
       if (current?.lines.length) sections.push(current);
       const number = romanToNumber(heading[1]);
-      current = { id: `odyssey-book-${number}`, title: `Book ${heading[1]}`, lines: [] };
+      current = { id: `${idPrefix}-book-${number}`, title: `Book ${heading[1]}`, lines: [] };
       skipping = true;
       gaps = 0;
       continue;
@@ -116,6 +142,10 @@ function parseOdyssey(lines) {
   if (current && skipping) throw new Error(`${current.id}: verse start not found`);
   if (current?.lines.length) sections.push(current);
   return sections;
+}
+
+function parseOdyssey(lines) {
+  return parseBookVerse(lines, "odyssey");
 }
 
 /* ------------------------------------------------------------------ Inferno */
@@ -357,6 +387,20 @@ const poems = [
       reviewedAt: "2026-12-17",
     },
     sections: parseOdyssey(readGutenberg(3160)),
+  },
+  {
+    file: "aeneid.json",
+    meta: {
+      id: "aeneid",
+      title: "The Aeneid",
+      author: "Virgil",
+      translator: "John Dryden",
+      translationYear: 1697,
+      rightsStatus: "public-domain",
+      sourceRef: "virgil-aeneid-dryden-1697",
+      reviewedAt: "2026-12-17",
+    },
+    sections: parseBookVerse(readGutenberg(228), "aeneid"),
   },
   {
     file: "inferno.json",
