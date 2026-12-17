@@ -43,7 +43,7 @@ type Seed = {
 
 const seeds: Seed[] = [
   // Ancient Greece
-  { id: "king-of-elements", campaignId: "ancient-greece", title: "The King of Elements", status: "implemented", roster: ["thales", "anaximander", "anaximenes", "heraclitus", "pythagoras", "aristotle"], quotePool: ["all-things-are-water", "the-boundless-is-the-first-principle", "air-is-the-first-principle", "everything-is-number", "cannot-step-twice", "way-up-and-down", "political-animal", "happiness-is-activity"], periodStart: -600, periodEnd: -300, collectibles: ["Water", "The Boundless", "Air", "Number", "Flux"], unlocks: ["pythagoras", "heraclitus", "the-arche", "the-apeiron", "flux"], kinds: ["identify-speaker", "which-school"], finale: { kind: "sudoku", config: { clues: 38 } } },
+  { id: "king-of-elements", campaignId: "ancient-greece", title: "The King of Elements", status: "implemented", roster: ["thales", "anaximander", "anaximenes", "heraclitus", "pythagoras", "aristotle"], quotePool: ["all-things-are-water", "the-boundless-is-the-first-principle", "air-is-the-first-principle", "everything-is-number", "cannot-step-twice", "way-up-and-down", "political-animal", "happiness-is-activity"], periodStart: -600, periodEnd: -300, collectibles: ["Water", "The Boundless", "Air", "Number", "Flux"], unlocks: ["pythagoras", "heraclitus", "the-arche", "the-apeiron", "flux"], kinds: ["identify-speaker", "which-school", "which-era", "who-belongs"], finale: { kind: "sudoku", config: { clues: 38 } } },
   { id: "geometers-court", campaignId: "ancient-greece", title: "The Geometer's Court", status: "implemented", roster: ["pythagoras", "aristotle", "thales", "eudoxus", "archimedes", "euclid"], quotePool: ["geometer-everything-is-number", "geometer-first-principle-water", "geometer-equal-ratios", "geometer-method-of-exhaustion", "geometer-parallel-postulate", "geometer-extreme-and-mean-ratio", "geometer-give-me-a-place-to-stand", "geometer-quantity-discrete-continuous"], collectibles: ["Golden ratio", "Method of exhaustion", "The Elements", "Sphere & cylinder", "Theory of proportions"], finale: { kind: "lights-out" } },
   { id: "measure-of-the-world", campaignId: "ancient-greece", title: "The Measure of the World", status: "implemented", roster: ["aristotle", "eratosthenes", "claudius-ptolemy", "anaximander", "theophrastus", "hipparchus"], quotePool: ["measure-circumference-of-the-earth", "measure-almagest-geocentric", "measure-geocentrism-living-things", "measure-first-map", "measure-historia-plantarum", "measure-star-catalogue-precession", "measure-geographia-grid", "measure-meteorologica"], collectibles: ["Geocentrism", "The Almagest", "Circumference of the Earth", "First map", "Precession"], finale: { kind: "matchstick" } },
   // Rome
@@ -102,7 +102,7 @@ export const scenarios: ScenarioDef[] = seeds.map((s) =>
     subtitle: "",
     roster: s.roster,
     quotePool: s.quotePool ?? [],
-    kinds: s.kinds ?? ["identify-speaker"],
+    kinds: s.kinds ?? ["identify-speaker", "which-school", "which-era", "who-belongs"],
     rounds: s.roundCount ?? 8,
     timePerRound: 20,
     periodStart: s.periodStart,

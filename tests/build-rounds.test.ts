@@ -62,6 +62,26 @@ describe("buildRounds", () => {
     }
   });
 
+  it("mixes in scenario-relevant trivia rounds", () => {
+    const triviaRounds = buildRounds(scenario, allQuotes, people).filter(
+      (round) =>
+        round.kind === "which-school" || round.kind === "which-era" || round.kind === "who-belongs",
+    );
+    expect(triviaRounds.length).toBeGreaterThan(0);
+    for (const round of triviaRounds) {
+      expect(round.options).toHaveLength(5);
+      expect(new Set(round.options).size).toBe(5);
+      expect(round.options[round.correctIndex]).toBeTruthy();
+      expect(round.plain).toBe(true);
+      expect(round.caveat).toBeTruthy();
+    }
+    const schoolRound = triviaRounds.find((round) => round.kind === "which-school");
+    if (schoolRound) {
+      const schools = people.map((person) => person.school).filter(Boolean);
+      expect(schools).toContain(schoolRound.options[schoolRound.correctIndex]);
+    }
+  });
+
   it("draws cross-era distractors in library mode", () => {
     const withPeople = buildRounds(scenario, allQuotes, people);
     const hasCrossEra = withPeople.some((round) => {

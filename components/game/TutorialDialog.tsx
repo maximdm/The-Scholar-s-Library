@@ -6,7 +6,7 @@ import { markTutorialSeen } from "@/lib/onboarding/storage";
 const STEPS = [
   {
     title: "A shelf of voices",
-    body: "Each round shows a real line from the library. Read it, then choose the thinker who said it.",
+    body: "Most rounds show a real line from the library: read it, then choose the thinker who said it. Some rounds ask about the thinkers themselves, such as their school or era.",
   },
   {
     title: "Two kinds of help",

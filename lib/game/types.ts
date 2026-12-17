@@ -2,7 +2,12 @@
 
 export type Phase = "answering" | "revealed" | "finished";
 
-export type RoundKind = "identify-speaker" | "spot-the-fake";
+export type RoundKind =
+  | "identify-speaker"
+  | "spot-the-fake"
+  | "which-school"
+  | "which-era"
+  | "who-belongs";
 
 export interface RoundView {
   roundId: string;
@@ -13,6 +18,8 @@ export interface RoundView {
   /** Defaults to "Who said this?" when omitted. */
   prompt?: string;
   kind?: RoundKind;
+  /** Render the text without quotation marks (fakes and trivia prompts). */
+  plain?: boolean;
   /** Staged clues for a clue-ladder round, hardest first. */
   clues?: string[];
   /** A true fact about the answer, revealed by the Hint action. */

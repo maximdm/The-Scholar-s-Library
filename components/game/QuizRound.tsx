@@ -186,7 +186,7 @@ export function QuizRound({
       <QuoteCard
         text={round!.text}
         prompt={round!.prompt ?? "Who said this?"}
-        plain={round!.kind === "spot-the-fake"}
+        plain={round!.plain ?? round!.kind === "spot-the-fake"}
       />
 
       {round!.clues && (
@@ -240,9 +240,11 @@ export function QuizRound({
             <p className="font-label text-sm font-semibold text-gold">
               {round!.kind === "spot-the-fake"
                 ? "The impostor"
-                : lastResult?.correct
-                  ? "Correct"
-                  : "Not quite"}{" "}
+                : round!.kind && round!.kind !== "identify-speaker"
+                  ? "The answer"
+                  : lastResult?.correct
+                    ? "Correct"
+                    : "Not quite"}{" "}
               — {round!.options[round!.correctIndex]}
             </p>
             {round!.caveat && <p className="font-body text-sm leading-relaxed text-faded">{round!.caveat}</p>}

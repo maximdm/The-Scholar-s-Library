@@ -22,6 +22,8 @@ export const QuestionKindSchema = z.enum([
   "identify-speaker",
   "complete-quote",
   "which-school",
+  "which-era",
+  "who-belongs",
   "spot-the-fake",
   "which-work",
   "chronology",

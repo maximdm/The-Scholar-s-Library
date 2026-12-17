@@ -1,11 +1,16 @@
 import type { DistractorMode, FakeItem, Person, Quote, ScenarioDef } from "@/lib/content/types";
-import { eraLabel } from "@/lib/content/labels";
+import { ERA_LABELS, eraLabel } from "@/lib/content/labels";
 import { buildDistractorLabels } from "./distractors";
 import { hintFor } from "./hints";
 import type { RoundView } from "./types";
 
 /** Every Nth round becomes a spot-the-fake when the scenario has fake items. */
 export const FAKE_ROUND_EVERY = 4;
+/** Every Nth round becomes a scenario-relevant trivia round when data allows. */
+export const TRIVIA_ROUND_EVERY = 3;
+
+const TRIVIA_CYCLE = ["which-school", "which-era", "who-belongs"] as const;
+type TriviaKind = (typeof TRIVIA_CYCLE)[number];
 
 function cluesFor(quote: Quote, person: Person | undefined, mode: DistractorMode): string[] {
   const clues: string[] = [];
@@ -17,11 +22,95 @@ function cluesFor(quote: Quote, person: Person | undefined, mode: DistractorMode
   return clues;
 }
 
+/** Correct answer plus rotated unique alternatives, then rotated into a slot. */
+function pickOptions(correct: string, pool: string[], shift: number, count = 5): string[] {
+  const others = Array.from(new Set(pool.filter((entry) => entry && entry !== correct)));
+  const base = [correct, ...others.slice(0, Math.max(0, count - 1))];
+  const position = base.length === 0 ? 0 : shift % base.length;
+  return [...base.slice(position), ...base.slice(0, position)];
+}
+
+function buildTriviaRound(input: {
+  kind: TriviaKind;
+  roundId: string;
+  index: number;
+  total: number;
+  quote: Quote;
+  scenario: ScenarioDef;
+  people: Person[];
+}): RoundView | null {
+  const { kind, quote, scenario, people, roundId, index, total } = input;
+  const person = people.find((entry) => entry.id === quote.attribution.personId);
+  const common = { roundId, index, total, plain: true, kind };
+
+  if (kind === "which-school") {
+    const subject =
+      person?.school !== undefined
+        ? person
+        : people.find((entry) => scenario.roster.includes(entry.id) && entry.school);
+    if (!subject?.school) return null;
+    const schools = people.map((entry) => entry.school).filter((entry): entry is string => Boolean(entry));
+    if (new Set(schools).size < 4) return null;
+    const options = pickOptions(subject.school, schools, index);
+    return {
+      ...common,
+      quoteId: quote.id,
+      text: subject.name,
+      prompt: "Which school is associated with this thinker?",
+      options,
+      correctIndex: options.indexOf(subject.school),
+      caveat: `${subject.name} is associated with ${subject.school}.`,
+      sourceRef: subject.sourceRef,
+      hint: `The school begins with “${subject.school[0]}”.`,
+    };
+  }
+
+  if (kind === "which-era") {
+    if (!person) return null;
+    const correct = eraLabel(person.era);
+    const options = pickOptions(correct, Object.values(ERA_LABELS), index);
+    return {
+      ...common,
+      quoteId: quote.id,
+      text: person.name,
+      prompt: "Which era fits this thinker?",
+      options,
+      correctIndex: options.indexOf(correct),
+      caveat: `${person.name} is placed in the ${correct} era. Era labels are orientation only.`,
+      sourceRef: person.sourceRef,
+      hint: `The era begins with “${correct[0]}”.`,
+    };
+  }
+
+  // who-belongs
+  const roster = scenario.roster
+    .map((id) => people.find((entry) => entry.id === id))
+    .filter((entry): entry is Person => Boolean(entry));
+  if (roster.length < 4) return null;
+  const outsiders = people.filter((entry) => !scenario.roster.includes(entry.id));
+  if (outsiders.length === 0) return null;
+  const outsider = outsiders[index % outsiders.length];
+  const insiders = Array.from({ length: 4 }, (_, offset) => roster[(index + offset) % roster.length]);
+  const base = [outsider.name, ...insiders.map((entry) => entry.name)];
+  const position = index % base.length;
+  const options = [...base.slice(position), ...base.slice(0, position)];
+  return {
+    ...common,
+    quoteId: outsider.id,
+    text: "Which of these is not on this scenario's roster?",
+    prompt: "One name does not belong.",
+    options,
+    correctIndex: options.indexOf(outsider.name),
+    caveat: `${outsider.name} is not part of ${scenario.title}.`,
+    sourceRef: "campaign-registry",
+    hint: `The answer is not in ${scenario.title}.`,
+  };
+}
+
 /**
- * Builds a scenario's rounds. Deterministic option rotation keeps the correct
- * answer from always sitting in the same slot; clue ladders alternate with plain
- * rounds, and a spot-the-fake round replaces every fourth round when fake items
- * exist for the scenario.
+ * Builds a scenario's rounds. Quote rounds stay the backbone, with a fake round
+ * every fourth and a scenario-relevant trivia round every third when the
+ * scenario declares the kind and the content supports it.
  */
 export function buildRounds(
   scenario: ScenarioDef,
@@ -35,11 +124,15 @@ export function buildRounds(
     .slice(0, scenario.rounds);
 
   const scenarioFakes = fakes.filter((f) => f.scenarioIds.includes(scenario.id));
+  const allowedKinds = new Set(scenario.kinds);
   const mode = scenario.distractorMode;
+  const triviaOffset = scenario.id.length % TRIVIA_CYCLE.length;
   let fakeCursor = 0;
+  let triviaCount = 0;
 
   return pool.map((quote, index) => {
     const roundId = `${scenario.id}-r${index + 1}`;
+
     if (index % FAKE_ROUND_EVERY === FAKE_ROUND_EVERY - 1 && fakeCursor < scenarioFakes.length) {
       const fake = scenarioFakes[fakeCursor++];
       const genuine = pool
@@ -57,11 +150,32 @@ export function buildRounds(
         text: "Three of these lines are genuine. One is a forgery.",
         prompt: "Which line is the impostor?",
         kind: "spot-the-fake",
+        plain: true,
         options,
         correctIndex: options.indexOf(fake.text),
         caveat: fake.explanation,
         sourceRef: fake.sourceRef,
       };
+    }
+
+    if (index % TRIVIA_ROUND_EVERY === TRIVIA_ROUND_EVERY - 1) {
+      for (let attempt = 0; attempt < TRIVIA_CYCLE.length; attempt += 1) {
+        const kind = TRIVIA_CYCLE[(triviaOffset + triviaCount + attempt) % TRIVIA_CYCLE.length];
+        if (!allowedKinds.has(kind)) continue;
+        const trivia = buildTriviaRound({
+          kind,
+          roundId,
+          index,
+          total: pool.length,
+          quote,
+          scenario,
+          people,
+        });
+        if (trivia) {
+          triviaCount += 1;
+          return trivia;
+        }
+      }
     }
 
     const base = [
