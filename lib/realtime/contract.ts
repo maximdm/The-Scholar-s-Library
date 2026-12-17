@@ -7,8 +7,6 @@ import { z } from "zod";
  */
 
 export const MAX_PLAYERS = 4;
-export const ROUND_COUNT = 8;
-export const ROUND_TIME_MS = 20_000;
 export const CODE_LENGTH = 6;
 
 const CodeSchema = z.string().regex(/^[A-Z0-9]{6}$/);

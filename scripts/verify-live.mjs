@@ -91,20 +91,61 @@ async function act(body) {
 for (const p of ["v2", "v3", "v4"]) await act({ type: "join", playerId: p, name: p, avatar: "Quill" });
 for (const p of ["v1", "v2", "v3", "v4"]) await act({ type: "ready", playerId: p, ready: true });
 const start = await act({ type: "start", playerId: "v1" });
-check("4 players, 8 rounds started", start.data?.state?.status === "playing" && start.data?.state?.rounds?.length === 8, `players=${start.data?.state?.players?.length}, rounds=${start.data?.state?.rounds?.length}`);
+const started = start.data?.state;
+check(
+  "4 players, first turn started",
+  started?.status === "playing" && started?.rounds?.length === 1 && Boolean(started?.passage),
+  `players=${started?.players?.length}, turns=${started?.rounds?.length}`,
+);
 
+// A miss must pass the turn, keep the line open and not reveal the answer.
+let room = (await request(app, `/api/rooms/${code}`)).data?.state;
+const first = room?.rounds?.[room.currentRoundIndex];
+const wrongIndex = first ? (first.correctIndex + 1) % first.options.length : 0;
+const miss = first
+  ? await act({ type: "answer", playerId: first.playerId, roundId: first.id, optionIndex: wrongIndex })
+  : { data: {} };
+const afterMiss = miss.data?.state;
+const missRevealed = miss.data?.events?.some((e) => e.type === "round:reveal");
+check(
+  "a miss passes the turn and keeps the line",
+  Boolean(first) &&
+    afterMiss?.lineIndex === room.lineIndex &&
+    afterMiss?.rounds?.at(-1)?.playerId !== first.playerId &&
+    !missRevealed,
+  `line=${afterMiss?.lineIndex}, next=${afterMiss?.rounds?.at(-1)?.playerId}, revealed=${missRevealed}`,
+);
+
+// Answer correctly on every turn until the passage is exhausted.
 let reveals = 0;
 let ended = false;
-for (let i = 0; i < 8; i++) {
+let turns = 0;
+while (turns < 60) {
   const current = await request(app, `/api/rooms/${code}`);
-  const s = current.data?.state;
-  if (!s || s.status !== "playing") break;
-  const round = s.rounds[s.currentRoundIndex];
-  const result = await act({ type: "reveal", playerId: "v1", roundId: round.id });
+  const state = current.data?.state;
+  if (!state || state.status !== "playing") {
+    ended = state?.status === "finished";
+    break;
+  }
+  const turn = state.rounds[state.currentRoundIndex];
+  const result = await act({
+    type: "answer",
+    playerId: turn.playerId,
+    roundId: turn.id,
+    optionIndex: turn.correctIndex,
+  });
   if (result.data?.events?.some((e) => e.type === "round:reveal")) reveals++;
-  if (result.data?.events?.some((e) => e.type === "match:end")) ended = true;
+  if (result.data?.events?.some((e) => e.type === "match:end")) {
+    ended = true;
+    break;
+  }
+  turns++;
 }
-check("eight synchronised rounds + match:end", reveals === 8 && ended, `reveals=${reveals}, ended=${ended}`);
+check(
+  "turns until the passage ends + match:end",
+  ended && reveals > 0,
+  `turns=${turns}, reveals=${reveals}, ended=${ended}`,
+);
 
 const hydrated = await request(app, `/api/rooms/${code}`);
 check("client hydration from state", Array.isArray(hydrated.data?.events) && hydrated.data.events.length > 0, `events=${hydrated.data?.events?.length ?? 0}`);

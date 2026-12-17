@@ -5,7 +5,6 @@ import {
   PassageSchema,
   RelayCommandSchema,
   RelayEventSchema,
-  ROUND_COUNT,
   channelTopic,
 } from "@/lib/realtime/contract";
 import { relayPassages } from "@/content/passages/verse-relay";
@@ -13,7 +12,6 @@ import { relayPassages } from "@/content/passages/verse-relay";
 describe("relay contract", () => {
   it("defines the agreed constants", () => {
     expect(MAX_PLAYERS).toBe(4);
-    expect(ROUND_COUNT).toBe(8);
     expect(CODE_LENGTH).toBe(6);
     expect(channelTopic("k7m9q2")).toBe("room:K7M9Q2");
   });
@@ -45,8 +43,8 @@ describe("relay contract", () => {
 });
 
 describe("passage packs", () => {
-  it("supplies at least one cleared passage per round", () => {
-    expect(relayPassages.length).toBeGreaterThanOrEqual(ROUND_COUNT);
+  it("supplies a cleared passage pack", () => {
+    expect(relayPassages.length).toBeGreaterThanOrEqual(8);
     expect(new Set(relayPassages.map((p) => p.id)).size).toBe(relayPassages.length);
   });
 
