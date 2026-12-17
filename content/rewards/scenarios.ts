@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "faith-power-and-the-city",
+    title: "Keeper of the Seal",
+    card: {
+      imageSrc: "/images/rewards/faith-power-and-the-city.svg",
+      alt: "A gold key crossed with a quill inside a seal, above the letter F.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "the-new-heavens",
     title: "Keeper of the Orbits",
     card: {

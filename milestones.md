@@ -341,6 +341,10 @@ Also 2026-12-17: Verse Relay was replaced by a turn-based next-verse game (ADR-0
 solo five-card format, with steals on a miss and the most fitted verses winning. Onboarding,
 50/50 plus real hints, finale rewards and the paper-space theme landed in the same stretch.
 
+**Faith, Power & the City** (2026-12-17) completed Renaissance & Reformation: eight translated
+lines from Machiavelli (two), Luther (two, one reported), Calvin (two), Bodin and Grotius, with
+person records for all six roster members. Fourteen scenarios are implemented.
+
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit
 - Asian Thought (3 scenarios), Dark Ages Bright Thought (4), Renaissance & Reformation (3),

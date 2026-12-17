@@ -404,6 +404,37 @@ export const people: Person[] = [
     region: "europe", school: "Copernicanism", aliases: ["Galileo"],
     sourceRef: "galileo-il-saggiatore", reviewedAt: "2026-12-17",
   },
+  // Faith, Power & the City (Renaissance & Reformation)
+  {
+    id: "machiavelli", name: "Niccolò Machiavelli", lifespan: "1469–1527", era: "early-modern",
+    region: "europe", aliases: ["Machiavelli"], sourceRef: "machiavelli-principe-17",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "luther", name: "Martin Luther", lifespan: "1483–1546", era: "early-modern",
+    region: "europe", school: "Reformation", aliases: ["Luther"],
+    sourceRef: "luther-von-der-freiheit-1520", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "calvin", name: "John Calvin", lifespan: "1509–1564", era: "early-modern",
+    region: "europe", school: "Reformed theology", aliases: ["Jean Calvin", "Calvin"],
+    sourceRef: "calvin-institutio-i-1-1", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "bodin", name: "Jean Bodin", lifespan: "1530–1596", era: "early-modern",
+    region: "europe", aliases: ["Bodin"], sourceRef: "bodin-six-livres-i-8",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "suarez", name: "Francisco Suárez", lifespan: "1548–1617", era: "early-modern",
+    region: "europe", school: "Scholasticism", aliases: ["Suárez"],
+    sourceRef: "suarez-de-legibus", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "grotius", name: "Hugo Grotius", lifespan: "1583–1645", era: "early-modern",
+    region: "europe", aliases: ["Grotius", "Hugo de Groot"],
+    sourceRef: "grotius-de-iure-belli-ac-pacis-prolegomena-11", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {
