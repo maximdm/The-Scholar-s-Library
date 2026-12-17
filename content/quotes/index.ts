@@ -15,6 +15,7 @@ import { theNewHeavensQuotes } from "./the-new-heavens";
 import { faithPowerAndTheCityQuotes } from "./faith-power-and-the-city";
 import { theRationalistsQuotes } from "./the-rationalists";
 import { theEmpiricistsQuotes } from "./the-empiricists";
+import { theSalonQuotes } from "./the-salon";
 
 /** All shipped quotes. Content-integrity tests validate this aggregate. */
 export const allQuotes: Quote[] = [
@@ -34,6 +35,7 @@ export const allQuotes: Quote[] = [
   ...faithPowerAndTheCityQuotes,
   ...theRationalistsQuotes,
   ...theEmpiricistsQuotes,
+  ...theSalonQuotes,
 ];
 
 export { fakeItems } from "./fakes";

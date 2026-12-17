@@ -98,6 +98,19 @@ const seeds = [
     },
   },
   {
+    scenarioId: "the-salon",
+    title: "Keeper of the Conversation",
+    card: {
+      imageSrc: "/images/rewards/the-salon.svg",
+      alt: "A gold candle beside a coffee cup and a quill, above the letter S.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "the-empiricists",
     title: "Keeper of Experience",
     card: {

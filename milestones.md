@@ -350,7 +350,10 @@ Descartes (two), Spinoza (two), Leibniz (two), Malebranche and Wolff, with perso
 whole roster.
 
 **The Empiricists** (2026-12-17) followed: eight lines from Bacon (two), Locke (two), Berkeley,
-Hume (two) and Reid, with person records for all five. Sixteen scenarios are implemented.
+Hume (two) and Reid, with person records for all five.
+
+**The Salon** (2026-12-17) added Voltaire (two), Rousseau (two), Montesquieu, Diderot, Condorcet
+and Wollstonecraft, with person records for the whole roster. Seventeen scenarios are implemented.
 
 Deliverables:
 - Auth, cloud progress, friend leaderboards, daily challenge, full a11y audit

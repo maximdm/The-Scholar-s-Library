@@ -45,7 +45,7 @@ describe("campaign registry", () => {
   });
 
   it("implemented scenarios have entity records and quote pools", () => {
-    expect(implementedScenarios.length).toBe(16);
+    expect(implementedScenarios.length).toBe(17);
     const ids = new Set([...people.map((p) => p.id), ...works.map((w) => w.id)]);
     for (const scenario of implementedScenarios) {
       expect(scenario.quotePool.length).toBeGreaterThan(0);

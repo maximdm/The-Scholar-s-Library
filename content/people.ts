@@ -487,6 +487,42 @@ export const people: Person[] = [
     region: "europe", school: "Common Sense", aliases: ["Reid"],
     sourceRef: "reid-inquiry-introduction-7", reviewedAt: "2026-12-17",
   },
+  // The Salon (Enlightenment Salon)
+  {
+    id: "voltaire", name: "Voltaire", lifespan: "1694–1778", era: "enlightenment",
+    region: "europe", aliases: ["François-Marie Arouet"],
+    sourceRef: "voltaire-candide-30", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "rousseau", name: "Jean-Jacques Rousseau", lifespan: "1712–1778", era: "enlightenment",
+    region: "europe", aliases: ["Rousseau"],
+    sourceRef: "rousseau-du-contrat-social-i-1", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "montesquieu", name: "Montesquieu", lifespan: "1689–1755", era: "enlightenment",
+    region: "europe", aliases: ["Charles-Louis de Secondat", "Baron de Montesquieu"],
+    sourceRef: "montesquieu-de-l-esprit-des-lois-xi-6", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "diderot", name: "Denis Diderot", lifespan: "1713–1784", era: "enlightenment",
+    region: "europe", aliases: ["Diderot"], sourceRef: "diderot-pensees-philosophiques",
+    reviewedAt: "2026-12-17",
+  },
+  {
+    id: "condorcet", name: "Nicolas de Condorcet", lifespan: "1743–1794", era: "enlightenment",
+    region: "europe", aliases: ["Marquis de Condorcet", "Condorcet"],
+    sourceRef: "condorcet-esquisse", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "du-chatelet", name: "Émilie du Châtelet", lifespan: "1706–1749", era: "enlightenment",
+    region: "europe", aliases: ["Gabrielle Émilie Le Tonnelier de Breteuil"],
+    sourceRef: "du-chatelet-institutions-de-physique", reviewedAt: "2026-12-17",
+  },
+  {
+    id: "wollstonecraft", name: "Mary Wollstonecraft", lifespan: "1759–1797", era: "enlightenment",
+    region: "europe", aliases: ["Wollstonecraft"],
+    sourceRef: "wollstonecraft-vindication", reviewedAt: "2026-12-17",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {
