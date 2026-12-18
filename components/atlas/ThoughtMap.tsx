@@ -37,6 +37,31 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
   const [query, setQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const listRef = useRef<HTMLElement | null>(null);
+  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+
+  /**
+   * The map library captures the pointer on the SVG at pointer-down so that
+   * panning works. In browsers that retargets the follow-up `click` to the SVG,
+   * so the country path never receives it. Resolve the country under the cursor
+   * on pointer-up instead, and ignore presses that were actually drags.
+   */
+  function onMapPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    pressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function onMapPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    const press = pressRef.current;
+    pressRef.current = null;
+    if (!press || press.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4) return;
+    if (typeof document.elementFromPoint !== "function") return;
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const country = element?.closest<SVGElement>("[data-country-id]")?.dataset.countryId;
+    if (!country || !data[country]) return;
+    setSelectedCountry((current) => (current === country ? null : country));
+    revealList();
+  }
 
   function revealList() {
     const element = listRef.current;
@@ -131,7 +156,11 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
           </label>
         </div>
 
-        <div className="h-[380px] rounded-2xl bg-ink-deep p-2 outline outline-1 outline-outline-quiet sm:h-[480px]">
+        <div
+          className="h-[380px] rounded-2xl bg-ink-deep p-2 outline outline-1 outline-outline-quiet sm:h-[480px]"
+          onPointerDown={onMapPointerDown}
+          onPointerUp={onMapPointerUp}
+        >
           <WorldMap
             mode="svg"
             scope={scope}
@@ -183,7 +212,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
         </p>
       </div>
 
-      <aside ref={listRef} className="card p-5">
+      <aside ref={listRef} aria-label="Entry list" className="card p-5">
         {selectedCountry ? (
           <>
             <div className="flex items-start justify-between gap-2">
