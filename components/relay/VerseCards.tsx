@@ -7,6 +7,7 @@ import { loadPoem } from "@/lib/poems/load";
 import type { Poem } from "@/lib/poems/types";
 import {
   accuracyPercent,
+  autoAdvanceDelay,
   buildVerseOptions,
   classifyOption,
   currentStreak,
@@ -123,6 +124,14 @@ export function VerseCards() {
       typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     list.scrollTo({ top: list.scrollHeight, behavior: reduce ? "auto" : "smooth" });
   }, [entries.length, showAll]);
+
+  // Keep the flow going: the verdict gets a beat, then the next line starts.
+  useEffect(() => {
+    if (!selected) return;
+    const timer = window.setTimeout(next, autoAdvanceDelay(selected.text));
+    return () => window.clearTimeout(timer);
+    // `next` closes over the round that produced `selected`, so `selected` is the trigger.
+  }, [selected]);
 
   function resetRound() {
     setLineIndex(1);
@@ -507,14 +516,9 @@ export function VerseCards() {
 
               <div aria-live="polite" className="space-y-2">
                 {selected && (
-                  <>
-                    <p className={`font-label text-xs ${CHOICE_TONE[classifyOption(selected, poem.id)]}`}>
-                      {CHOICE_TEXT[classifyOption(selected, poem.id)]}
-                    </p>
-                    <button type="button" onClick={next} className="btn-primary">
-                      {lineIndex + 1 >= total ? "See the mashup" : "Continue"}
-                    </button>
-                  </>
+                  <p className={`font-label text-xs ${CHOICE_TONE[classifyOption(selected, poem.id)]}`}>
+                    {CHOICE_TEXT[classifyOption(selected, poem.id)]}
+                  </p>
                 )}
               </div>
 

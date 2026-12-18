@@ -91,6 +91,18 @@ export function buildVerseOptions(input: {
   return shuffle(options, rng);
 }
 
+const AUTO_ADVANCE_BASE = 1100;
+const AUTO_ADVANCE_PER_CHAR = 18;
+const AUTO_ADVANCE_MAX = 3400;
+
+/**
+ * How long to leave the verdict on screen before moving on, long enough to
+ * finish typing the chosen line but short enough to keep the round flowing.
+ */
+export function autoAdvanceDelay(text: string): number {
+  return Math.min(AUTO_ADVANCE_MAX, AUTO_ADVANCE_BASE + text.length * AUTO_ADVANCE_PER_CHAR);
+}
+
 /** How many of the most recent entries were in the right place, consecutively. */
 export function currentStreak(entries: MashupEntry[]): number {
   let streak = 0;

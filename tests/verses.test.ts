@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accuracyPercent,
+  autoAdvanceDelay,
   buildVerseOptions,
   classifyOption,
   currentStreak,
@@ -122,6 +123,12 @@ describe("verse trail", () => {
     expect(currentStreak([entry("wrong-poem"), entry("right-place"), entry("right-place")])).toBe(2);
     expect(currentStreak([entry("right-place"), entry("wrong-poem")])).toBe(0);
     expect(currentStreak([])).toBe(0);
+  });
+
+  it("scales the auto-advance delay with the line and caps it", () => {
+    expect(autoAdvanceDelay("")).toBe(1100);
+    expect(autoAdvanceDelay("abcd")).toBe(1172);
+    expect(autoAdvanceDelay("x".repeat(500))).toBe(3400);
   });
 
   it("windows the trail to the newest entries unless expanded", () => {
