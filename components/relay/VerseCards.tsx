@@ -39,6 +39,43 @@ const CHOICE_TINT: Record<VerseChoice, string> = {
   "wrong-poem": "bg-rose-container/50",
 };
 
+/** Reveals a verse character by character; reduced-motion readers get it at once. */
+function TypedVerse({ text, active, suffix }: { text: string; active: boolean; suffix?: string }) {
+  const [visible, setVisible] = useState(active ? 0 : text.length);
+
+  useEffect(() => {
+    if (!active) {
+      setVisible(text.length);
+      return;
+    }
+    const reduce =
+      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setVisible(text.length);
+      return;
+    }
+    if (visible >= text.length) return;
+    const timer = window.setTimeout(
+      () => setVisible((current) => Math.min(current + 1, text.length)),
+      18,
+    );
+    return () => window.clearTimeout(timer);
+  }, [active, text, visible]);
+
+  const typing = active && visible < text.length;
+
+  return (
+    <>
+      <span aria-hidden="true">
+        {text.slice(0, visible)}
+        {typing && <span className="ml-0.5 inline-block w-[0.5ch] animate-pulse">▌</span>}
+      </span>
+      <span className="sr-only">{text}</span>
+      {!typing && suffix && <span className="verse-enter italic text-outline"> {suffix}</span>}
+    </>
+  );
+}
+
 export function VerseCards() {
   const [poemId, setPoemId] = useState<string | null>(null);
   const [poem, setPoem] = useState<Poem | null>(null);
@@ -363,13 +400,18 @@ export function VerseCards() {
                   </p>
                 )}
 
-                <ol
-                  ref={trailRef}
-                  aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
-                  className={`space-y-1 rounded-lg bg-ink-deep p-3 font-body text-base leading-relaxed sm:text-lg ${
-                    variant === "original" || showAll ? "max-h-56 overflow-y-auto" : ""
-                  }`}
-                >
+                <div className="relative drop-shadow-sm">
+                  <div
+                    aria-hidden="true"
+                    className="torn-paper-back absolute inset-0 translate-x-1 translate-y-1 bg-wood"
+                  />
+                  <ol
+                    ref={trailRef}
+                    aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
+                    className={`torn-paper relative space-y-1 bg-desk p-4 font-body text-base leading-relaxed sm:p-5 sm:text-lg ${
+                      variant === "original" || showAll ? "max-h-56 overflow-y-auto" : ""
+                    }`}
+                  >
                   {variant === "mine" ? (
                     <>
                       <li className="text-faded">{section.lines[0]}</li>
@@ -383,10 +425,15 @@ export function VerseCards() {
                               isLatest ? "verse-enter" : ""
                             }`}
                           >
-                            {entry.text}
-                            {entry.choice !== "right-place" && entry.correctText && (
-                              <span className="italic text-outline"> ({entry.correctText})</span>
-                            )}
+                            <TypedVerse
+                              text={entry.text}
+                              active={isLatest}
+                              suffix={
+                                entry.choice !== "right-place" && entry.correctText
+                                  ? `(${entry.correctText})`
+                                  : undefined
+                              }
+                            />
                           </li>
                         );
                       })}
@@ -403,7 +450,8 @@ export function VerseCards() {
                         </li>
                       ))
                   )}
-                </ol>
+                  </ol>
+                </div>
 
                 <p className="sr-only" aria-live="polite">
                   {latest ? `${latest.text}. ${CHOICE_TEXT[latest.choice]}` : ""}
