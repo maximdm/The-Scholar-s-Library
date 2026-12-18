@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { WorldMap } from "@world-map/core/react";
 import type { MapScope } from "@world-map/core";
@@ -36,6 +36,15 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
   const [era, setEra] = useState("all");
   const [query, setQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const listRef = useRef<HTMLElement | null>(null);
+
+  function revealList() {
+    const element = listRef.current;
+    if (!element || typeof element.scrollIntoView !== "function") return;
+    const reduceMotion =
+      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+  }
 
   const eras = useMemo(
     () => Array.from(new Set(entries.map((entry) => entry.era))).sort(),
@@ -137,6 +146,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
               selectedFill: GOLD_LEAF,
               selectedStroke: ANTIQUE_GOLD,
               labelFill: FADED_INK,
+              labelHalo: READING_DESK,
               tooltipBackground: PARCHMENT,
               tooltipColor: READING_DESK,
             }}
@@ -144,11 +154,16 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
             colorScale={{ type: "linear", domain: [0, maxValue], range: [WOOD, GOLD_LEAF] }}
             tooltip
             legend={{ title: "Atlas entries" }}
-            labels={{ minWidth: 36, fill: FADED_INK }}
+            labels={{ minWidth: 36, fill: FADED_INK, fontSize: 11 }}
             selectedIds={selectedCountry ? [selectedCountry] : []}
             onSelectionChange={(ids) => {
               const next = ids[0] ?? null;
-              setSelectedCountry(next && data[next] ? next : null);
+              if (next && data[next]) {
+                setSelectedCountry(next);
+                revealList();
+              } else {
+                setSelectedCountry(null);
+              }
             }}
             interactive={{
               hover: true,
@@ -168,7 +183,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
         </p>
       </div>
 
-      <aside className="card p-5">
+      <aside ref={listRef} className="card p-5">
         {selectedCountry ? (
           <>
             <div className="flex items-start justify-between gap-2">
