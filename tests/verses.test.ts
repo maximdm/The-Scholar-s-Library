@@ -3,9 +3,12 @@ import {
   accuracyPercent,
   buildVerseOptions,
   classifyOption,
+  currentStreak,
   mashupText,
   mashupTitle,
+  trailWindow,
 } from "@/lib/poetry/verses";
+import type { MashupEntry } from "@/lib/poetry/verses";
 
 const input = {
   poemId: "odyssey",
@@ -103,5 +106,28 @@ describe("accuracy and mashup", () => {
     expect(text).toContain("Right line");
     expect(text).not.toContain("Right line (Right line)");
     expect(text).toContain("50%");
+  });
+});
+
+describe("verse trail", () => {
+  const entry = (choice: "right-place" | "right-poem" | "wrong-poem"): MashupEntry => ({
+    text: "A line",
+    correctText: "The real line",
+    poemId: "inferno",
+    poemTitle: "Inferno",
+    choice,
+  });
+
+  it("counts the current run of right-place entries", () => {
+    expect(currentStreak([entry("wrong-poem"), entry("right-place"), entry("right-place")])).toBe(2);
+    expect(currentStreak([entry("right-place"), entry("wrong-poem")])).toBe(0);
+    expect(currentStreak([])).toBe(0);
+  });
+
+  it("windows the trail to the newest entries unless expanded", () => {
+    const items = [1, 2, 3, 4, 5, 6];
+    expect(trailWindow(items, 3, false)).toEqual({ visible: [4, 5, 6], hidden: 3 });
+    expect(trailWindow(items, 3, true)).toEqual({ visible: items, hidden: 0 });
+    expect(trailWindow([1], 3, false)).toEqual({ visible: [1], hidden: 0 });
   });
 });

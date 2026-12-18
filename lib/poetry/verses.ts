@@ -91,6 +91,25 @@ export function buildVerseOptions(input: {
   return shuffle(options, rng);
 }
 
+/** How many of the most recent entries were in the right place, consecutively. */
+export function currentStreak(entries: MashupEntry[]): number {
+  let streak = 0;
+  for (let index = entries.length - 1; index >= 0 && entries[index].choice === "right-place"; index -= 1) {
+    streak += 1;
+  }
+  return streak;
+}
+
+/** The newest `limit` entries, or all of them when the reader expands the trail. */
+export function trailWindow<T>(
+  items: T[],
+  limit: number,
+  showAll: boolean,
+): { visible: T[]; hidden: number } {
+  if (showAll || items.length <= limit) return { visible: items, hidden: 0 };
+  return { visible: items.slice(-limit), hidden: items.length - limit };
+}
+
 export function accuracyPercent(correct: number, total: number): number {
   if (total <= 0) return 0;
   return Math.round((correct / total) * 100);

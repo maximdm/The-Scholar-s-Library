@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import distractors from "@/content/poems/distractors.json";
 import { poemManifest } from "@/content/poems/manifest";
 import { loadPoem } from "@/lib/poems/load";
@@ -9,8 +9,10 @@ import {
   accuracyPercent,
   buildVerseOptions,
   classifyOption,
+  currentStreak,
   mashupText,
   mashupTitle,
+  trailWindow,
   type MashupEntry,
   type VerseChoice,
   type VerseOption,
@@ -49,6 +51,8 @@ export function VerseCards() {
   const [finished, setFinished] = useState(false);
   const [copied, setCopied] = useState(false);
   const [variant, setVariant] = useState<"mine" | "original">("mine");
+  const [showAll, setShowAll] = useState(false);
+  const trailRef = useRef<HTMLOListElement | null>(null);
 
   const section = poem?.sections[sectionIndex];
   const total = section?.lines.length ?? 0;
@@ -71,6 +75,17 @@ export function VerseCards() {
   const accuracy = accuracyPercent(correctCount, entries.length);
   const title = poem ? mashupTitle(poem.title, accuracy) : "Mashup";
   const savedText = mashupText({ title, accuracy, entries });
+  const streak = currentStreak(entries);
+  const trail = trailWindow(entries, 5, showAll);
+  const latest = entries[entries.length - 1];
+
+  useEffect(() => {
+    const list = trailRef.current;
+    if (!list?.scrollTo) return;
+    const reduce =
+      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ top: list.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+  }, [entries.length, showAll]);
 
   function resetRound() {
     setLineIndex(1);
@@ -78,6 +93,7 @@ export function VerseCards() {
     setEntries([]);
     setFinished(false);
     setCopied(false);
+    setShowAll(false);
   }
 
   async function choosePoem(id: string) {
@@ -326,24 +342,54 @@ export function VerseCards() {
                   </div>
                 </div>
 
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-label text-[10px] uppercase tracking-wider text-outline">
+                    {variant === "mine" ? "Your poem so far" : "The original so far"}
+                  </p>
+                  {variant === "mine" && entries.length > 5 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAll((value) => !value)}
+                      className="font-label text-[10px] text-gold hover:underline"
+                    >
+                      {showAll ? "Show last 5" : `Show all ${entries.length}`}
+                    </button>
+                  )}
+                </div>
+
+                {variant === "mine" && streak >= 2 && (
+                  <p className="font-label text-[10px] text-green">
+                    {streak} in a row in the right place
+                  </p>
+                )}
+
                 <ol
+                  ref={trailRef}
                   aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
-                  className="max-h-56 space-y-1 overflow-y-auto rounded-lg bg-ink-deep p-3 font-body text-base leading-relaxed sm:text-lg"
+                  className={`space-y-1 rounded-lg bg-ink-deep p-3 font-body text-base leading-relaxed sm:text-lg ${
+                    variant === "original" || showAll ? "max-h-56 overflow-y-auto" : ""
+                  }`}
                 >
                   {variant === "mine" ? (
                     <>
                       <li className="text-faded">{section.lines[0]}</li>
-                      {entries.map((entry, index) => (
-                        <li
-                          key={`mine-${index}`}
-                          className={`rounded px-1 ${CHOICE_TINT[entry.choice]}`}
-                        >
-                          {entry.text}
-                          {entry.choice !== "right-place" && entry.correctText && (
-                            <span className="italic text-outline"> ({entry.correctText})</span>
-                          )}
-                        </li>
-                      ))}
+                      {trail.visible.map((entry, index) => {
+                        const absolute = entries.length - trail.visible.length + index;
+                        const isLatest = absolute === entries.length - 1;
+                        return (
+                          <li
+                            key={`mine-${absolute}`}
+                            className={`rounded px-1 ${CHOICE_TINT[entry.choice]} ${
+                              isLatest ? "verse-enter" : ""
+                            }`}
+                          >
+                            {entry.text}
+                            {entry.choice !== "right-place" && entry.correctText && (
+                              <span className="italic text-outline"> ({entry.correctText})</span>
+                            )}
+                          </li>
+                        );
+                      })}
                     </>
                   ) : (
                     section.lines
@@ -358,6 +404,11 @@ export function VerseCards() {
                       ))
                   )}
                 </ol>
+
+                <p className="sr-only" aria-live="polite">
+                  {latest ? `${latest.text}. ${CHOICE_TEXT[latest.choice]}` : ""}
+                </p>
+
                 <p className="font-label text-[10px] text-outline">
                   {variant === "mine"
                     ? "Your picks so far, tinted green (right place), yellow (right poem) or red (wrong poem). The real line follows a miss in parentheses."
@@ -413,7 +464,7 @@ export function VerseCards() {
                       {CHOICE_TEXT[classifyOption(selected, poem.id)]}
                     </p>
                     <button type="button" onClick={next} className="btn-primary">
-                      {lineIndex + 1 >= total ? "See the mashup" : "Next line"}
+                      {lineIndex + 1 >= total ? "See the mashup" : "Continue"}
                     </button>
                   </>
                 )}
