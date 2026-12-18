@@ -16,6 +16,14 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: { "@": root },
+    // The vendored map library is a file: dependency with its own node_modules, so a
+    // fresh `npm ci` inside vendor/world-map can install a second React. Force the
+    // app's copy for tests; two Reacts produce "Invalid hook call".
+    dedupe: ["react", "react-dom"],
+    alias: {
+      "@": root,
+      react: path.join(root, "node_modules", "react"),
+      "react-dom": path.join(root, "node_modules", "react-dom"),
+    },
   },
 });
