@@ -41,7 +41,7 @@ const CHOICE_TINT: Record<VerseChoice, string> = {
 };
 
 /** Reveals a verse character by character; reduced-motion readers get it at once. */
-function TypedVerse({ text, active, suffix }: { text: string; active: boolean; suffix?: string }) {
+function TypedVerse({ text, active }: { text: string; active: boolean }) {
   const [visible, setVisible] = useState(active ? 0 : text.length);
 
   useEffect(() => {
@@ -72,8 +72,39 @@ function TypedVerse({ text, active, suffix }: { text: string; active: boolean; s
         {typing && <span className="ml-0.5 inline-block w-[0.5ch] animate-pulse">▌</span>}
       </span>
       <span className="sr-only">{text}</span>
-      {!typing && suffix && <span className="verse-enter italic text-outline"> {suffix}</span>}
     </>
+  );
+}
+
+/** A missed line toggles in place between the player's verse and the real one. */
+function TrailLine({ entry, isLatest }: { entry: MashupEntry; isLatest: boolean }) {
+  const [showReal, setShowReal] = useState(false);
+
+  if (entry.choice === "right-place") {
+    return <TypedVerse text={entry.text} active={isLatest} />;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setShowReal((value) => !value)}
+      aria-pressed={showReal}
+      aria-label={
+        showReal
+          ? `The real line: ${entry.correctText}. Activate to show your line`
+          : `Your line: ${entry.text}. Activate to show the real line`
+      }
+      className="w-full text-left"
+    >
+      {showReal ? (
+        <span className="verse-enter italic text-outline">{entry.correctText}</span>
+      ) : (
+        <TypedVerse text={entry.text} active={isLatest} />
+      )}
+      <span className="ml-2 font-label text-[9px] uppercase tracking-wider text-outline">
+        {showReal ? "your line ↺" : "real line ↺"}
+      </span>
+    </button>
   );
 }
 
@@ -434,15 +465,7 @@ export function VerseCards() {
                               isLatest ? "verse-enter" : ""
                             }`}
                           >
-                            <TypedVerse
-                              text={entry.text}
-                              active={isLatest}
-                              suffix={
-                                entry.choice !== "right-place" && entry.correctText
-                                  ? `(${entry.correctText})`
-                                  : undefined
-                              }
-                            />
+                            <TrailLine entry={entry} isLatest={isLatest} />
                           </li>
                         );
                       })}
