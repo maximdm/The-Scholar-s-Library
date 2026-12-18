@@ -22,14 +22,19 @@ export function buildGraph(articles: Frontmatter[]): {
 
   const known = new Set(nodes.map((node) => node.id));
   const edges: GraphEdge[] = [];
-  const pendingLinks: string[] = [];
+  const pendingLinks = new Set<string>();
+  const seenPairs = new Set<string>();
 
   for (const article of articles) {
     for (const target of article.related) {
       if (!known.has(target)) {
-        pendingLinks.push(target);
+        pendingLinks.add(target);
         continue;
       }
+      // `related` has no direction: A→B and B→A describe one connection.
+      const key = [article.slug, target].sort().join("|");
+      if (seenPairs.has(key)) continue;
+      seenPairs.add(key);
       edges.push(
         GraphEdgeSchema.parse({
           source: article.slug,
@@ -40,5 +45,5 @@ export function buildGraph(articles: Frontmatter[]): {
     }
   }
 
-  return { nodes, edges, pendingLinks };
+  return { nodes, edges, pendingLinks: Array.from(pendingLinks) };
 }

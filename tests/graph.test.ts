@@ -25,6 +25,11 @@ describe("buildGraph", () => {
     expect(pendingLinks).toEqual([]);
   });
 
+  it("emits each connected pair once when both articles link to each other", () => {
+    const pairs = edges.map((edge) => [edge.source, edge.target].sort().join("|"));
+    expect(new Set(pairs).size).toBe(pairs.length);
+  });
+
   it("reports unresolved related slugs as pending instead of inventing nodes", () => {
     const synthetic = [
       {

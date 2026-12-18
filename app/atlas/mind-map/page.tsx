@@ -15,6 +15,9 @@ export default function MindMapPage() {
       label: node.label,
       kind: node.kind,
       href: article ? sectionHref(article) : "/campaign",
+      era: article?.frontmatter.era,
+      school: article?.frontmatter.school,
+      scenarioId: article?.frontmatter.deepUnlockedBy[0],
     };
   });
   const conceptEdges: ConceptEdge[] = edges.map((e) => ({ source: e.source, target: e.target, kind: e.kind }));
