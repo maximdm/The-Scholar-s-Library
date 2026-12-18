@@ -1,0 +1,75 @@
+---
+slug: method-of-exhaustion
+kind: idea
+title: The Method of Exhaustion
+summary: "The Greek technique for proving areas and volumes by bracketing them between ever-closer polygons and solids."
+era: ancient-greece
+campaignId: ancient-greece
+region: mediterranean
+tags: [exhaustion, integration, eudoxus, archimedes, proof]
+aliases: [Exhaustion]
+related: [eudoxus, archimedes, euclid]
+deepUnlockedBy: [geometers-court]
+rightsStatus: public-domain
+verified: true
+sourceRef: "euclid-elements-x-1; archimedes-measurement-of-a-circle; archimedes-quadrature-of-the-parabola"
+reviewedAt: "2026-12-18"
+---
+
+# The Method of Exhaustion
+
+<VerifiedBadge />
+
+Before calculus, Greek geometers measured curved figures by exhaustion: they enclosed a figure between polygons or solids they could compute, made the gap smaller than any amount you care to name, and concluded that the true value is the only one left. The method is the direct ancestor of the integral, and the difference between them is as instructive as the resemblance.
+
+## The lemma
+
+The logical foundation is a proposition in Euclid's *Elements* X.1, often called the Eudoxan lemma:
+
+<PullQuote>If from a magnitude more than half is subtracted, and from the remainder more than half, and so on, a magnitude will remain less than any assigned magnitude.</PullQuote>
+
+That is a translation of the Greek, which speaks of two unequal magnitudes: if the smaller is subtracted repeatedly from the larger, a remainder will eventually be less than the smaller. The lemma licenses the crucial move: the difference between the figure and its approximation can be made smaller than any assigned quantity.
+
+<DefinitionCard term="Exhaustion">
+A proof method: show that the difference between a figure and an approximating sequence of inscribed figures can be made arbitrarily small, then show by contradiction that the figure's measure equals the limit of the sequence. It avoids treating the infinite sequence as a completed object.
+</DefinitionCard>
+
+## Eudoxus and Archimedes
+
+Archimedes credits Eudoxus with the discovery of the theorem that a cone is a third of a cylinder with the same base and height, and a pyramid a third of a prism. The proofs by exhaustion are in Euclid's Book XII. Archimedes then applied the method to the circle, the parabola, the sphere and the spiral.
+
+His *Measurement of a Circle* is the clearest example. Inscribing and circumscribing polygons of 96 sides, he shows that the circumference lies between the perimeters, and obtains 3 10/71 < π < 3 1/7. The calculation is long and exact, with no decimals anywhere.
+
+## Why it works
+
+The proof has the form of a double *reductio*. Suppose the circle's area is larger than the triangle's. Then the inscribed polygon with enough sides would exceed the triangle, which is impossible since it is contained in the circle. Suppose it is smaller. Then the circumscribed polygon would be smaller, also impossible. Therefore it is equal.
+
+The infinite process is never completed. For any proposed difference, there is a finite number of steps that makes it smaller. This is the logic of the modern epsilon argument, expressed geometrically.
+
+## What it is not
+
+Exhaustion is not the calculus of Newton and Leibniz. There is no algebraic function, no derivative, no formal limit of a sequence, and no arithmetic of infinitesimals. The method proves one figure at a time by geometric construction. Archimedes' *Method* uses infinitesimal slices heuristically to discover results, but he insists on proving them by exhaustion afterwards.
+
+Cavalieri's indivisibles in the seventeenth century were a step toward the integral, and the algebraic calculus of the seventeenth century replaced geometric labor with symbols. Cauchy and Weierstrass in the nineteenth century supplied the epsilon-delta definition that made the limit rigorous, and Riemann defined the integral for functions. In that sense exhaustion is a ancestor of integration, not the thing itself.
+
+<SourceNote status="reported" sourceRef="archimedes-measurement-of-a-circle">
+The Greek texts survive through Byzantine manuscripts; the *Measurement of a Circle* is short and its authenticity is accepted, though some details have been questioned. Translations of "magnitude", "excess" and "remainder" differ, and the diagrams that carry the proof are not always transmitted with the text.
+</SourceNote>
+
+<RightsNote status="public-domain" />
+
+## In dialogue with
+
+Eudoxus is the source of the lemma, Archimedes the master of its applications, and Euclid the textbook that preserved both. The vocabulary of the theory of proportion in Book V is the other prerequisite: exhaustion compares ratios of magnitudes, not numerical areas.
+
+<SeeAlso slugs="eudoxus, archimedes, euclid" />
+
+<ScholarsNotes blockId="method-of-exhaustion" scenario="The Geometer's Court">
+
+The scenario's quote set: "By inscribing polygons ever more closely, the circle's area can be bounded without remainder" (a paraphrase, not a quotation).
+
+Source-by-source commentary: the paraphrase compresses the double reductio into an image. The historical distinction is between Eudoxus, who supplied the lemma, and Archimedes, who pushed the applications to their limits. Euclid XII.2 has the circle theorem; Archimedes' measurement is sharper and self-contained.
+
+Timeline: Eudoxus, c. 390–337 BCE → Euclid's Elements, c. 300 BCE → Archimedes, c. 287–212 BCE → Cavalieri's indivisibles, 1635 → Newton and Leibniz, 1660s–1680s → Cauchy and Riemann, 19th century.
+
+</ScholarsNotes>
