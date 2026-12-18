@@ -97,6 +97,35 @@ describe("GraphCanvas", () => {
     expect(node.getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("opens a context menu with node info and closes on Escape", () => {
+    render(<GraphCanvas nodes={nodes} edges={edges} />);
+
+    fireEvent.contextMenu(screen.getByLabelText("thinker: Pythagoras"));
+
+    const menu = screen.getByRole("menu", { name: "Information for Pythagoras" });
+    expect(screen.getByText("ancient greece · Pythagoreanism")).toBeTruthy();
+    expect(screen.getByText("2 connections in view")).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Read the full article" }).getAttribute("href")).toBe(
+      "/atlas/thinkers/pythagoras",
+    );
+    expect(screen.getByRole("menuitem", { name: "Open in campaign" }).getAttribute("href")).toBe(
+      "/campaign/king-of-elements",
+    );
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("opens the context menu from the keyboard", () => {
+    render(<GraphCanvas nodes={nodes} edges={edges} />);
+    const node = screen.getByLabelText("thinker: Pythagoras");
+
+    node.focus();
+    fireEvent.keyDown(node, { key: "F10", shiftKey: true });
+
+    expect(screen.getByRole("menu", { name: "Information for Pythagoras" })).toBeTruthy();
+  });
+
   it("renders edge labels and can hide them", () => {
     render(<GraphCanvas nodes={nodes} edges={edges} />);
     expect(screen.getAllByText("influenced")).toHaveLength(edges.length);

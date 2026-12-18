@@ -83,8 +83,11 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
   const [draggingNode, setDraggingNode] = useState<string | null>(null);
   const [manual, setManual] = useState<Record<string, { x: number; y: number }>>({});
   const [showLabels, setShowLabels] = useState(true);
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -150,6 +153,7 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
   }, [selected, visibleEdges]);
 
   const detail = nodes.find((node) => node.id === selected);
+  const menuNode = menu ? nodes.find((node) => node.id === menu.id) : undefined;
 
   // Dragged positions belong to one filtered view; a new view gets a fresh layout.
   useEffect(() => {
@@ -173,6 +177,25 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
     else url.searchParams.delete("node");
     window.history.replaceState(null, "", url.toString());
   }, [selected]);
+
+  // Context menu: focus its first item, close on outside press, and drop it when its node is filtered out.
+  useEffect(() => {
+    if (!menu) return;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [menu]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onPointer = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [menu]);
+
+  useEffect(() => {
+    if (menu && !visible.some((node) => node.id === menu.id)) setMenu(null);
+  }, [menu, visible]);
 
   // Wheel zoom needs a non-passive listener to prevent page scrolling.
   useEffect(() => {
@@ -221,6 +244,56 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
       x: WIDTH / 2 - point.x * previous.scale,
       y: HEIGHT / 2 - point.y * previous.scale,
     }));
+  }
+
+  function openMenuAt(id: string, clientX?: number, clientY?: number) {
+    const container = containerRef.current;
+    const point = positions[id];
+    if (!container || !point) return;
+    const rect = container.getBoundingClientRect();
+    let x = 8;
+    let y = 8;
+    if (rect.width && rect.height) {
+      if (clientX !== undefined && clientY !== undefined) {
+        x = clientX - rect.left;
+        y = clientY - rect.top;
+      } else {
+        x = ((view.x + point.x * view.scale) * rect.width) / WIDTH;
+        y = ((view.y + point.y * view.scale) * rect.height) / HEIGHT;
+      }
+    }
+    setSelected(id);
+    setMenu({
+      id,
+      x: clamp(x, 8, Math.max(8, rect.width - 232)),
+      y: clamp(y, 8, Math.max(8, rect.height - 220)),
+    });
+  }
+
+  function closeMenu(returnFocus = true) {
+    if (menu && returnFocus) document.getElementById(`concept-node-${menu.id}`)?.focus();
+    setMenu(null);
+  }
+
+  function onMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      items[(index + step + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    } else if (event.key === "Tab") {
+      setMenu(null);
+    }
   }
 
   function onPointerDown(event: React.PointerEvent<SVGSVGElement>) {
@@ -349,6 +422,9 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
       moveFocus(nodeId, 0, 1);
+    } else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault();
+      openMenuAt(nodeId);
     }
   }
 
@@ -430,7 +506,7 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="overflow-hidden rounded-2xl bg-ink-deep outline outline-1 outline-outline-quiet">
+        <div ref={containerRef} className="relative overflow-hidden rounded-2xl bg-ink-deep outline outline-1 outline-outline-quiet">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -526,6 +602,11 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
                     onFocus={() => setFocusedNode(node.id)}
                     onBlur={() => setFocusedNode((current) => (current === node.id ? null : current))}
                     onPointerDown={(event) => startNodeDrag(event, node.id)}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      openMenuAt(node.id, event.clientX, event.clientY);
+                    }}
                     className="cursor-pointer focus-visible:outline-none"
                     opacity={dimmed ? 0.3 : 1}
                     style={{
@@ -578,8 +659,58 @@ export function GraphCanvas({ nodes, edges }: { nodes: ConceptNode[]; edges: Con
             </g>
           </svg>
           <p className="border-t border-outline-quiet px-4 py-2 font-label text-[11px] text-outline" aria-live="polite">
-            {visible.length} of {nodes.length} nodes · {visibleEdges.length} connections · drag nodes or the canvas, scroll or ± to zoom, Enter to focus
+            {visible.length} of {nodes.length} nodes · {visibleEdges.length} connections · drag nodes or the canvas, scroll or ± to zoom, Enter to focus, right-click for info
           </p>
+
+          {menu && menuNode && (
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={`Information for ${menuNode.label}`}
+              onKeyDown={onMenuKeyDown}
+              className="absolute z-20 w-56 rounded-xl bg-desk p-2 font-label text-xs shadow-xl outline outline-1 outline-outline-quiet"
+              style={{ left: menu.x, top: menu.y }}
+            >
+              <div className="px-2 pb-2 pt-1">
+                <p className="text-[10px] uppercase tracking-wider text-gold">{menuNode.kind}</p>
+                <p className="font-headline text-base text-parchment">{menuNode.label}</p>
+                <p className="mt-1 text-outline">
+                  {[menuNode.era?.replace(/-/g, " "), menuNode.school].filter(Boolean).join(" · ") || "No metadata"}
+                </p>
+                <p className="mt-0.5 text-outline">
+                  {visibleEdges.filter((edge) => edge.source === menuNode.id || edge.target === menuNode.id).length} connections in view
+                </p>
+              </div>
+              <div className="my-1 h-px bg-outline-quiet" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  centerOn(menuNode.id);
+                  setMenu(null);
+                }}
+                className="block w-full rounded-md px-2 py-1.5 text-left text-faded hover:bg-wood hover:text-gold focus:bg-wood focus:text-gold focus:outline-none"
+              >
+                Center in graph
+              </button>
+              <Link
+                role="menuitem"
+                href={menuNode.href}
+                onClick={() => setMenu(null)}
+                className="block w-full rounded-md px-2 py-1.5 text-left text-faded hover:bg-wood hover:text-gold focus:bg-wood focus:text-gold focus:outline-none"
+              >
+                Read the full article
+              </Link>
+              <Link
+                role="menuitem"
+                href={menuNode.scenarioId ? `/campaign/${menuNode.scenarioId}` : "/campaign"}
+                onClick={() => setMenu(null)}
+                className="block w-full rounded-md px-2 py-1.5 text-left text-faded hover:bg-wood hover:text-gold focus:bg-wood focus:text-gold focus:outline-none"
+              >
+                Open in campaign
+              </Link>
+            </div>
+          )}
         </div>
 
         <aside className="card p-5" aria-live="polite">
