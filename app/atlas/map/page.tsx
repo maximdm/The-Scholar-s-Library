@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { loadAllArticles, sectionHref } from "@/lib/content/loader";
-import { buildMapData, mapMaxValue } from "@/lib/graph/map-data";
+import { loadAllArticles } from "@/lib/content/loader";
+import { toMapEntry } from "@/lib/graph/map-data";
+import type { MapEntry } from "@/lib/graph/map-data";
 import { ThoughtMap } from "@/components/atlas/ThoughtMap";
 
 /**
@@ -8,10 +9,9 @@ import { ThoughtMap } from "@/components/atlas/ThoughtMap";
  * "use client" React entry hydrates with no browser globals at import time.
  */
 export default function GeographicMapPage() {
-  const articles = loadAllArticles();
-  const data = buildMapData(articles);
-  const maxValue = mapMaxValue(data);
-  const located = articles.filter((a) => a.frontmatter.country);
+  const entries = loadAllArticles()
+    .map(toMapEntry)
+    .filter((entry): entry is MapEntry => entry !== null);
 
   return (
     <div className="space-y-6">
@@ -27,36 +27,12 @@ export default function GeographicMapPage() {
           </div>
         </div>
         <p className="max-w-2xl font-body text-faded">
-          Country-level view of the atlas. A darker region means fewer entries; gold means more.
+          Country-level view of the atlas. Lighter regions hold fewer entries and deeper gold holds
+          more; select a country to see what is there.
         </p>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <ThoughtMap data={data} maxValue={maxValue} />
-
-        <aside className="card p-5">
-          <p className="font-label text-[11px] uppercase tracking-wider text-gold">Places in the atlas</p>
-          <ul className="mt-3 space-y-2.5">
-            {located.map((article) => (
-              <li key={article.frontmatter.slug} className="flex items-baseline justify-between gap-3">
-                <Link
-                  href={sectionHref(article)}
-                  className="font-body text-sm text-parchment hover:text-gold"
-                >
-                  {article.frontmatter.title}
-                </Link>
-                <span className="shrink-0 font-label text-[11px] uppercase tracking-wider text-outline">
-                  {article.frontmatter.country}
-                  {article.frontmatter.place ? ` · ${article.frontmatter.place}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 font-label text-xs text-outline">
-            {Object.keys(data).length} regions · {located.length} entries located
-          </p>
-        </aside>
-      </div>
+      <ThoughtMap entries={entries} />
 
       <p className="font-label text-xs text-outline">
         Modern borders for orientation only — not a reconstruction of historical boundaries.

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { loadAllArticles } from "@/lib/content/loader";
 import { buildGraph } from "@/lib/graph/build";
-import { buildMapData, mapMaxValue } from "@/lib/graph/map-data";
+import { buildMapData } from "@/lib/graph/map-data";
+import { filterMapEntries, groupMapEntries, mapMaxValue } from "@/lib/graph/map-entries";
 
 describe("buildGraph", () => {
   const articles = loadAllArticles();
@@ -57,5 +58,41 @@ describe("buildMapData", () => {
   it("produces resolvable article links and a usable scale domain", () => {
     for (const datum of Object.values(data)) expect(datum.href.startsWith("/atlas/")).toBe(true);
     expect(mapMaxValue(data)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("counts entries per country and keeps the first entry's link", () => {
+    const entries = [
+      { country: "GR", slug: "a", title: "A", href: "/atlas/thinkers/a", kind: "thinker", era: "ancient-greece" },
+      { country: "GR", slug: "b", title: "B", href: "/atlas/ideas/b", kind: "idea", era: "ancient-greece" },
+      { country: "IN", slug: "c", title: "C", href: "/atlas/schools/c", kind: "school", era: "asian-thought" },
+    ];
+    const grouped = groupMapEntries(entries);
+    expect(grouped.GR.value).toBe(2);
+    expect(grouped.GR.href).toBe("/atlas/thinkers/a");
+    expect(grouped.IN.value).toBe(1);
+    expect(grouped.GR.tooltip).toContain("2 entries");
+  });
+});
+
+describe("filterMapEntries", () => {
+  const entries = [
+    { country: "GR", slug: "pythagoras", title: "Pythagoras", href: "/atlas/thinkers/pythagoras", kind: "thinker", era: "ancient-greece", place: "Samos" },
+    { country: "GR", slug: "flux", title: "Flux", href: "/atlas/ideas/flux", kind: "idea", era: "ancient-greece" },
+    { country: "IN", slug: "nagarjuna", title: "Nagarjuna", href: "/atlas/thinkers/nagarjuna", kind: "thinker", era: "asian-thought" },
+  ];
+
+  it("filters by kind and era", () => {
+    expect(filterMapEntries(entries, { kind: "thinker" }).map((e) => e.slug)).toEqual(["pythagoras", "nagarjuna"]);
+    expect(filterMapEntries(entries, { era: "asian-thought" }).map((e) => e.slug)).toEqual(["nagarjuna"]);
+  });
+
+  it("searches title, place and country code", () => {
+    expect(filterMapEntries(entries, { query: "samos" }).map((e) => e.slug)).toEqual(["pythagoras"]);
+    expect(filterMapEntries(entries, { query: "nagar" }).map((e) => e.slug)).toEqual(["nagarjuna"]);
+    expect(filterMapEntries(entries, { query: "gr" }).map((e) => e.slug)).toEqual(["pythagoras", "flux"]);
+  });
+
+  it("treats 'all' and an empty query as no filter", () => {
+    expect(filterMapEntries(entries, { kind: "all", era: "all", query: "  " })).toHaveLength(3);
   });
 });

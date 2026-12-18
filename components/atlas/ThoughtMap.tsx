@@ -1,17 +1,19 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { WorldMap } from "@world-map/core/react";
 import type { MapScope } from "@world-map/core";
 import {
   ANTIQUE_GOLD,
-  DEEP_INK,
   FADED_INK,
   GOLD_LEAF,
   PARCHMENT,
   READING_DESK,
   WOOD,
 } from "@/lib/design/tokens";
-import type { MapDatum } from "@/lib/graph/map-data";
+import { filterMapEntries, groupMapEntries, mapMaxValue } from "@/lib/graph/map-entries";
+import type { MapEntry } from "@/lib/graph/map-entries";
 
 /**
  * ADR-0011 / MAP_SPIKE.md §5: SVG renderer only, dark theme with the DESIGN.md gold seed.
@@ -19,36 +21,214 @@ import type { MapDatum } from "@/lib/graph/map-data";
  * something meaningful instead of showing the whole world nearly empty.
  */
 const MEDITERRANEAN: MapScope = { type: "countries", ids: ["GR", "TR", "IT", "EG"] };
+const KINDS = ["all", "thinker", "idea", "school", "work"] as const;
 
-export function ThoughtMap({ data, maxValue }: { data: Record<string, MapDatum>; maxValue: number }) {
-  const ids = Object.keys(data);
-  const scope: MapScope = ids.length > 0 ? { type: "countries", ids } : MEDITERRANEAN;
+function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
+  const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
+  const [era, setEra] = useState("all");
+  const [query, setQuery] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+
+  const eras = useMemo(
+    () => Array.from(new Set(entries.map((entry) => entry.era))).sort(),
+    [entries],
+  );
+
+  const filtered = useMemo(
+    () => filterMapEntries(entries, { kind, era, query }),
+    [entries, kind, era, query],
+  );
+
+  const data = useMemo(() => groupMapEntries(filtered), [filtered]);
+  const maxValue = mapMaxValue(data);
+  const countryIds = Object.keys(data);
+
+  const grouped = useMemo(() => {
+    const groups = new Map<string, MapEntry[]>();
+    for (const entry of filtered) {
+      const list = groups.get(entry.country) ?? [];
+      list.push(entry);
+      groups.set(entry.country, list);
+    }
+    return Array.from(groups.entries()).sort(
+      (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]),
+    );
+  }, [filtered]);
+
+  useEffect(() => {
+    if (selectedCountry && !data[selectedCountry]) setSelectedCountry(null);
+  }, [selectedCountry, data]);
+
+  const selectedEntries = selectedCountry
+    ? (grouped.find(([code]) => code === selectedCountry)?.[1] ?? [])
+    : [];
+  const scope: MapScope =
+    countryIds.length > 0 ? { type: "countries", ids: countryIds } : MEDITERRANEAN;
+
+  const selectClass =
+    "rounded-full bg-wood px-3 py-1 font-label text-xs text-faded outline outline-1 outline-outline-quiet hover:text-gold focus-visible:text-gold";
 
   return (
-    <div className="h-[380px] rounded-2xl bg-ink-deep p-2 outline outline-1 outline-outline-quiet sm:h-[480px]">
-      <WorldMap
-        mode="svg"
-        scope={scope}
-        fit="scope"
-        context="world"
-        theme="dark"
-        themeColors={{
-          primary: ANTIQUE_GOLD,
-          background: "transparent",
-          countryFill: READING_DESK,
-          countryHoverFill: WOOD,
-          selectedFill: GOLD_LEAF,
-          selectedStroke: ANTIQUE_GOLD,
-          labelFill: FADED_INK,
-          tooltipBackground: PARCHMENT,
-          tooltipColor: READING_DESK,
-        }}
-        data={data}
-        colorScale={{ type: "linear", domain: [0, maxValue], range: [WOOD, GOLD_LEAF] }}
-        tooltip
-        legend={{ title: "Atlas entries" }}
-        interactive={{ hover: true, select: true, keyboard: true, links: true }}
-      />
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter entries by kind">
+            {KINDS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setKind(option)}
+                aria-pressed={kind === option}
+                className={`rounded-full px-3 py-1 font-label text-xs capitalize transition-colors ${
+                  kind === option ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded hover:text-gold"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <label className="flex items-center gap-1.5 font-label text-xs text-outline">
+            Era
+            <select
+              value={era}
+              onChange={(event) => setEra(event.target.value)}
+              className={selectClass}
+              aria-label="Filter by era"
+            >
+              <option value="all">All eras</option>
+              {eras.map((option) => (
+                <option key={option} value={option}>{option.replace(/-/g, " ")}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 font-label text-xs text-outline">
+            <span className="sr-only">Search entries</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search entries…"
+              aria-label="Search entries"
+              className="w-40 rounded-full bg-wood px-3 py-1 font-label text-xs text-parchment outline outline-1 outline-outline-quiet placeholder:text-outline focus-visible:text-gold sm:w-48"
+            />
+          </label>
+        </div>
+
+        <div className="h-[380px] rounded-2xl bg-ink-deep p-2 outline outline-1 outline-outline-quiet sm:h-[480px]">
+          <WorldMap
+            mode="svg"
+            scope={scope}
+            fit="scope"
+            context="world"
+            theme="dark"
+            themeColors={{
+              primary: ANTIQUE_GOLD,
+              background: "transparent",
+              countryFill: READING_DESK,
+              countryHoverFill: WOOD,
+              selectedFill: GOLD_LEAF,
+              selectedStroke: ANTIQUE_GOLD,
+              labelFill: FADED_INK,
+              tooltipBackground: PARCHMENT,
+              tooltipColor: READING_DESK,
+            }}
+            data={data}
+            colorScale={{ type: "linear", domain: [0, maxValue], range: [WOOD, GOLD_LEAF] }}
+            tooltip
+            legend={{ title: "Atlas entries" }}
+            labels={{ minWidth: 36, fill: FADED_INK }}
+            selectedIds={selectedCountry ? [selectedCountry] : []}
+            onSelectionChange={(ids) => {
+              const next = ids[0] ?? null;
+              setSelectedCountry(next && data[next] ? next : null);
+            }}
+            interactive={{
+              hover: true,
+              select: true,
+              multiSelect: false,
+              zoom: true,
+              pan: true,
+              keyboard: true,
+              links: false,
+            }}
+            ariaLabel={`Map of Thought with ${countryIds.length} regions and ${filtered.length} entries`}
+          />
+        </div>
+        <p className="font-label text-[11px] text-outline" aria-live="polite">
+          {countryIds.length} regions · {filtered.length} of {entries.length} entries · scroll to
+          zoom, drag to pan, click a country
+        </p>
+      </div>
+
+      <aside className="card p-5">
+        {selectedCountry ? (
+          <>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-label text-[11px] uppercase tracking-wider text-gold">Selected region</p>
+                <h2 className="mt-1 font-headline text-xl">{countryName(selectedCountry)}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCountry(null)}
+                className="rounded-full bg-wood px-2.5 py-1 font-label text-[11px] text-faded hover:text-gold"
+              >
+                All countries
+              </button>
+            </div>
+            <p className="mt-1 font-label text-xs text-outline">
+              {selectedEntries.length} {selectedEntries.length === 1 ? "entry" : "entries"} · {selectedCountry}
+            </p>
+            <ul className="mt-3 space-y-2">
+              {selectedEntries.map((entry) => (
+                <li key={entry.slug}>
+                  <Link href={entry.href} className="font-body text-sm text-parchment hover:text-gold">
+                    {entry.title}
+                  </Link>
+                  <p className="font-label text-[11px] uppercase tracking-wider text-outline">
+                    {entry.kind}
+                    {entry.place ? ` · ${entry.place}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="font-label text-[11px] uppercase tracking-wider text-gold">Places in the atlas</p>
+            <ul className="mt-3 space-y-1.5">
+              {grouped.map(([code, list]) => (
+                <li key={code}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCountry(code)}
+                    className="flex w-full items-baseline justify-between gap-3 rounded-md px-1 py-0.5 text-left hover:bg-wood"
+                  >
+                    <span className="font-body text-sm text-parchment">{countryName(code)}</span>
+                    <span className="shrink-0 font-label text-[11px] uppercase tracking-wider text-outline">
+                      {list.length}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {grouped.length === 0 && (
+              <p className="mt-2 font-body text-sm text-faded">No entries match these filters.</p>
+            )}
+            <p className="mt-4 font-label text-xs text-outline">
+              {countryIds.length} regions · {filtered.length} entries located
+            </p>
+          </>
+        )}
+      </aside>
     </div>
   );
 }
