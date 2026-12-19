@@ -43,11 +43,11 @@ export function deriveCollageDeck(): CollageCard[] {
 
   for (const article of articles) {
     const f = article.frontmatter;
-    if (f.kind === "idea" || f.kind === "school") {
+    if (f.kind === "idea" || f.kind === "school" || f.kind === "work") {
       raw.push({
         id: `${f.kind}-${f.slug}`,
         text: f.title,
-        kind: "idea",
+        kind: f.kind,
         sourceRef: f.sourceRef,
         reviewedAt: f.reviewedAt,
         rightsStatus: f.rightsStatus,
@@ -107,6 +107,49 @@ export function deriveCollageDeck(): CollageCard[] {
         attribution: passage.author,
         detail: passage.title,
       });
+    });
+  }
+
+  // Fixed connector cards: curated, never free text, so a line can be made grammatical.
+  const CONNECTORS: Array<[slug: string, text: string]> = [
+    ["and", "and"],
+    ["but", "but"],
+    ["therefore", "therefore"],
+    ["or", "or"],
+    ["yet", "yet"],
+    ["question", "?"],
+    ["exclamation", "!"],
+    ["dash", "—"],
+    ["semicolon", ";"],
+  ];
+  for (const [slug, text] of CONNECTORS) {
+    raw.push({
+      id: `connector-${slug}`,
+      text,
+      kind: "connector",
+      sourceRef: "editorial-connector-set",
+      reviewedAt: "2026-12-19",
+      rightsStatus: "public-domain",
+      detail: "An editorial connector card: fixed punctuation and conjunctions, no free text.",
+    });
+  }
+
+  // Curated easter eggs: real episodes from the library's history, with no mechanics attached.
+  const LORE: Array<{ id: string; text: string; detail: string }> = [
+    { id: "lore-socratic-hemlock", text: "Socrates' hemlock", detail: "The cup described at the end of Plato's Phaedo." },
+    { id: "lore-berkeleys-stone", text: "Berkeley's stone", detail: "Samuel Johnson's reported kick: an appeal to common sense, not an argument." },
+    { id: "lore-occams-razor", text: "Occam's razor", detail: "Do not multiply entities beyond necessity; Ockham's own Latin wording differs." },
+    { id: "lore-ship-of-theseus", text: "Ship of Theseus", detail: "If every plank is replaced, is it the same ship? An ancient puzzle of identity." },
+  ];
+  for (const egg of LORE) {
+    raw.push({
+      id: egg.id,
+      text: egg.text,
+      kind: "word",
+      sourceRef: "editorial-lore-set",
+      reviewedAt: "2026-12-19",
+      rightsStatus: "public-domain",
+      detail: egg.detail,
     });
   }
 

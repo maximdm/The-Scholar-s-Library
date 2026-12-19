@@ -52,12 +52,16 @@ export function filterCards(cards: CollageCard[], filters: CollageFilters): Coll
   );
 }
 
+const KIND_ORDER: CollageCard["kind"][] = [
+  "thinker", "school", "idea", "work", "word", "fragment", "connector",
+];
+
 export function filterOptions(cards: CollageCard[]) {
   const unique = (values: (string | undefined)[]) => Array.from(new Set(values.filter((v): v is string => Boolean(v)))).sort();
   return {
     eras: unique(cards.map((c) => c.era)),
     schools: unique(cards.map((c) => c.school)),
-    kinds: ["thinker", "idea", "word", "fragment"],
+    kinds: KIND_ORDER.filter((kind) => cards.some((c) => c.kind === kind)),
   };
 }
 

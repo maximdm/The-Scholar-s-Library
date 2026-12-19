@@ -3,7 +3,9 @@ import { deriveCollageDeck } from "@/lib/collage/deck";
 import { filterCards, filterOptions, findRelatedCard, seededRandom, shuffleCards, shuffleIds } from "@/lib/collage/shuffle";
 import { collageReducer, createCollageState } from "@/lib/collage/state";
 import { toMarkdown, toReadingNotes, toSvg } from "@/lib/collage/export";
-import { COLLAGE_DRAFT_KEY, COLLAGE_KEY, clearDraft, deleteCollage, loadCollages, loadDraft, saveCollage, saveDraft } from "@/lib/collage/storage";
+import { suggestTitle, tidyByEra } from "@/lib/collage/arrange";
+import { dailySeed, dailyTheme } from "@/lib/collage/daily";
+import { COLLAGE_DRAFT_KEY, COLLAGE_KEY, clearDraft, deleteCollage, exportBackup, importBackup, loadCollages, loadDraft, renameCollage, saveCollage, saveDraft } from "@/lib/collage/storage";
 import { CollageCardSchema } from "@/lib/content/schema";
 
 const deck = deriveCollageDeck();
@@ -25,8 +27,10 @@ describe("deck derivation (ADR-0014 / ADR-0013)", () => {
     }
   });
 
-  it("contains all four card kinds and links source chips to articles", () => {
-    expect(new Set(deck.map((c) => c.kind))).toEqual(new Set(["thinker", "idea", "word", "fragment"]));
+  it("contains every card kind and links source chips to articles", () => {
+    expect(new Set(deck.map((c) => c.kind))).toEqual(
+      new Set(["thinker", "idea", "word", "fragment", "school", "work", "connector"]),
+    );
     expect(deck.some((c) => c.href?.startsWith("/atlas/"))).toBe(true);
   });
 
@@ -52,7 +56,7 @@ describe("seeded shuffle and filters", () => {
     const words = filterCards(deck, { kind: "word" });
     expect(words.length).toBeGreaterThan(0);
     expect(words.every((c) => c.kind === "word")).toBe(true);
-    expect(filterOptions(deck).kinds).toHaveLength(4);
+    expect(filterOptions(deck).kinds).toHaveLength(7);
   });
 
   it("follows the thread to a card sharing era or school", () => {
@@ -172,6 +176,66 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state.placed).toEqual([]);
   });
 
+  it("redoes an undone edit and drops redo on a new edit", () => {
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW", count: 5 });
+    state = collageReducer(state, { type: "UNDO" });
+    expect(state.hand).toHaveLength(0);
+    expect(state.redo.length).toBeGreaterThan(0);
+    state = collageReducer(state, { type: "REDO" });
+    expect(state.hand).toHaveLength(5);
+    state = collageReducer(state, { type: "UNDO" });
+    state = collageReducer(state, { type: "DRAW", count: 1 });
+    expect(state.redo).toHaveLength(0);
+  });
+
+  it("shift-selects several cards and moves them together", () => {
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW", count: 3 });
+    const [a, b] = state.hand;
+    state = collageReducer(state, { type: "PLACE", cardId: a, x: 0, y: 0 });
+    state = collageReducer(state, { type: "PLACE", cardId: b, x: 100, y: 100 });
+    state = collageReducer(state, { type: "SELECT", cardId: a });
+    state = collageReducer(state, { type: "SELECT", cardId: b, additive: true });
+    expect(state.selected).toEqual([a, b]);
+    state = collageReducer(state, {
+      type: "MOVE_MANY",
+      moves: [{ cardId: a, x: 10, y: 10 }, { cardId: b, x: 20, y: 20 }],
+    });
+    expect(state.placed.map((p) => p.x)).toEqual([10, 20]);
+    state = collageReducer(state, { type: "SELECT", cardId: b, additive: true });
+    expect(state.selected).toEqual([a]);
+  });
+
+  it("tidies placed cards by era", () => {
+    const ancient = deck.find((c) => c.era === "ancient-greece")!;
+    const later = deck.find((c) => c.era === "enlightenment")!;
+    const tidied = tidyByEra(
+      [
+        { cardId: later.id, x: 0, y: 0, rotation: 0 },
+        { cardId: ancient.id, x: 0, y: 0, rotation: 0 },
+      ],
+      cardsById,
+      600,
+    );
+    expect(tidied[0].cardId).toBe(ancient.id);
+    expect(tidied[0].x).toBeLessThan(tidied[1].x);
+  });
+
+  it("keeps the daily desk deterministic per day and rotates its theme", () => {
+    const day = new Date(2026, 11, 19);
+    expect(dailySeed(day)).toBe(dailySeed(new Date(2026, 11, 19, 23, 59)));
+    expect(dailySeed(day)).not.toBe(dailySeed(new Date(2026, 11, 20)));
+    expect(dailyTheme(day).label.length).toBeGreaterThan(0);
+    expect(dailyTheme(new Date(2026, 11, 20)).label).not.toBe(dailyTheme(day).label);
+  });
+
+  it("suggests a title from the significant words in the line", () => {
+    const fake = new Map([["a", { ...deck[0], id: "a", text: "Freedom and necessity" }]]);
+    expect(suggestTitle(["a"], fake)).toBe("Freedom & Necessity");
+    expect(suggestTitle([], fake)).toBe("Untitled thought");
+  });
+
   it("never exposes score or timing fields", () => {
     const state = createCollageState(deck, 1);
     expect(state).not.toHaveProperty("score");
@@ -281,5 +345,20 @@ describe("versioned local storage", () => {
     expect(loadDraft()).toBeNull();
     store.set(COLLAGE_DRAFT_KEY, "not json");
     expect(loadDraft()).toBeNull();
+  });
+
+  it("renames a saved collage and round-trips a JSON backup", () => {
+    saveCollage({ id: "c3", title: "Before", placed: [], line: [] });
+    expect(renameCollage("c3", "After")?.title).toBe("After");
+    const backup = exportBackup();
+    deleteCollage("c3");
+    expect(loadCollages()).toHaveLength(0);
+    expect(importBackup(backup)).toBe(1);
+    expect(loadCollages()[0].title).toBe("After");
+  });
+
+  it("rejects a malformed backup instead of writing it", () => {
+    expect(() => importBackup("{\"nope\":true}")).toThrow();
+    expect(loadCollages()).toHaveLength(0);
   });
 });

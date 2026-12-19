@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { CollageDesk } from "@/components/collage/CollageDesk";
 import { deriveCollageDeck } from "@/lib/collage/deck";
 
@@ -101,5 +101,33 @@ describe("Collage Desk accessibility", () => {
     expect(canvas.textContent).toContain("public-domain");
     fireEvent.click(Array.from(canvas.querySelectorAll("button")).find((b) => b.textContent === "Flip back")!);
     expect(chip()).toBeDefined();
+  });
+
+  it("pins a card from the deck browser into the hand", () => {
+    render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Browse the deck" }));
+    const dialog = screen.getByRole("dialog", { name: "Browse the deck" });
+    const target = deck.find((c) => c.kind === "thinker")!;
+    fireEvent.change(within(dialog).getByLabelText("Search cards"), { target: { value: target.text } });
+    fireEvent.click(within(dialog).getAllByRole("button", { name: "Pin" })[0]);
+    expect(screen.getByText(/Your hand \(1\)/)).toBeTruthy();
+  });
+
+  it("shift-clicks several placed cards into a working selection", () => {
+    const { container } = render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
+    const handSection = Array.from(container.querySelectorAll("section")).find((s) =>
+      s.textContent?.includes("Your hand"),
+    )!;
+    fireEvent.click(handSection.querySelector("button")!);
+    fireEvent.click(handSection.querySelector("button")!);
+
+    const canvas = container.querySelector<HTMLElement>('[aria-label^="Collage canvas"]')!;
+    const cards = canvas.querySelectorAll<HTMLElement>("[data-card-id]");
+    expect(cards.length).toBe(2);
+    fireEvent.click(cards[0].querySelector("button")!);
+    // jsdom has no PointerEvent, so dispatch the pointerdown as a MouseEvent with shiftKey.
+    fireEvent(cards[1], new MouseEvent("pointerdown", { bubbles: true, shiftKey: true }));
+    expect(screen.getByRole("button", { name: "Align left" })).toHaveProperty("disabled", false);
   });
 });

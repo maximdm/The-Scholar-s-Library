@@ -104,6 +104,34 @@ export function deleteCollage(id: string): void {
   writeAll(readAll().filter((c) => c.id !== id));
 }
 
+export function renameCollage(id: string, title: string): SavedCollage | null {
+  const all = readAll();
+  const existing = all.find((c) => c.id === id);
+  if (!existing) return null;
+  const renamed = SavedCollageSchema.parse({ ...existing, title: title.trim() || "Untitled thought" });
+  writeAll(all.map((c) => (c.id === id ? renamed : c)));
+  return renamed;
+}
+
+/** Local JSON backup: the only copy of a collage may be this browser, so let users carry it out. */
+export function exportBackup(): string {
+  return JSON.stringify({ version: 1, collages: readAll() }, null, 2);
+}
+
+/** Merge a backup back in by id; returns how many collages were read. */
+export function importBackup(json: string): number {
+  const parsed = JSON.parse(json) as unknown;
+  const list = Array.isArray(parsed)
+    ? parsed
+    : (parsed as { collages?: unknown })?.collages;
+  if (!Array.isArray(list)) throw new Error("Unrecognised collage backup");
+  const collages = list.map((item) => SavedCollageSchema.parse(item));
+  const byId = new Map(readAll().map((c) => [c.id, c]));
+  for (const collage of collages) byId.set(collage.id, collage);
+  writeAll(Array.from(byId.values()));
+  return collages.length;
+}
+
 /** Best-effort working draft: a full or unavailable localStorage never breaks the desk. */
 export function loadDraft(): CollageDraft | null {
   if (typeof window === "undefined") return null;

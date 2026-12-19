@@ -19,8 +19,9 @@ export interface CollageState {
   seed: number;
   title: string;
   filters: CollageFilters;
-  selected: string | null;
+  selected: string[];
   history: CollageState[];
+  redo: CollageState[];
 }
 
 export type CollageAction =
@@ -32,14 +33,17 @@ export type CollageAction =
   | { type: "FILTERS"; filters: CollageFilters; cards: CollageCard[] }
   | { type: "PLACE"; cardId: string; x: number; y: number }
   | { type: "MOVE"; cardId: string; x: number; y: number }
+  | { type: "MOVE_MANY"; moves: Array<{ cardId: string; x: number; y: number }> }
   | { type: "REMOVE"; cardId: string }
   | { type: "ADD_TO_LINE"; cardId: string }
   | { type: "REMOVE_FROM_LINE"; index: number }
   | { type: "REORDER_LINE"; from: number; to: number }
-  | { type: "SELECT"; cardId: string | null }
+  | { type: "SELECT"; cardId: string; additive?: boolean }
   | { type: "SET_TITLE"; title: string }
   | { type: "CLEAR" }
+  | { type: "TIDY"; placed: PlacedCard[] }
   | { type: "UNDO" }
+  | { type: "REDO" }
   | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[]; filters?: CollageFilters };
 
 export const MAX_HAND = 8;
@@ -55,17 +59,18 @@ export function createCollageState(cards: CollageCard[], seed = 1, title = "Unti
     seed,
     title,
     filters: {},
-    selected: null,
+    selected: [],
     history: [],
+    redo: [],
   };
 }
 
 function snapshot(state: CollageState): CollageState {
-  return { ...state, history: [] };
+  return { ...state, history: [], redo: [] };
 }
 
 function withHistory(state: CollageState, next: CollageState): CollageState {
-  return { ...next, history: [...state.history, snapshot(state)].slice(-MAX_HISTORY) };
+  return { ...next, history: [...state.history, snapshot(state)].slice(-MAX_HISTORY), redo: [] };
 }
 
 export function collageReducer(state: CollageState, action: CollageAction): CollageState {
@@ -131,7 +136,7 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
           ...state.placed.filter((p) => p.cardId !== action.cardId),
           { cardId: action.cardId, x: action.x, y: action.y, rotation: ((state.placed.length * 7) % 9) - 4 },
         ],
-        selected: action.cardId,
+        selected: [action.cardId],
       });
     }
 
@@ -139,7 +144,20 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
       return {
         ...state,
         placed: state.placed.map((p) => (p.cardId === action.cardId ? { ...p, x: action.x, y: action.y } : p)),
+        redo: [],
       };
+
+    case "MOVE_MANY": {
+      const moves = new Map(action.moves.map((move) => [move.cardId, move]));
+      return {
+        ...state,
+        placed: state.placed.map((p) => {
+          const move = moves.get(p.cardId);
+          return move ? { ...p, x: move.x, y: move.y } : p;
+        }),
+        redo: [],
+      };
+    }
 
     case "REMOVE": {
       const placed = state.placed.find((p) => p.cardId === action.cardId);
@@ -149,7 +167,7 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         placed: state.placed.filter((p) => p.cardId !== action.cardId),
         hand: [...state.hand, action.cardId],
         line: state.line.filter((id) => id !== action.cardId),
-        selected: null,
+        selected: [],
       });
     }
 
@@ -171,11 +189,19 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
       return withHistory(state, { ...state, line });
     }
 
-    case "SELECT":
-      return { ...state, selected: action.cardId };
+    case "SELECT": {
+      if (!action.additive) return { ...state, selected: [action.cardId] };
+      const has = state.selected.includes(action.cardId);
+      return {
+        ...state,
+        selected: has
+          ? state.selected.filter((id) => id !== action.cardId)
+          : [...state.selected, action.cardId],
+      };
+    }
 
     case "SET_TITLE":
-      return { ...state, title: action.title.slice(0, 80) };
+      return { ...state, title: action.title.slice(0, 80), redo: [] };
 
     case "CLEAR": {
       // Clearing the desk returns every drawn card to the deck; the session never shrinks.
@@ -185,7 +211,7 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         placed: [],
         line: [],
         hand: [],
-        selected: null,
+        selected: [],
         order: Array.from(new Set([...state.order, ...returned])),
       });
     }
@@ -201,13 +227,30 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         order: action.order ?? state.order,
         hand: action.hand ?? state.hand.filter((id) => !action.placed.some((p) => p.cardId === id)),
         filters: action.filters ?? state.filters,
-        selected: null,
+        selected: [],
       });
+
+    case "TIDY":
+      return withHistory(state, { ...state, placed: action.placed });
 
     case "UNDO": {
       if (state.history.length === 0) return state;
       const previous = state.history[state.history.length - 1];
-      return { ...previous, history: state.history.slice(0, -1) };
+      return {
+        ...previous,
+        history: state.history.slice(0, -1),
+        redo: [...state.redo, snapshot(state)],
+      };
+    }
+
+    case "REDO": {
+      if (state.redo.length === 0) return state;
+      const next = state.redo[state.redo.length - 1];
+      return {
+        ...next,
+        history: [...state.history, snapshot(state)].slice(-MAX_HISTORY),
+        redo: state.redo.slice(0, -1),
+      };
     }
 
     default:

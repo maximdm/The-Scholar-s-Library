@@ -30,6 +30,7 @@ Accepted records are binding; write a new record to supersede an old one rather 
 | [0021](0021-scenario-reward-artifacts.md) | Grant per-scenario reward artifacts (picture card and title) | Accepted | 2026-12-17 |
 | [0022](0022-paper-space-theme.md) | Replace the dark library with an aged-paper space | Accepted | 2026-12-17 |
 | [0023](0023-turn-based-verse-relay.md) | Make Verse Relay a turn-based next-verse game | Accepted | 2026-12-17 |
+| [0024](0024-collage-card-model-and-browser.md) | Extend the Collage Desk card model and add a pinned deck browser (supersedes part of 0014) | Accepted | 2026-12-19 |
 
 ## Status values
 

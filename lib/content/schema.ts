@@ -296,7 +296,7 @@ export const CollageCardSchema = z
   .object({
     id: SlugSchema,
     text: z.string().min(1),
-    kind: z.enum(["thinker", "idea", "word", "fragment"]),
+    kind: z.enum(["thinker", "idea", "word", "fragment", "school", "work", "connector"]),
     sourceRef: SourceRefSchema,
     reviewedAt: ReviewedAtSchema,
     rightsStatus: RightsStatusSchema,
