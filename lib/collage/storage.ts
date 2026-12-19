@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PlacedCard } from "./state";
+import type { PlacedCard, Zone } from "./state";
 import type { CollageFilters } from "./shuffle";
 
 /** Versioned localStorage key (ADR-0014). SSR-safe: never touches window on import. */
@@ -23,6 +23,15 @@ const FiltersSchema = z.object({
   excludeKind: z.string().optional(),
 });
 
+const ZoneSchema = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+});
+
 export const SavedCollageSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -32,6 +41,7 @@ export const SavedCollageSchema = z.object({
   seed: z.number().int().optional(),
   order: z.array(z.string()).optional(),
   hand: z.array(z.string()).optional(),
+  zones: z.array(ZoneSchema).default([]),
   createdAt: z.string().min(1),
 });
 
@@ -43,6 +53,7 @@ export const CollageDraftSchema = z.object({
   order: z.array(z.string()).optional(),
   hand: z.array(z.string()).optional(),
   filters: FiltersSchema.default({}),
+  zones: z.array(ZoneSchema).default([]),
   activeCollageId: z.string().optional(),
 });
 
@@ -83,6 +94,7 @@ export function saveCollage(input: {
   seed?: number;
   order?: string[];
   hand?: string[];
+  zones?: Zone[];
 }): SavedCollage {
   const all = readAll();
   const id = input.id ?? (typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -97,6 +109,7 @@ export function saveCollage(input: {
     seed: input.seed ?? existing?.seed,
     order: input.order ?? existing?.order,
     hand: input.hand ?? existing?.hand,
+    zones: input.zones ?? existing?.zones ?? [],
     createdAt: existing?.createdAt ?? new Date().toISOString(),
   });
   writeAll([...all.filter((c) => c.id !== id), collage]);
@@ -155,6 +168,7 @@ export function saveDraft(input: {
   order?: string[];
   hand?: string[];
   filters?: CollageFilters;
+  zones?: Zone[];
   activeCollageId?: string;
 }): void {
   if (typeof window === "undefined") return;

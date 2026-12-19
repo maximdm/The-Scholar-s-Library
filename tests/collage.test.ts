@@ -4,6 +4,7 @@ import { filterCards, filterOptions, findRelatedCard, seededRandom, shuffleCards
 import { collageReducer, createCollageState } from "@/lib/collage/state";
 import { toMarkdown, toReadingNotes, toSvg } from "@/lib/collage/export";
 import { suggestTitle, tidyByEra } from "@/lib/collage/arrange";
+import { clampToWorld, toWorld, zoomAt } from "@/lib/collage/viewport";
 import { dailySeed, dailyTheme } from "@/lib/collage/daily";
 import { COLLAGE_DRAFT_KEY, COLLAGE_KEY, clearDraft, deleteCollage, exportBackup, importBackup, loadCollages, loadDraft, renameCollage, saveCollage, saveDraft } from "@/lib/collage/storage";
 import { CollageCardSchema } from "@/lib/content/schema";
@@ -192,6 +193,23 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state.redo).toHaveLength(0);
   });
 
+  it("manages zones without touching the cards", () => {
+    let state = createCollageState(deck, 1);
+    const zone = { id: "z1", label: "Claim", x: 10, y: 10, width: 320, height: 200 };
+    state = collageReducer(state, { type: "ADD_ZONE", zone });
+    expect(state.zones).toHaveLength(1);
+    state = collageReducer(state, { type: "MOVE_ZONE", id: "z1", x: 50, y: 60 });
+    expect(state.zones[0]).toMatchObject({ x: 50, y: 60 });
+    state = collageReducer(state, { type: "RENAME_ZONE", id: "z1", label: "Reply" });
+    expect(state.zones[0].label).toBe("Reply");
+    state = collageReducer(state, { type: "CLEAR" });
+    expect(state.zones).toHaveLength(1);
+    state = collageReducer(state, { type: "REMOVE_ZONE", id: "z1" });
+    expect(state.zones).toHaveLength(0);
+    state = collageReducer(state, { type: "UNDO" });
+    expect(state.zones).toHaveLength(1);
+  });
+
   it("shift-selects several cards and moves them together", () => {
     let state = createCollageState(deck, 1);
     state = collageReducer(state, { type: "DRAW", count: 3 });
@@ -231,8 +249,7 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state.hand).toHaveLength(10);
   });
 
-  it("tidies placed cards by era", () => {
-    const ancient = deck.find((c) => c.era === "ancient-greece")!;
+  it("tidies placed cards by era", () => {    const ancient = deck.find((c) => c.era === "ancient-greece")!;
     const later = deck.find((c) => c.era === "enlightenment")!;
     const tidied = tidyByEra(
       [
@@ -265,6 +282,22 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state).not.toHaveProperty("score");
     expect(state).not.toHaveProperty("timer");
     expect(state).not.toHaveProperty("streak");
+  });
+});
+
+describe("viewport", () => {
+  it("zooms around a point without moving it", () => {
+    const view = { x: 10, y: 20, zoom: 1 };
+    const next = zoomAt(view, 2, 100, 50);
+    expect(next.zoom).toBe(2);
+    expect(toWorld(next, 100, 50).x).toBeCloseTo(toWorld(view, 100, 50).x);
+    expect(toWorld(next, 100, 50).y).toBeCloseTo(toWorld(view, 100, 50).y);
+  });
+
+  it("clamps zoom and keeps objects inside the world", () => {
+    expect(zoomAt({ x: 0, y: 0, zoom: 1 }, 100, 0, 0).zoom).toBe(2);
+    expect(zoomAt({ x: 0, y: 0, zoom: 1 }, 0.01, 0, 0).zoom).toBe(0.4);
+    expect(clampToWorld(-5, 5000, 180, 90)).toEqual({ x: 0, y: 1110 });
   });
 });
 
@@ -385,5 +418,13 @@ describe("versioned local storage", () => {
   it("rejects a malformed backup instead of writing it", () => {
     expect(() => importBackup("{\"nope\":true}")).toThrow();
     expect(loadCollages()).toHaveLength(0);
+  });
+
+  it("keeps zones with saved collages and drafts", () => {
+    const zone = { id: "z1", label: "Claim", x: 1, y: 2, width: 320, height: 200 };
+    saveCollage({ id: "cz", title: "Zoned", placed: [], line: [], zones: [zone] });
+    expect(loadCollages()[0].zones).toEqual([zone]);
+    saveDraft({ title: "D", placed: [], line: [], hand: ["a"], zones: [zone] });
+    expect(loadDraft()!.zones).toEqual([zone]);
   });
 });

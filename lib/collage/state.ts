@@ -10,6 +10,16 @@ export interface PlacedCard {
   rotation: number;
 }
 
+/** A labelled region on the desk, e.g. an argument zone. Purely organisational. */
+export interface Zone {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface CollageState {
   order: string[];
   hand: string[];
@@ -20,6 +30,7 @@ export interface CollageState {
   title: string;
   filters: CollageFilters;
   selected: string[];
+  zones: Zone[];
   history: CollageState[];
   redo: CollageState[];
 }
@@ -43,9 +54,13 @@ export type CollageAction =
   | { type: "SET_TITLE"; title: string }
   | { type: "CLEAR" }
   | { type: "TIDY"; placed: PlacedCard[] }
+  | { type: "ADD_ZONE"; zone: Zone }
+  | { type: "MOVE_ZONE"; id: string; x: number; y: number }
+  | { type: "RENAME_ZONE"; id: string; label: string }
+  | { type: "REMOVE_ZONE"; id: string }
   | { type: "UNDO" }
   | { type: "REDO" }
-  | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[]; filters?: CollageFilters };
+  | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[]; filters?: CollageFilters; zones?: Zone[] };
 
 const MAX_HISTORY = 20;
 export function createCollageState(cards: CollageCard[], seed = 1, title = "Untitled thought"): CollageState {
@@ -59,6 +74,7 @@ export function createCollageState(cards: CollageCard[], seed = 1, title = "Unti
     title,
     filters: {},
     selected: [],
+    zones: [],
     history: [],
     redo: [],
   };
@@ -239,11 +255,34 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         order: action.order ?? state.order,
         hand: action.hand ?? state.hand.filter((id) => !action.placed.some((p) => p.cardId === id)),
         filters: action.filters ?? state.filters,
+        zones: action.zones ?? state.zones,
         selected: [],
       });
 
     case "TIDY":
       return withHistory(state, { ...state, placed: action.placed });
+
+    case "ADD_ZONE":
+      return withHistory(state, { ...state, zones: [...state.zones, action.zone] });
+
+    case "MOVE_ZONE":
+      return {
+        ...state,
+        zones: state.zones.map((zone) => (zone.id === action.id ? { ...zone, x: action.x, y: action.y } : zone)),
+        redo: [],
+      };
+
+    case "RENAME_ZONE":
+      return {
+        ...state,
+        zones: state.zones.map((zone) =>
+          zone.id === action.id ? { ...zone, label: action.label.slice(0, 40) } : zone,
+        ),
+        redo: [],
+      };
+
+    case "REMOVE_ZONE":
+      return withHistory(state, { ...state, zones: state.zones.filter((zone) => zone.id !== action.id) });
 
     case "UNDO": {
       if (state.history.length === 0) return state;

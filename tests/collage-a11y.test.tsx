@@ -126,6 +126,20 @@ describe("Collage Desk accessibility", () => {
     expect(screen.getByText(/Your hand \(1\)/)).toBeTruthy();
   });
 
+  it("zooms the viewport and manages custom zones", () => {
+    render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByText("120%")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
+    expect(screen.getByText("100%")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add zone" }));
+    fireEvent.change(screen.getByLabelText("Zone name Zone 1"), { target: { value: "Thesis" } });
+    expect(screen.getByLabelText("Zone name Thesis")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove zone Thesis" }));
+    expect(screen.queryByLabelText("Zone name Thesis")).toBeNull();
+  });
+
   it("shift-clicks several placed cards into a working selection", () => {
     const { container } = render(<CollageDesk deck={deck} />);
     fireEvent.click(screen.getByRole("button", { name: "Draw five" }));

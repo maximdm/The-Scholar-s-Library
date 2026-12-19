@@ -4,8 +4,11 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import type { CollageCard } from "@/lib/content/types";
 import { createCollageState, collageReducer } from "@/lib/collage/state";
+import type { Zone } from "@/lib/collage/state";
 import { filterOptions, findRelatedCard, freshSeed } from "@/lib/collage/shuffle";
 import type { CollageFilters } from "@/lib/collage/shuffle";
+import { clampToWorld, toWorld, zoomAt, WORLD_HEIGHT, WORLD_WIDTH } from "@/lib/collage/viewport";
+import type { Viewport } from "@/lib/collage/viewport";
 import {
   clearDraft,
   deleteCollage,
@@ -82,7 +85,8 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const [browserQuery, setBrowserQuery] = useState("");
   const [browserKind, setBrowserKind] = useState<string>("all");
   const [savedQuery, setSavedQuery] = useState("");
-  const [zones, setZones] = useState(false);
+  const [showZones, setShowZones] = useState(true);
+  const [view, setView] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
   const [snap, setSnap] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [oracleVoice, setOracleVoice] = useState(false);
@@ -90,6 +94,8 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragging = useRef<string | null>(null);
+  const panning = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
+  const zoneDrag = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   const filtersDialogRef = useDialogFocus(showFilters);
   const exportDialogRef = useDialogFocus(exportOpen);
   const previewDialogRef = useDialogFocus(preview !== null);
@@ -145,6 +151,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
         order: draft.order,
         hand: draft.hand,
         filters: draft.filters,
+        zones: draft.zones,
       });
       setActiveCollageId(draft.activeCollageId ?? null);
     } else {
@@ -164,11 +171,12 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
         order: state.order,
         hand: state.hand,
         filters: state.filters,
+        zones: state.zones,
         activeCollageId: activeCollageId ?? undefined,
       });
     }, 400);
     return () => window.clearTimeout(timeout);
-  }, [state.title, state.placed, state.line, state.seed, state.order, state.hand, state.filters, activeCollageId]);
+  }, [state.title, state.placed, state.line, state.seed, state.order, state.hand, state.filters, state.zones, activeCollageId]);
 
   // Escape closes the topmost overlay; keeps keyboard users from getting stuck in a dialog.
   useEffect(() => {
@@ -183,6 +191,21 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [confirmDeleteId, exportOpen, preview, browserOpen, showFilters]);
+
+  // Ctrl/Cmd + wheel zooms around the cursor. Registered natively so preventDefault works.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
+      setView((current) => zoomAt(current, factor, event.clientX - rect.left, event.clientY - rect.top));
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", onWheel);
+  }, []);
 
   const lineText = state.line.map((id) => cardsById.get(id)?.text ?? id);
   const exportText = toMarkdown(exportData);
@@ -224,27 +247,70 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
     });
   }
 
-  /** Keep a card's top-left corner inside the visible desk, whatever its text length. */
+  /** Keep a card's top-left corner inside the world, whatever its text length. */
   function clampToCanvas(x: number, y: number, cardHeight: number) {
     const snapped = (value: number) => (snap ? Math.round(value / 8) * 8 : value);
-    const canvas = canvasRef.current;
-    if (!canvas) return { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) };
-    return {
-      x: Math.min(Math.max(0, snapped(x)), Math.max(0, canvas.clientWidth - CARD_WIDTH)),
-      y: Math.min(Math.max(0, snapped(y)), Math.max(0, canvas.clientHeight - cardHeight)),
-    };
+    return clampToWorld(snapped(x), snapped(y), CARD_WIDTH, cardHeight);
+  }
+
+  function worldPoint(event: { clientX: number; clientY: number }) {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return toWorld(view, event.clientX - rect.left, event.clientY - rect.top);
   }
 
   function placeCard(cardId: string) {
     rustle();
+    const canvas = canvasRef.current;
+    const center = canvas ? toWorld(view, canvas.clientWidth / 2, canvas.clientHeight / 2) : { x: 80, y: 80 };
     const index = state.placed.length;
-    dispatch({ type: "PLACE", cardId, x: 40 + (index % 3) * 210, y: 40 + Math.floor(index / 3) * 110 });
+    const position = clampToCanvas(
+      center.x - CARD_WIDTH / 2 + (index % 4) * 18,
+      center.y - 34 + (index % 4) * 18,
+      90,
+    );
+    dispatch({ type: "PLACE", cardId, ...position });
   }
 
-  function pointerCoords(event: React.PointerEvent) {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
-    return { x: event.clientX - rect.left - 90, y: event.clientY - rect.top - 34 };
+  function addZone() {
+    const canvas = canvasRef.current;
+    const center = canvas ? toWorld(view, canvas.clientWidth / 2, canvas.clientHeight / 2) : { x: 200, y: 120 };
+    const position = clampToWorld(center.x - 160, center.y - 100, 320, 200);
+    dispatch({
+      type: "ADD_ZONE",
+      zone: {
+        id: `zone-${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Date.now()}`,
+        label: `Zone ${state.zones.length + 1}`,
+        width: 320,
+        height: 200,
+        ...position,
+      },
+    });
+  }
+
+  function fitToPlaced(placed = state.placed) {
+    const canvas = canvasRef.current;
+    if (!canvas || placed.length === 0) return;
+    const minX = Math.min(...placed.map((p) => p.x)) - 40;
+    const maxX = Math.max(...placed.map((p) => p.x)) + CARD_WIDTH + 40;
+    const minY = Math.min(...placed.map((p) => p.y)) - 40;
+    const maxY = Math.max(...placed.map((p) => p.y)) + 140;
+    const zoom = Math.min(1.5, Math.max(0.4, Math.min(canvas.clientWidth / (maxX - minX), canvas.clientHeight / (maxY - minY))));
+    setView({
+      zoom,
+      x: (canvas.clientWidth - (maxX - minX) * zoom) / 2 - minX * zoom,
+      y: (canvas.clientHeight - (maxY - minY) * zoom) / 2 - minY * zoom,
+    });
+  }
+
+  function zoomIn() {
+    const canvas = canvasRef.current;
+    setView((current) => zoomAt(current, 1.2, (canvas?.clientWidth ?? 0) / 2, (canvas?.clientHeight ?? 0) / 2));
+  }
+
+  function zoomOut() {
+    const canvas = canvasRef.current;
+    setView((current) => zoomAt(current, 1 / 1.2, (canvas?.clientWidth ?? 0) / 2, (canvas?.clientHeight ?? 0) / 2));
   }
 
   function onCanvasKeyDown(event: React.KeyboardEvent) {
@@ -283,6 +349,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
         seed: state.seed,
         order: state.order,
         hand: state.hand,
+        zones: state.zones,
       });
       setActiveCollageId(collage.id);
       setSaved(loadCollages());
@@ -315,6 +382,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       seed: collage.seed,
       order: collage.order,
       hand: collage.hand,
+      zones: collage.zones,
     });
     setActiveCollageId(collage.id);
     setPreview(null);
@@ -358,8 +426,9 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   }
 
   function tidyDesk() {
-    const width = canvasRef.current?.clientWidth ?? 600;
-    dispatch({ type: "TIDY", placed: tidyByEra(state.placed, cardsById, width) });
+    const tidied = tidyByEra(state.placed, cardsById, WORLD_WIDTH);
+    dispatch({ type: "TIDY", placed: tidied });
+    fitToPlaced(tidied);
   }
 
   function alignSelected(axis: "left" | "top") {
@@ -515,23 +584,84 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
               tabIndex={0}
               role="group"
               onKeyDown={onCanvasKeyDown}
-              aria-label="Collage canvas. Arrow keys move the selected cards, Enter adds them to the line, Delete removes them. Shift-click a card to select several."
-              className="relative h-[380px] overflow-auto rounded-xl bg-ink-deep outline outline-1 outline-outline-quiet focus:outline-gold"
+              onPointerDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                panning.current = { x: view.x, y: view.y, startX: e.clientX, startY: e.clientY };
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                const start = panning.current;
+                if (!start) return;
+                setView((current) => ({
+                  ...current,
+                  x: start.x + (e.clientX - start.startX),
+                  y: start.y + (e.clientY - start.startY),
+                }));
+              }}
+              onPointerUp={() => { panning.current = null; }}
+              aria-label="Collage canvas. Arrow keys move the selected cards, Enter adds them to the line, Delete removes them. Shift-click a card to select several. Drag empty space to pan; Ctrl or Cmd with the wheel zooms."
+              className="relative h-[420px] cursor-grab overflow-hidden rounded-xl bg-ink-deep outline outline-1 outline-outline-quiet focus:outline-gold lg:h-[560px]"
             >
-              {zones && (
-                <div className="pointer-events-none absolute inset-0 z-0 grid grid-cols-2 grid-rows-2">
-                  {["Claim", "Because", "Objection", "Reply"].map((label) => (
-                    <div key={label} className="border border-dashed border-outline-quiet/60 p-2">
-                      <span className="font-label text-[10px] uppercase tracking-wider text-outline">{label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
               {state.placed.length === 0 && state.hand.length === 0 && (
                 <div className="pointer-events-none absolute inset-6 flex items-center justify-center rounded-lg border border-dashed border-outline-quiet">
                   <p className="font-body text-sm italic text-outline">Draw a card to begin a thought</p>
                 </div>
               )}
+              <div
+                className="pointer-events-none absolute left-0 top-0"
+                style={{
+                  width: WORLD_WIDTH,
+                  height: WORLD_HEIGHT,
+                  transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+                  transformOrigin: "0 0",
+                }}
+              >
+                {showZones && state.zones.map((zone) => (
+                  <div
+                    key={zone.id}
+                    data-zone-id={zone.id}
+                    className="absolute z-0 rounded-xl border border-dashed border-outline-quiet/70"
+                    style={{ left: zone.x, top: zone.y, width: zone.width, height: zone.height }}
+                  >
+                    <div
+                      className="pointer-events-auto flex items-center gap-1 rounded-t-xl bg-desk/80 px-2 py-1"
+                      onPointerDown={(e) => {
+                        if ((e.target as HTMLElement).closest("input, button")) return;
+                        e.stopPropagation();
+                        const point = worldPoint(e);
+                        zoneDrag.current = { id: zone.id, offsetX: point.x - zone.x, offsetY: point.y - zone.y };
+                        e.currentTarget.setPointerCapture?.(e.pointerId);
+                      }}
+                      onPointerMove={(e) => {
+                        const drag = zoneDrag.current;
+                        if (!drag || drag.id !== zone.id) return;
+                        const point = worldPoint(e);
+                        dispatch({
+                          type: "MOVE_ZONE",
+                          id: zone.id,
+                          ...clampToWorld(point.x - drag.offsetX, point.y - drag.offsetY, zone.width, zone.height),
+                        });
+                      }}
+                      onPointerUp={() => { zoneDrag.current = null; }}
+                    >
+                      <input
+                        value={zone.label}
+                        onChange={(e) => dispatch({ type: "RENAME_ZONE", id: zone.id, label: e.target.value })}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        aria-label={`Zone name ${zone.label}`}
+                        className="w-full bg-transparent font-label text-[10px] uppercase tracking-wider text-gold focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => dispatch({ type: "REMOVE_ZONE", id: zone.id })}
+                        aria-label={`Remove zone ${zone.label}`}
+                        className="font-label text-[10px] text-faded hover:text-rose"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
               {state.placed.map((placed) => {
                 const card = cardsById.get(placed.cardId);
                 if (!card) return null;
@@ -551,17 +681,17 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                     }}
                     onPointerMove={(e) => {
                       if (dragging.current !== placed.cardId) return;
-                      const { x, y } = pointerCoords(e);
+                      const point = worldPoint(e);
                       dispatch({
                         type: "MOVE",
                         cardId: placed.cardId,
-                        ...clampToCanvas(x, y, e.currentTarget.offsetHeight),
+                        ...clampToCanvas(point.x - 90, point.y - 34, e.currentTarget.offsetHeight),
                       });
                     }}
                     onPointerUp={() => { dragging.current = null; }}
                     data-card-id={placed.cardId}
                     style={{ left: placed.x, top: placed.y, transform: `rotate(${placed.rotation}deg)` }}
-                    className={`animate-fade-in absolute z-10 w-[180px] cursor-grab touch-none rounded-lg bg-desk px-3 py-3 shadow-lg outline outline-1 ${isSelected ? "outline-gold" : "outline-outline-quiet"}`}
+                    className={`animate-fade-in pointer-events-auto absolute z-10 w-[180px] cursor-grab touch-none rounded-lg bg-desk px-3 py-3 shadow-lg outline outline-1 ${isSelected ? "outline-gold" : "outline-outline-quiet"}`}
                   >
                     {flipped.has(placed.cardId) ? (
                       <div className="space-y-2">
@@ -636,6 +766,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                   </div>
                 );
               })}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-desk px-3 py-2 outline outline-1 outline-outline-quiet">
@@ -653,9 +784,19 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                 <button type="button" onClick={() => alignSelected("left")} disabled={selectedPlaced.length < 2} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded disabled:opacity-40">Align left</button>
                 <button type="button" onClick={() => alignSelected("top")} disabled={selectedPlaced.length < 2} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded disabled:opacity-40">Align top</button>
                 <button type="button" onClick={distributeSelected} disabled={selectedPlaced.length < 3} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded disabled:opacity-40">Distribute</button>
-                <button type="button" aria-pressed={zones} onClick={() => setZones((value) => !value)} className={`rounded-full px-3 py-1 font-label text-xs ${zones ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}>Zones</button>
+                <button type="button" aria-pressed={showZones} onClick={() => setShowZones((value) => !value)} className={`rounded-full px-3 py-1 font-label text-xs ${showZones ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}>Zones</button>
+                {showZones && (
+                  <button type="button" onClick={addZone} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded">Add zone</button>
+                )}
                 <button type="button" aria-pressed={snap} onClick={() => setSnap((value) => !value)} className={`rounded-full px-3 py-1 font-label text-xs ${snap ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}>Snap</button>
                 <button type="button" aria-pressed={soundOn} onClick={() => setSoundOn((value) => !value)} className={`rounded-full px-3 py-1 font-label text-xs ${soundOn ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}>Sound</button>
+                <span className="flex items-center gap-1 rounded-full bg-wood px-2 py-0.5 font-label text-xs text-faded" role="group" aria-label="Zoom">
+                  <button type="button" aria-label="Zoom out" onClick={zoomOut} className="px-1 hover:text-gold">−</button>
+                  <span aria-live="polite" className="min-w-[3ch] text-center">{Math.round(view.zoom * 100)}%</span>
+                  <button type="button" aria-label="Zoom in" onClick={zoomIn} className="px-1 hover:text-gold">+</button>
+                </span>
+                <button type="button" onClick={() => setView({ x: 0, y: 0, zoom: 1 })} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded">Reset view</button>
+                <button type="button" onClick={() => fitToPlaced()} disabled={state.placed.length === 0} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded disabled:opacity-40">Fit cards</button>
               </div>
             </div>
 
@@ -767,6 +908,10 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                 Click a card&apos;s source chip to flip it over for context, and use{" "}
                 <span className="text-parchment">Follow the thread</span> to draw the next card from the
                 same era or school as the one you selected.
+              </p>
+              <p className="mt-2 font-body text-sm leading-relaxed text-faded">
+                Drag the empty desk to pan, use the zoom controls or Ctrl/Cmd + wheel to zoom, and add
+                your own labelled zones when you want an argument&apos;s shape.
               </p>
               <details className="mt-3">
                 <summary className="cursor-pointer font-label text-xs uppercase tracking-wider text-gold">Keyboard</summary>
