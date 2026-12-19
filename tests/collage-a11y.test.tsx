@@ -94,13 +94,26 @@ describe("Collage Desk accessibility", () => {
     const canvas = container.querySelector<HTMLElement>('[aria-label^="Collage canvas"]')!;
     const chip = () =>
       Array.from(canvas.querySelectorAll("button")).find((b) =>
-        b.getAttribute("aria-label")?.startsWith("Source details for"),
+        b.getAttribute("aria-label")?.startsWith("Information about"),
       );
     expect(chip()).toBeDefined();
     fireEvent.click(chip()!);
     expect(canvas.textContent).toContain("public-domain");
     fireEvent.click(Array.from(canvas.querySelectorAll("button")).find((b) => b.textContent === "Flip back")!);
     expect(chip()).toBeDefined();
+  });
+
+  it("removes a placed card with its delete icon", () => {
+    const { container } = render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
+    const handSection = Array.from(container.querySelectorAll("section")).find((s) =>
+      s.textContent?.includes("Your hand"),
+    )!;
+    fireEvent.click(handSection.querySelector("button")!);
+    const canvas = container.querySelector<HTMLElement>('[aria-label^="Collage canvas"]')!;
+    expect(canvas.querySelectorAll("[data-card-id]").length).toBe(1);
+    fireEvent.click(within(canvas).getByRole("button", { name: /^Remove .* from the desk$/ }));
+    expect(canvas.querySelectorAll("[data-card-id]").length).toBe(0);
   });
 
   it("pins a card from the deck browser into the hand", () => {

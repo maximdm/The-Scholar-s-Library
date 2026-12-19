@@ -570,6 +570,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                         {card.caveat && <p className="font-body text-[11px] italic leading-relaxed text-outline">{card.caveat}</p>}
                         <p className="font-label text-[10px] leading-relaxed text-outline">
                           {card.sourceRef} · {card.rightsStatus}
+                          {card.era ? ` · ${card.era}` : ""}
                         </p>
                         <div className="flex flex-wrap gap-1 font-label text-[10px]">
                           {card.href && (
@@ -595,23 +596,37 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                           {card.text}
                         </button>
                         <div className="mt-2 flex items-center justify-between gap-1">
-                          <span className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-gold">
+                          <span className="flex min-w-0 items-center gap-1 font-label text-[10px] uppercase tracking-wider text-gold">
                             <EraDot era={card.era} />
-                            {card.kind}
+                            <span className="truncate">{card.kind}</span>
                             {card.caveatFlag && (
                               <span className="rounded-full bg-wood px-1.5 py-0.5 text-[9px] normal-case tracking-normal text-faded">
                                 {card.caveatFlag}
                               </span>
                             )}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleFlip(placed.cardId)}
-                            aria-label={`Source details for ${card.text}`}
-                            className="font-label text-[10px] text-faded hover:text-gold"
-                          >
-                            {card.sourceRef.slice(0, 14)}…
-                          </button>
+                          <span className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() => toggleFlip(placed.cardId)}
+                              aria-label={`Information about ${card.text}`}
+                              title="What is this card?"
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-wood font-label text-[10px] text-faded hover:text-gold"
+                            >
+                              ℹ
+                            </button>
+                            <button
+                              type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() => dispatch({ type: "REMOVE", cardId: placed.cardId })}
+                              aria-label={`Remove ${card.text} from the desk`}
+                              title="Remove from the desk"
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-wood font-label text-[10px] text-faded hover:text-rose"
+                            >
+                              ✕
+                            </button>
+                          </span>
                         </div>
                       </>
                     )}
