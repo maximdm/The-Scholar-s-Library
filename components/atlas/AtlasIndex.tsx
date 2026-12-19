@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 
 export interface AtlasEntry {
@@ -21,12 +21,14 @@ export interface AtlasGroup {
 
 const PAGE_SIZE = 12;
 
-/** Client-side search, section filter and pagination over the atlas; data arrives as plain objects. */
+/**
+ * Client-side search, section filter and pagination over the atlas.
+ * Each category keeps its own page, so a page never mixes thinkers with ideas, schools or works.
+ */
 export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [section, setSection] = useState<string>("all");
-  const [page, setPage] = useState(1);
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState<Record<string, number>>({});
   const normalized = query.trim().toLowerCase();
 
   const filtered = useMemo(
@@ -49,34 +51,21 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
   );
 
   const total = filtered.reduce((sum, group) => sum + group.entries.length, 0);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageStart = (currentPage - 1) * PAGE_SIZE;
 
-  // Flatten the groups, take one page's worth, then regroup the entries that land on it.
-  const pageGroups = useMemo(() => {
-    const result: Array<AtlasGroup & { totalEntries: number }> = [];
-    let offset = 0;
-    for (const group of filtered) {
-      const from = Math.max(0, pageStart - offset);
-      const to = Math.min(group.entries.length, pageStart + PAGE_SIZE - offset);
-      if (from < to) {
-        result.push({ ...group, entries: group.entries.slice(from, to), totalEntries: group.entries.length });
-      }
-      offset += group.entries.length;
-      if (offset >= pageStart + PAGE_SIZE) break;
-    }
-    return result;
-  }, [filtered, pageStart]);
+  function resetPages() {
+    setPages({});
+  }
 
-  function goToPage(next: number) {
-    setPage(next);
+  function goToPage(groupSection: string, next: number) {
+    setPages((previous) => ({ ...previous, [groupSection]: next }));
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    resultsRef.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+    document
+      .getElementById(`group-${groupSection}`)
+      ?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <label htmlFor="atlas-search" className="font-label text-[11px] uppercase tracking-wider text-outline">
           Search the atlas
@@ -89,7 +78,7 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
-              setPage(1);
+              resetPages();
             }}
             placeholder="Thinker, idea, school or era…"
             className="w-full bg-transparent font-body text-sm text-parchment placeholder:text-outline focus:outline-none"
@@ -99,7 +88,7 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
               type="button"
               onClick={() => {
                 setQuery("");
-                setPage(1);
+                resetPages();
               }}
               aria-label="Clear search"
               className="font-label text-xs text-faded hover:text-gold"
@@ -122,7 +111,7 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
               aria-pressed={section === group.section}
               onClick={() => {
                 setSection(group.section);
-                setPage(1);
+                resetPages();
               }}
               className={`whitespace-nowrap rounded-full px-3 py-1.5 font-label text-xs transition-colors ${
                 section === group.section ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded hover:text-gold"
@@ -143,19 +132,28 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
         </div>
       )}
 
-      <div ref={resultsRef} className="scroll-mt-24 space-y-6">
-        {pageGroups.map((group) => (
-          <section key={group.section} aria-labelledby={`group-${group.section}`} className="space-y-3">
+      {filtered.map((group) => {
+        const totalPages = Math.max(1, Math.ceil(group.entries.length / PAGE_SIZE));
+        const currentPage = Math.min(pages[group.section] ?? 1, totalPages);
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const visible = group.entries.slice(start, start + PAGE_SIZE);
+
+        return (
+          <section
+            key={group.section}
+            aria-labelledby={`group-${group.section}`}
+            className="scroll-mt-24 space-y-3"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 id={`group-${group.section}`} className="font-headline text-2xl">
                 {group.title}
               </h2>
               <p className="font-label text-[11px] uppercase tracking-wider text-outline">
-                {group.totalEntries} · {group.blurb}
+                {group.entries.length} · {group.blurb}
               </p>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.entries.map((entry) => (
+              {visible.map((entry) => (
                 <li key={entry.slug}>
                   <Link
                     href={entry.href}
@@ -175,34 +173,37 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
                 </li>
               ))}
             </ul>
-          </section>
-        ))}
-      </div>
 
-      {totalPages > 1 && (
-        <nav aria-label="Atlas pagination" className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => goToPage(currentPage - 1)}
-            disabled={currentPage === 1}
-            className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded transition-colors hover:text-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-faded"
-          >
-            ← Previous
-          </button>
-          <p className="font-label text-xs text-outline" aria-live="polite">
-            Page {currentPage} of {totalPages} · entries {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, total)} of{" "}
-            {total}
-          </p>
-          <button
-            type="button"
-            onClick={() => goToPage(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded transition-colors hover:text-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-faded"
-          >
-            Next →
-          </button>
-        </nav>
-      )}
+            {totalPages > 1 && (
+              <nav
+                aria-label={`${group.title} pagination`}
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => goToPage(group.section, currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded transition-colors hover:text-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-faded"
+                >
+                  ← Previous
+                </button>
+                <p className="font-label text-xs text-outline" aria-live="polite">
+                  Page {currentPage} of {totalPages} · entries {start + 1}–
+                  {Math.min(start + PAGE_SIZE, group.entries.length)} of {group.entries.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => goToPage(group.section, currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded transition-colors hover:text-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-faded"
+                >
+                  Next →
+                </button>
+              </nav>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
