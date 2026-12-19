@@ -26,6 +26,9 @@ export interface CollageFilters {
   era?: string;
   school?: string;
   kind?: string;
+  excludeEra?: string;
+  excludeSchool?: string;
+  excludeKind?: string;
 }
 
 /** A fresh seed for a new session or a new collage. */
@@ -48,7 +51,10 @@ export function filterCards(cards: CollageCard[], filters: CollageFilters): Coll
     (card) =>
       (!filters.era || card.era === filters.era) &&
       (!filters.school || card.school === filters.school) &&
-      (!filters.kind || card.kind === filters.kind),
+      (!filters.kind || card.kind === filters.kind) &&
+      (!filters.excludeEra || card.era !== filters.excludeEra) &&
+      (!filters.excludeSchool || card.school !== filters.excludeSchool) &&
+      (!filters.excludeKind || card.kind !== filters.excludeKind),
   );
 }
 

@@ -56,6 +56,9 @@ describe("seeded shuffle and filters", () => {
     const words = filterCards(deck, { kind: "word" });
     expect(words.length).toBeGreaterThan(0);
     expect(words.every((c) => c.kind === "word")).toBe(true);
+    const notWords = filterCards(deck, { excludeKind: "word" });
+    expect(notWords.length).toBeGreaterThan(0);
+    expect(notWords.every((c) => c.kind !== "word")).toBe(true);
     expect(filterOptions(deck).kinds).toHaveLength(7);
   });
 
@@ -350,12 +353,13 @@ describe("versioned local storage", () => {
       seed: 3,
       order: ["b"],
       hand: ["c"],
-      filters: { era: "rome" },
+      filters: { era: "rome", excludeKind: "connector" },
       activeCollageId: "saved-1",
     });
     const draft = loadDraft()!;
     expect(draft.title).toBe("Draft");
     expect(draft.filters.era).toBe("rome");
+    expect(draft.filters.excludeKind).toBe("connector");
     expect(draft.activeCollageId).toBe("saved-1");
     clearDraft();
     expect(loadDraft()).toBeNull();

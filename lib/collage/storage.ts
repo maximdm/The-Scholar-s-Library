@@ -18,6 +18,9 @@ const FiltersSchema = z.object({
   era: z.string().optional(),
   school: z.string().optional(),
   kind: z.string().optional(),
+  excludeEra: z.string().optional(),
+  excludeSchool: z.string().optional(),
+  excludeKind: z.string().optional(),
 });
 
 export const SavedCollageSchema = z.object({

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { CollageCard } from "@/lib/content/types";
 import { createCollageState, collageReducer } from "@/lib/collage/state";
 import { filterOptions, findRelatedCard, freshSeed } from "@/lib/collage/shuffle";
+import type { CollageFilters } from "@/lib/collage/shuffle";
 import {
   clearDraft,
   deleteCollage,
@@ -1013,31 +1014,68 @@ function FilterChips({
   onChange,
 }: {
   options: ReturnType<typeof filterOptions>;
-  filters: { era?: string; school?: string; kind?: string };
-  onChange: (filters: { era?: string; school?: string; kind?: string }) => void;
+  filters: CollageFilters;
+  onChange: (filters: CollageFilters) => void;
 }) {
-  const groups: [string, string[], string | undefined, string][] = [
-    ["Era", options.eras, filters.era, "era"],
-    ["School", options.schools, filters.school, "school"],
-    ["Card kind", options.kinds, filters.kind, "kind"],
+  const [mode, setMode] = useState<"include" | "exclude">("include");
+  const groups: Array<{ label: string; values: string[]; include: keyof CollageFilters; exclude: keyof CollageFilters }> = [
+    { label: "Era", values: options.eras, include: "era", exclude: "excludeEra" },
+    { label: "School", values: options.schools, include: "school", exclude: "excludeSchool" },
+    { label: "Card kind", values: options.kinds, include: "kind", exclude: "excludeKind" },
   ];
+  const activeCount = [
+    filters.era, filters.school, filters.kind,
+    filters.excludeEra, filters.excludeSchool, filters.excludeKind,
+  ].filter(Boolean).length;
+
   return (
     <div className="space-y-3">
-      {groups.map(([label, values, current, key]) => (
-        <div key={key}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex gap-1 rounded-full bg-ink-deep p-0.5" role="group" aria-label="Filter mode">
+          {(["include", "exclude"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={mode === value}
+              onClick={() => setMode(value)}
+              className={`rounded-full px-2 py-1 font-label text-[10px] ${mode === value ? "bg-gold-leaf text-ink-on-gold" : "text-faded"}`}
+            >
+              {value === "include" ? "Show" : "Filter out"}
+            </button>
+          ))}
+        </div>
+        {activeCount > 0 && (
+          <button type="button" onClick={() => onChange({})} className="font-label text-[10px] text-faded hover:text-gold">
+            Clear
+          </button>
+        )}
+      </div>
+      {groups.map(({ label, values, include, exclude }) => (
+        <div key={label}>
           <p className="font-label text-[10px] uppercase tracking-wider text-outline">{label}</p>
           <div className="mt-1 flex flex-wrap gap-1">
-            {values.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={current === value}
-                onClick={() => onChange({ ...filters, [key]: current === value ? undefined : value })}
-                className={`rounded-full px-2 py-1 font-label text-[10px] ${current === value ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}
-              >
-                {value}
-              </button>
-            ))}
+            {values.map((value) => {
+              const included = filters[include] === value;
+              const excluded = filters[exclude] === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={included || excluded}
+                  aria-label={`${excluded ? "Stop filtering out" : included ? "Stop showing only" : mode === "exclude" ? "Filter out" : "Show only"} ${value}`}
+                  onClick={() => {
+                    if (mode === "include") {
+                      onChange({ ...filters, [include]: included ? undefined : value, [exclude]: undefined });
+                    } else {
+                      onChange({ ...filters, [exclude]: excluded ? undefined : value, [include]: undefined });
+                    }
+                  }}
+                  className={`rounded-full px-2 py-1 font-label text-[10px] ${excluded ? "bg-rose-container text-rose line-through" : included ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}
+                >
+                  {value}
+                </button>
+              );
+            })}
           </div>
         </div>
       ))}
