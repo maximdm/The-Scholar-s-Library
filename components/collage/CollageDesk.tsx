@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import type { CollageCard } from "@/lib/content/types";
-import { createCollageState, collageReducer, MAX_HAND } from "@/lib/collage/state";
+import { createCollageState, collageReducer } from "@/lib/collage/state";
 import { filterOptions, findRelatedCard, freshSeed } from "@/lib/collage/shuffle";
 import {
   clearDraft,
@@ -187,17 +187,15 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const exportText = toMarkdown(exportData);
   const exportNotes = toReadingNotes(exportData);
   const exportSvg = toSvg(exportData);
-  const canDraw = state.order.length > 0 && state.hand.length < MAX_HAND;
-  const drawHint = state.order.length === 0 ? "The deck is empty" : `Hand full (${MAX_HAND}) — place a card first`;
+  const canDraw = state.order.length > 0;
+  const drawHint = "The deck is empty";
   const selectedCard = state.selected.length === 1 ? cardsById.get(state.selected[0]) : undefined;
   const selectedPlaced = state.placed.filter((placed) => state.selected.includes(placed.cardId));
   const relatedCardId = selectedCard ? findRelatedCard(state.order, cardsById, selectedCard) : undefined;
-  const canFollow = Boolean(relatedCardId) && state.hand.length < MAX_HAND;
-  const followHint = state.hand.length >= MAX_HAND
-    ? drawHint
-    : !selectedCard
-      ? "Select a card on the desk first"
-      : "No related card left in the deck";
+  const canFollow = Boolean(relatedCardId);
+  const followHint = !selectedCard
+    ? "Select a card on the desk first"
+    : "No related card left in the deck";
   const deskEras = Array.from(
     new Set(
       state.placed.flatMap((p) => {
@@ -352,8 +350,8 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
 
   function dealDaily() {
     if (!daily) return;
-    dispatch({ type: "NEW", cards: deck, seed: daily.seed });
-    dispatch({ type: "FILTERS", filters: daily.theme.filters, cards: deck });
+    rustle();
+    dispatch({ type: "DAILY_DEAL", cards: deck, seed: daily.seed, filters: daily.theme.filters });
     setActiveCollageId(null);
     clearDraft();
   }
@@ -407,7 +405,6 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   function pinStatus(card: CollageCard): { label: string; disabled: boolean } {
     if (state.hand.includes(card.id)) return { label: "In hand", disabled: true };
     if (state.placed.some((p) => p.cardId === card.id)) return { label: "On desk", disabled: true };
-    if (state.hand.length >= MAX_HAND) return { label: "Hand full", disabled: true };
     if (!state.order.includes(card.id)) return { label: "Drawn", disabled: true };
     return { label: "Pin", disabled: false };
   }

@@ -54,12 +54,12 @@ describe("Collage Desk accessibility", () => {
     expect(screen.getByLabelText("Title")).toBeTruthy();
   });
 
-  it("disables drawing once the hand is full", () => {
+  it("keeps drawing past the old eight-card hand cap", () => {
     render(<CollageDesk deck={deck} />);
     fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
     fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
-    expect(screen.getByRole("button", { name: "Draw a card" })).toHaveProperty("disabled", true);
-    expect(screen.getByRole("button", { name: "Draw five" })).toHaveProperty("disabled", true);
+    expect(screen.getByText(/Your hand \(10\)/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Draw a card" })).toHaveProperty("disabled", false);
   });
 
   it("moves focus into a dialog and restores it on close", () => {

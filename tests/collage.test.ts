@@ -207,6 +207,27 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state.selected).toEqual([a]);
   });
 
+  it("deals today's themed hand without permanently filtering the deck", () => {
+    const state = collageReducer(createCollageState(deck, 1), {
+      type: "DAILY_DEAL",
+      cards: deck,
+      seed: 42,
+      filters: { kind: "fragment" },
+    });
+    expect(state.hand).toHaveLength(5);
+    expect(state.hand.every((id) => cardsById.get(id)?.kind === "fragment")).toBe(true);
+    expect(state.filters).toEqual({});
+    expect(state.order).toHaveLength(deck.length - 5);
+    for (const id of state.hand) expect(state.order).not.toContain(id);
+  });
+
+  it("draws as many cards as requested", () => {
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW", count: 5 });
+    state = collageReducer(state, { type: "DRAW", count: 5 });
+    expect(state.hand).toHaveLength(10);
+  });
+
   it("tidies placed cards by era", () => {
     const ancient = deck.find((c) => c.era === "ancient-greece")!;
     const later = deck.find((c) => c.era === "enlightenment")!;

@@ -27,6 +27,7 @@ export interface CollageState {
 export type CollageAction =
   | { type: "DRAW"; count?: number }
   | { type: "DRAW_CARD"; cardId: string }
+  | { type: "DAILY_DEAL"; cards: CollageCard[]; seed: number; filters: CollageFilters; count?: number }
   | { type: "SHUFFLE"; seed: number }
   | { type: "RESEED"; seed: number }
   | { type: "NEW"; seed: number; cards: CollageCard[] }
@@ -46,9 +47,7 @@ export type CollageAction =
   | { type: "REDO" }
   | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[]; filters?: CollageFilters };
 
-export const MAX_HAND = 8;
 const MAX_HISTORY = 20;
-
 export function createCollageState(cards: CollageCard[], seed = 1, title = "Untitled thought"): CollageState {
   return {
     order: shuffleCards(cards, seed).map((c) => c.id),
@@ -76,7 +75,7 @@ function withHistory(state: CollageState, next: CollageState): CollageState {
 export function collageReducer(state: CollageState, action: CollageAction): CollageState {
   switch (action.type) {
     case "DRAW": {
-      const count = Math.min(action.count ?? 1, MAX_HAND - state.hand.length);
+      const count = Math.min(action.count ?? 1, state.order.length);
       if (count <= 0 || state.order.length === 0) return state;
       const drawn = state.order.slice(0, count);
       return withHistory(state, {
@@ -87,8 +86,21 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
       });
     }
 
+    case "DAILY_DEAL": {
+      // A themed opening hand, but the deck is not permanently filtered afterwards.
+      const base = createCollageState(action.cards, action.seed);
+      const themed = shuffleCards(filterCards(action.cards, action.filters), action.seed).map((c) => c.id);
+      const hand = themed.slice(0, Math.min(action.count ?? 5, themed.length));
+      return withHistory(state, {
+        ...base,
+        hand,
+        order: base.order.filter((id) => !hand.includes(id)),
+        recent: [...hand].reverse(),
+      });
+    }
+
     case "DRAW_CARD": {
-      if (state.hand.length >= MAX_HAND || !state.order.includes(action.cardId)) return state;
+      if (!state.order.includes(action.cardId)) return state;
       return withHistory(state, {
         ...state,
         order: state.order.filter((id) => id !== action.cardId),
