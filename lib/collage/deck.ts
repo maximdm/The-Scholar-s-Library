@@ -17,9 +17,16 @@ function slugify(value: string): string {
 
 export function deriveCollageDeck(): CollageCard[] {
   const raw: Array<{ id: string } & Omit<CollageCard, "id">> = [];
+  const peopleById = new Map(people.map((person) => [person.id, person]));
 
-  // Thinker names
+  const articles = loadAllArticles().sort((a, b) =>
+    a.frontmatter.slug.localeCompare(b.frontmatter.slug),
+  );
+  const articleBySlug = new Map(articles.map((article) => [article.frontmatter.slug, article.frontmatter]));
+
+  // Thinker names, with dates and the Atlas summary on the back of the card.
   for (const person of people) {
+    const article = articleBySlug.get(person.id);
     raw.push({
       id: `thinker-${person.id}`,
       text: person.name,
@@ -30,12 +37,10 @@ export function deriveCollageDeck(): CollageCard[] {
       era: person.era,
       school: person.school,
       href: person.articleSlug ? `/atlas/thinkers/${person.articleSlug}` : undefined,
+      detail: [person.lifespan, article?.summary].filter(Boolean).join(" · ") || undefined,
     });
   }
 
-  const articles = loadAllArticles().sort((a, b) =>
-    a.frontmatter.slug.localeCompare(b.frontmatter.slug),
-  );
   for (const article of articles) {
     const f = article.frontmatter;
     if (f.kind === "idea" || f.kind === "school") {
@@ -49,6 +54,7 @@ export function deriveCollageDeck(): CollageCard[] {
         era: f.era,
         school: f.school,
         href: sectionHref(article),
+        detail: f.summary,
       });
     }
     // Terms from frontmatter tags
@@ -63,6 +69,7 @@ export function deriveCollageDeck(): CollageCard[] {
         era: f.era,
         school: f.school,
         href: sectionHref(article),
+        detail: `A term from ${f.title}.`,
       });
     }
   }
@@ -79,6 +86,7 @@ export function deriveCollageDeck(): CollageCard[] {
       caveatFlag: quote.attribution.caveatFlag,
       caveat: quote.caveat,
       era: quote.era,
+      attribution: peopleById.get(quote.attribution.personId)?.name ?? quote.attribution.label,
     });
   }
 
@@ -96,6 +104,8 @@ export function deriveCollageDeck(): CollageCard[] {
         caveat: passage.translation
           ? `Translation by ${passage.translation} (${passage.translationYear}).`
           : undefined,
+        attribution: passage.author,
+        detail: passage.title,
       });
     });
   }

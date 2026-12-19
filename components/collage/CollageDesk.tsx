@@ -4,10 +4,10 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import type { CollageCard } from "@/lib/content/types";
 import { createCollageState, collageReducer, MAX_HAND } from "@/lib/collage/state";
-import { filterOptions, freshSeed } from "@/lib/collage/shuffle";
+import { filterOptions, findRelatedCard, freshSeed } from "@/lib/collage/shuffle";
 import { clearDraft, deleteCollage, loadCollages, loadDraft, saveCollage, saveDraft } from "@/lib/collage/storage";
 import type { SavedCollage } from "@/lib/collage/storage";
-import { toMarkdown, toSvg } from "@/lib/collage/export";
+import { toMarkdown, toReadingNotes, toSvg } from "@/lib/collage/export";
 
 function download(content: string, filename: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -28,11 +28,11 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const [showFilters, setShowFilters] = useState(false);
   const [pendingFilters, setPendingFilters] = useState(state.filters);
   const [exportOpen, setExportOpen] = useState(false);
-  const [exportTab, setExportTab] = useState<"image" | "text">("image");
+  const [exportTab, setExportTab] = useState<"image" | "text" | "notes">("image");
   const [preview, setPreview] = useState<SavedCollage | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
-  const [inspected, setInspected] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [activeCollageId, setActiveCollageId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragging = useRef<string | null>(null);
@@ -95,18 +95,35 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       else if (exportOpen) setExportOpen(false);
       else if (preview) setPreview(null);
       else if (showFilters) setShowFilters(false);
-      else if (inspected) setInspected(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [confirmDeleteId, exportOpen, preview, showFilters, inspected]);
+  }, [confirmDeleteId, exportOpen, preview, showFilters]);
 
   const lineText = state.line.map((id) => cardsById.get(id)?.text ?? id);
   const exportText = toMarkdown(exportData);
+  const exportNotes = toReadingNotes(exportData);
   const exportSvg = toSvg(exportData);
   const canDraw = state.order.length > 0 && state.hand.length < MAX_HAND;
   const drawHint = state.order.length === 0 ? "The deck is empty" : `Hand full (${MAX_HAND}) — place a card first`;
+  const selectedCard = state.selected ? cardsById.get(state.selected) : undefined;
+  const relatedCardId = selectedCard ? findRelatedCard(state.order, cardsById, selectedCard) : undefined;
+  const canFollow = Boolean(relatedCardId) && state.hand.length < MAX_HAND;
+  const followHint = state.hand.length >= MAX_HAND
+    ? drawHint
+    : !selectedCard
+      ? "Select a card on the desk first"
+      : "No related card left in the deck";
   const CARD_WIDTH = 180;
+
+  function toggleFlip(cardId: string) {
+    setFlipped((previous) => {
+      const next = new Set(previous);
+      if (next.has(cardId)) next.delete(cardId);
+      else next.add(cardId);
+      return next;
+    });
+  }
 
   /** Keep a card's top-left corner inside the visible desk, whatever its text length. */
   function clampToCanvas(x: number, y: number, cardHeight: number) {
@@ -173,9 +190,9 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
     window.setTimeout(() => setFlash(null), 4000);
   }
 
-  async function copyLine() {
+  async function copyText(text: string) {
     try {
-      await navigator.clipboard.writeText(exportText);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch { setCopied(false); }
@@ -220,6 +237,15 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
             className="rounded-full bg-sand-container px-4 py-2 font-label text-xs text-parchment disabled:cursor-not-allowed disabled:opacity-40"
           >
             Draw five
+          </button>
+          <button
+            type="button"
+            onClick={() => relatedCardId && dispatch({ type: "DRAW_CARD", cardId: relatedCardId })}
+            disabled={!canFollow}
+            title={canFollow ? "Draw a card from the selected card's era or school" : followHint}
+            className="rounded-full bg-sand-container px-4 py-2 font-label text-xs text-parchment disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Follow the thread
           </button>
           <button type="button" onClick={() => dispatch({ type: "SHUFFLE", seed: freshSeed() })} className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded">Shuffle deck</button>
           <button
@@ -315,48 +341,51 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                   style={{ left: placed.x, top: placed.y, transform: `rotate(${placed.rotation}deg)` }}
                   className={`absolute w-[180px] cursor-grab touch-none rounded-lg bg-desk px-3 py-3 shadow-lg outline outline-1 ${isSelected ? "outline-gold" : "outline-outline-quiet"}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => dispatch({ type: "SELECT", cardId: placed.cardId })}
-                    className="w-full text-left font-body text-sm text-parchment"
-                  >
-                    {card.text}
-                  </button>
-                  <div className="mt-2 flex items-center justify-between gap-1">
-                    <span className="font-label text-[10px] uppercase tracking-wider text-gold">{card.kind}</span>
-                    <button
-                      type="button"
-                      onClick={() => setInspected(placed.cardId)}
-                      className="font-label text-[10px] text-faded hover:text-gold"
-                    >
-                      {card.sourceRef.slice(0, 14)}…
-                    </button>
-                  </div>
+                  {flipped.has(placed.cardId) ? (
+                    <div className="space-y-2">
+                      {card.attribution && <p className="font-headline text-sm text-gold">{card.attribution}</p>}
+                      {card.detail && <p className="font-body text-xs leading-relaxed text-faded">{card.detail}</p>}
+                      {card.caveat && <p className="font-body text-[11px] italic leading-relaxed text-outline">{card.caveat}</p>}
+                      <p className="font-label text-[10px] leading-relaxed text-outline">
+                        {card.sourceRef} · {card.rightsStatus}
+                      </p>
+                      <div className="flex flex-wrap gap-1 font-label text-[10px]">
+                        {card.href && (
+                          <Link href={card.href} className="rounded-full bg-gold px-2 py-0.5 text-ink-on-gold">Atlas</Link>
+                        )}
+                        {!state.line.includes(placed.cardId) && (
+                          <button type="button" onClick={() => dispatch({ type: "ADD_TO_LINE", cardId: placed.cardId })} className="rounded-full bg-sand-container px-2 py-0.5 text-parchment">To line</button>
+                        )}
+                        <button type="button" onClick={() => dispatch({ type: "REMOVE", cardId: placed.cardId })} className="rounded-full bg-wood px-2 py-0.5 text-faded">Remove</button>
+                        <button type="button" onClick={() => toggleFlip(placed.cardId)} className="rounded-full bg-wood px-2 py-0.5 text-faded">Flip back</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => dispatch({ type: "SELECT", cardId: placed.cardId })}
+                        className="w-full text-left font-body text-sm text-parchment"
+                      >
+                        {card.text}
+                      </button>
+                      <div className="mt-2 flex items-center justify-between gap-1">
+                        <span className="font-label text-[10px] uppercase tracking-wider text-gold">{card.kind}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleFlip(placed.cardId)}
+                          aria-label={`Source details for ${card.text}`}
+                          className="font-label text-[10px] text-faded hover:text-gold"
+                        >
+                          {card.sourceRef.slice(0, 14)}…
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}
           </div>
-
-          {inspected && cardsById.get(inspected) && (
-            <div className="relative rounded-lg bg-desk p-4 outline outline-1 outline-gold-leaf/40">
-              <button type="button" aria-label="Close card inspection" onClick={() => setInspected(null)} className="absolute right-3 top-3 font-label text-xs text-faded">✕</button>
-              <p className="font-label text-xs uppercase tracking-wider text-gold">Card inspection</p>
-              <p className="mt-2 font-body text-base text-parchment">{cardsById.get(inspected)!.text}</p>
-              <p className="mt-1 font-label text-xs text-faded">
-                {cardsById.get(inspected)!.kind} · {cardsById.get(inspected)!.sourceRef} · {cardsById.get(inspected)!.rightsStatus}
-              </p>
-              {cardsById.get(inspected)!.caveat && (
-                <p className="mt-1 font-body text-xs italic text-outline">{cardsById.get(inspected)!.caveat}</p>
-              )}
-              <div className="mt-3 flex flex-wrap gap-2 font-label text-xs">
-                {cardsById.get(inspected)!.href && (
-                  <Link href={cardsById.get(inspected)!.href!} className="rounded-full bg-gold px-3 py-1 text-ink-on-gold">Open article</Link>
-                )}
-                <button type="button" onClick={() => { dispatch({ type: "ADD_TO_LINE", cardId: inspected }); setInspected(null); }} className="rounded-full bg-sand-container px-3 py-1 text-parchment">Add to line</button>
-                <button type="button" onClick={() => { dispatch({ type: "REMOVE", cardId: inspected }); setInspected(null); }} className="rounded-full bg-wood px-3 py-1 text-faded">Remove from desk</button>
-              </div>
-            </div>
-          )}
 
           <section className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
             <label htmlFor="collage-title" className="font-label text-xs uppercase tracking-wider text-gold">Title</label>
@@ -396,7 +425,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                     className="rounded-lg bg-wood px-3 py-2 text-left font-body text-sm text-parchment outline outline-1 outline-outline-quiet hover:outline-gold-leaf"
                   >
                     {card.text}
-                    <span className="mt-1 block font-label text-[10px] text-outline">{card.kind} · {card.sourceRef.slice(0, 18)}</span>
+                    <span className="mt-1 block font-label text-[10px] text-outline">{card.kind} · {card.attribution ?? card.sourceRef.slice(0, 18)}</span>
                   </button>
                 );
               })}
@@ -428,6 +457,11 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
             <p className="mt-2 font-body text-sm leading-relaxed text-faded">
               Draw random cards from the library, place them on the desk and arrange them into a
               thought or a poem. Cards carry source chips; every line is verified and rights-cleared.
+            </p>
+            <p className="mt-2 font-body text-sm leading-relaxed text-faded">
+              Click a card&apos;s source chip to flip it over for context, and use{" "}
+              <span className="text-parchment">Follow the thread</span> to draw the next card from the
+              same era or school as the one you selected.
             </p>
             <p className="mt-3 font-label text-xs text-outline">Saved in this browser · no account, no sharing</p>
           </div>
@@ -465,26 +499,28 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
               <button type="button" aria-label="Close export dialog" onClick={() => setExportOpen(false)} className="font-label text-xs text-faded">✕</button>
             </div>
             <div className="mt-4 flex gap-2" role="group" aria-label="Export format">
-              {(["image", "text"] as const).map((tab) => (
+              {(["image", "text", "notes"] as const).map((tab) => (
                 <button key={tab} type="button" onClick={() => setExportTab(tab)} aria-pressed={exportTab === tab} className={`rounded-full px-4 py-1 font-label text-xs ${exportTab === tab ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}>{tab}</button>
               ))}
             </div>
             <div className="mt-4 max-h-[300px] overflow-auto rounded-lg bg-ink-deep p-4 outline outline-1 outline-outline-quiet">
-              {exportTab === "text" ? (
-                <pre className="whitespace-pre-wrap font-body text-xs leading-relaxed text-faded">{exportText}</pre>
-              ) : (
+              {exportTab === "image" ? (
                 <div dangerouslySetInnerHTML={{ __html: exportSvg }} />
+              ) : (
+                <pre className="whitespace-pre-wrap font-body text-xs leading-relaxed text-faded">
+                  {exportTab === "notes" ? exportNotes : exportText}
+                </pre>
               )}
             </div>
             <p className="mt-3 font-label text-xs text-outline">The source list travels with the export.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {exportTab === "text" ? (
-                <>
-                  <button type="button" onClick={() => void copyLine()} className="rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold">{copied ? "Copied!" : "Copy text"}</button>
-                  <button type="button" onClick={() => download(exportText, `${state.title.replace(/\s+/g, "-").toLowerCase()}.md`, "text/markdown")} className="rounded-full bg-sand-container px-5 py-2 font-label text-xs text-parchment">Download file</button>
-                </>
+              {exportTab === "image" ? (
+                <button type="button" onClick={() => download(exportSvg, `${state.title.replace(/\s+/g, "-").toLowerCase() || "untitled-thought"}.svg`, "image/svg+xml")} className="rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold">Download</button>
               ) : (
-                <button type="button" onClick={() => download(exportSvg, `${state.title.replace(/\s+/g, "-").toLowerCase()}.svg`, "image/svg+xml")} className="rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold">Download</button>
+                <>
+                  <button type="button" onClick={() => void copyText(exportTab === "notes" ? exportNotes : exportText)} className="rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold">{copied ? "Copied!" : exportTab === "notes" ? "Copy notes" : "Copy text"}</button>
+                  <button type="button" onClick={() => download(exportTab === "notes" ? exportNotes : exportText, `${state.title.replace(/\s+/g, "-").toLowerCase() || "untitled-thought"}${exportTab === "notes" ? "-notes" : ""}.md`, "text/markdown")} className="rounded-full bg-sand-container px-5 py-2 font-label text-xs text-parchment">Download file</button>
+                </>
               )}
               <button type="button" onClick={() => setExportOpen(false)} className="rounded-full bg-wood px-5 py-2 font-label text-xs text-faded">Cancel</button>
             </div>

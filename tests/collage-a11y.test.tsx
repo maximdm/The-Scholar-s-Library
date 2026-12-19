@@ -82,4 +82,24 @@ describe("Collage Desk accessibility", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByText(/storage is full/i)).toBeTruthy();
   });
+
+  it("flips a placed card to its context and back", () => {
+    const { container } = render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
+    const handSection = Array.from(container.querySelectorAll("section")).find((s) =>
+      s.textContent?.includes("Your hand"),
+    )!;
+    fireEvent.click(handSection.querySelector("button")!);
+
+    const canvas = container.querySelector<HTMLElement>('[aria-label^="Collage canvas"]')!;
+    const chip = () =>
+      Array.from(canvas.querySelectorAll("button")).find((b) =>
+        b.getAttribute("aria-label")?.startsWith("Source details for"),
+      );
+    expect(chip()).toBeDefined();
+    fireEvent.click(chip()!);
+    expect(canvas.textContent).toContain("public-domain");
+    fireEvent.click(Array.from(canvas.querySelectorAll("button")).find((b) => b.textContent === "Flip back")!);
+    expect(chip()).toBeDefined();
+  });
 });

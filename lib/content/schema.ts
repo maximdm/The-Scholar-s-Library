@@ -305,6 +305,10 @@ export const CollageCardSchema = z
     era: EraIdSchema.optional(),
     school: z.string().optional(),
     href: z.string().min(1).optional(),
+    /** Context shown on the back of the card (dates, summary, work title). */
+    detail: z.string().min(1).optional(),
+    /** Who the line belongs to, when the card text alone does not say (fragments, verse). */
+    attribution: z.string().min(1).optional(),
   })
   .superRefine((c, ctx) => {
     if (c.rightsStatus === "restricted") {

@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { deriveCollageDeck } from "@/lib/collage/deck";
-import { filterCards, filterOptions, seededRandom, shuffleCards, shuffleIds } from "@/lib/collage/shuffle";
+import { filterCards, filterOptions, findRelatedCard, seededRandom, shuffleCards, shuffleIds } from "@/lib/collage/shuffle";
 import { collageReducer, createCollageState } from "@/lib/collage/state";
-import { toMarkdown, toSvg } from "@/lib/collage/export";
+import { toMarkdown, toReadingNotes, toSvg } from "@/lib/collage/export";
 import { COLLAGE_DRAFT_KEY, COLLAGE_KEY, clearDraft, deleteCollage, loadCollages, loadDraft, saveCollage, saveDraft } from "@/lib/collage/storage";
 import { CollageCardSchema } from "@/lib/content/schema";
 
@@ -29,6 +29,11 @@ describe("deck derivation (ADR-0014 / ADR-0013)", () => {
     expect(new Set(deck.map((c) => c.kind))).toEqual(new Set(["thinker", "idea", "word", "fragment"]));
     expect(deck.some((c) => c.href?.startsWith("/atlas/"))).toBe(true);
   });
+
+  it("carries flip-side context and attribution where the text alone is silent", () => {
+    expect(deck.some((c) => c.detail)).toBe(true);
+    expect(deck.some((c) => c.attribution)).toBe(true);
+  });
 });
 
 describe("seeded shuffle and filters", () => {
@@ -48,6 +53,17 @@ describe("seeded shuffle and filters", () => {
     expect(words.length).toBeGreaterThan(0);
     expect(words.every((c) => c.kind === "word")).toBe(true);
     expect(filterOptions(deck).kinds).toHaveLength(4);
+  });
+
+  it("follows the thread to a card sharing era or school", () => {
+    const source = deck.find((c) => c.school && deck.some((d) => d.id !== c.id && d.school === c.school))!;
+    const match = deck.find((c) => c.id !== source.id && c.school === source.school)!;
+    expect(findRelatedCard([match.id, "missing"], cardsById, source)).toBe(match.id);
+
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW_CARD", cardId: match.id });
+    expect(state.hand).toEqual([match.id]);
+    expect(state.order).not.toContain(match.id);
   });
 });
 
@@ -177,11 +193,28 @@ describe("export", () => {
     expect(md).toContain("public-domain");
   });
 
-  it("SVG is well-formed and escapes card text", () => {
-    const svg = toSvg(data);
+  it("SVG is well-formed, escapes card text and lists every source", () => {
+    const many = deck.slice(0, 5).map((card, i) => ({ cardId: card.id, x: i * 10, y: 10, rotation: 0 }));
+    const svg = toSvg({ title: "Many sources", placed: many, line: [], cardsById });
     expect(svg.startsWith("<svg")).toBe(true);
     expect(svg.trimEnd().endsWith("</svg>")).toBe(true);
     expect(svg).not.toContain("<script");
+    expect(svg).toContain(deck[4].sourceRef);
+  });
+
+  it("reading notes attribute the line and carry every card's context", () => {
+    const attributed = deck.find((c) => c.attribution)!;
+    const notes = toReadingNotes({
+      title: "Notes",
+      placed: [{ cardId: attributed.id, x: 0, y: 0, rotation: 0 }],
+      line: [attributed.id],
+      cardsById,
+    });
+    expect(notes).toContain("## The line, attributed");
+    expect(notes).toContain(`${attributed.attribution}: `);
+    expect(notes).toContain(attributed.sourceRef);
+    expect(notes).toContain("## Notes on the cards");
+    expect(notes).toContain("Composed in The Scholar's Library");
   });
 });
 

@@ -25,6 +25,7 @@ export interface CollageState {
 
 export type CollageAction =
   | { type: "DRAW"; count?: number }
+  | { type: "DRAW_CARD"; cardId: string }
   | { type: "SHUFFLE"; seed: number }
   | { type: "RESEED"; seed: number }
   | { type: "NEW"; seed: number; cards: CollageCard[] }
@@ -78,6 +79,16 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         order: state.order.slice(count),
         hand: [...state.hand, ...drawn],
         recent: [...drawn.reverse(), ...state.recent].slice(0, 5),
+      });
+    }
+
+    case "DRAW_CARD": {
+      if (state.hand.length >= MAX_HAND || !state.order.includes(action.cardId)) return state;
+      return withHistory(state, {
+        ...state,
+        order: state.order.filter((id) => id !== action.cardId),
+        hand: [...state.hand, action.cardId],
+        recent: [action.cardId, ...state.recent].slice(0, 5),
       });
     }
 

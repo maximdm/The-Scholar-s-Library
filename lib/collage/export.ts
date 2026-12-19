@@ -37,11 +37,44 @@ export function toMarkdown(data: CollageExport): string {
   return lines.join("\n");
 }
 
-/** SVG image export of the arrangement, with the assembled line and compact source list. */
+/** Reading notes: the attributed line plus a per-card context list for study or class use. */
+export function toReadingNotes(data: CollageExport): string {
+  const lines = [`# ${data.title}`, "", "## The line, attributed", ""];
+  if (data.line.length === 0) {
+    lines.push("(no cards in the line yet)");
+  } else {
+    for (const id of data.line) {
+      const card = data.cardsById.get(id);
+      if (!card) {
+        lines.push(`- ${id}`);
+        continue;
+      }
+      lines.push(`- ${card.attribution ? `${card.attribution}: ` : ""}“${card.text}”`);
+    }
+  }
+  lines.push("", "## Notes on the cards", "");
+  const list = sources(data);
+  if (list.length === 0) lines.push("(none)");
+  list.forEach((card, i) => {
+    lines.push(`### ${i + 1}. ${card.attribution ?? card.text}`, "");
+    lines.push(`- Kind: ${card.kind}`);
+    if (card.detail) lines.push(`- Context: ${card.detail}`);
+    if (card.era) lines.push(`- Era: ${card.era}`);
+    if (card.school) lines.push(`- School: ${card.school}`);
+    lines.push(`- Source: ${card.sourceRef} (${card.rightsStatus})`);
+    if (card.caveat) lines.push(`- Caveat: ${card.caveat}`);
+    lines.push("");
+  });
+  lines.push("Composed in The Scholar's Library · The Collage Desk");
+  return lines.join("\n");
+}
+
+/** SVG image export of the arrangement, with the assembled line and the full source list. */
 export function toSvg(data: CollageExport): string {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const width = 960;
-  const height = 620;
+  const sourceList = sources(data);
+  const height = Math.max(620, 578 + sourceList.length * 16 + 12);
   const parts: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="#16130e"/>`,
@@ -66,7 +99,7 @@ export function toSvg(data: CollageExport): string {
   const lineText = words.length > 110 ? `${words.slice(0, 107)}…` : words;
   parts.push(`<text x="48" y="520" fill="#e9e1d8" font-family="Georgia, serif" font-size="18" font-style="italic">${esc(lineText || "—")}</text>`);
   parts.push(`<text x="48" y="558" fill="#9a8f80" font-family="Arial, sans-serif" font-size="12">Sources:</text>`);
-  sources(data).slice(0, 3).forEach((card, i) => {
+  sourceList.forEach((card, i) => {
     parts.push(`<text x="48" y="${578 + i * 16}" fill="#9a8f80" font-family="Arial, sans-serif" font-size="11">${esc(`${i + 1}. ${card.sourceRef} (${card.rightsStatus})`)}</text>`);
   });
   parts.push("</svg>");

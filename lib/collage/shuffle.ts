@@ -60,3 +60,19 @@ export function filterOptions(cards: CollageCard[]) {
     kinds: ["thinker", "idea", "word", "fragment"],
   };
 }
+
+/** Follow the thread: the next card in the deck sharing the source card's era or school. */
+export function findRelatedCard(
+  order: string[],
+  cardsById: Map<string, CollageCard>,
+  card: CollageCard,
+): string | undefined {
+  return order.find((id) => {
+    const candidate = cardsById.get(id);
+    if (!candidate) return false;
+    return (
+      (card.era !== undefined && candidate.era === card.era) ||
+      (card.school !== undefined && candidate.school === card.school)
+    );
+  });
+}
