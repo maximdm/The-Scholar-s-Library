@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import type { CollageCard } from "@/lib/content/types";
-import { createCollageState, collageReducer } from "@/lib/collage/state";
+import { createCollageState, collageReducer, MAX_HAND } from "@/lib/collage/state";
 import { filterOptions, freshSeed } from "@/lib/collage/shuffle";
-import { deleteCollage, loadCollages, saveCollage } from "@/lib/collage/storage";
+import { clearDraft, deleteCollage, loadCollages, loadDraft, saveCollage, saveDraft } from "@/lib/collage/storage";
 import type { SavedCollage } from "@/lib/collage/storage";
 import { toMarkdown, toSvg } from "@/lib/collage/export";
 
@@ -14,8 +14,11 @@ function download(content: string, filename: string, type: string) {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  // Revoke on the next tick: some browsers cancel the download if the URL dies immediately.
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 export function CollageDesk({ deck }: { deck: CollageCard[] }) {
@@ -23,15 +26,20 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const [saved, setSaved] = useState<SavedCollage[]>([]);
   const [copied, setCopied] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [pendingFilters, setPendingFilters] = useState(state.filters);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportTab, setExportTab] = useState<"image" | "text">("image");
   const [preview, setPreview] = useState<SavedCollage | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [flash, setFlash] = useState<string | null>(null);
+  const [flash, setFlash] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
   const [inspected, setInspected] = useState<string | null>(null);
   const [activeCollageId, setActiveCollageId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragging = useRef<string | null>(null);
+  const filtersDialogRef = useDialogFocus(showFilters);
+  const exportDialogRef = useDialogFocus(exportOpen);
+  const previewDialogRef = useDialogFocus(preview !== null);
+  const deleteDialogRef = useDialogFocus(confirmDeleteId !== null);
 
   const cardsById = useMemo(() => new Map(deck.map((c) => [c.id, c])), [deck]);
   const options = useMemo(() => filterOptions(deck), [deck]);
@@ -40,12 +48,44 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
     [state.title, state.placed, state.line, cardsById],
   );
 
-  useEffect(() => { setSaved(loadCollages()); }, []);
-
-  // Start each visit with a different deal instead of the fixed seed used for SSR.
   useEffect(() => {
-    dispatch({ type: "RESEED", seed: freshSeed() });
+    setSaved(loadCollages());
+    // Resume the working draft if there is one; otherwise start each visit with a fresh deal.
+    const draft = loadDraft();
+    if (draft && (draft.placed.length > 0 || draft.line.length > 0 || (draft.hand?.length ?? 0) > 0)) {
+      dispatch({
+        type: "LOAD",
+        title: draft.title,
+        placed: draft.placed,
+        line: draft.line,
+        seed: draft.seed,
+        order: draft.order,
+        hand: draft.hand,
+        filters: draft.filters,
+      });
+      setActiveCollageId(draft.activeCollageId ?? null);
+    } else {
+      dispatch({ type: "RESEED", seed: freshSeed() });
+    }
   }, []);
+
+  // Keep a local draft so a reload or a closed tab never loses the desk. Debounced: dragging
+  // dispatches many moves, and storage should be written once the movement settles.
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      saveDraft({
+        title: state.title,
+        placed: state.placed,
+        line: state.line,
+        seed: state.seed,
+        order: state.order,
+        hand: state.hand,
+        filters: state.filters,
+        activeCollageId: activeCollageId ?? undefined,
+      });
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [state.title, state.placed, state.line, state.seed, state.order, state.hand, state.filters, activeCollageId]);
 
   // Escape closes the topmost overlay; keeps keyboard users from getting stuck in a dialog.
   useEffect(() => {
@@ -64,6 +104,19 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const lineText = state.line.map((id) => cardsById.get(id)?.text ?? id);
   const exportText = toMarkdown(exportData);
   const exportSvg = toSvg(exportData);
+  const canDraw = state.order.length > 0 && state.hand.length < MAX_HAND;
+  const drawHint = state.order.length === 0 ? "The deck is empty" : `Hand full (${MAX_HAND}) — place a card first`;
+  const CARD_WIDTH = 180;
+
+  /** Keep a card's top-left corner inside the visible desk, whatever its text length. */
+  function clampToCanvas(x: number, y: number, cardHeight: number) {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: Math.max(0, x), y: Math.max(0, y) };
+    return {
+      x: Math.min(Math.max(0, x), Math.max(0, canvas.clientWidth - CARD_WIDTH)),
+      y: Math.min(Math.max(0, y), Math.max(0, canvas.clientHeight - cardHeight)),
+    };
+  }
 
   function placeCard(cardId: string) {
     const index = state.placed.length;
@@ -87,7 +140,12 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
     if (moves[event.key]) {
       event.preventDefault();
       const [dx, dy] = moves[event.key];
-      dispatch({ type: "MOVE", cardId: state.selected, x: Math.max(0, placed.x + dx), y: Math.max(0, placed.y + dy) });
+      const element = canvasRef.current?.querySelector<HTMLElement>(`[data-card-id="${state.selected}"]`);
+      dispatch({
+        type: "MOVE",
+        cardId: state.selected,
+        ...clampToCanvas(placed.x + dx, placed.y + dy, element?.offsetHeight ?? 80),
+      });
     } else if (event.key === "Enter") {
       dispatch({ type: "ADD_TO_LINE", cardId: state.selected });
     } else if (event.key === "Delete" || event.key === "Backspace") {
@@ -96,20 +154,23 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   }
 
   function persist() {
-    const collage = saveCollage({
-      id: activeCollageId ?? undefined,
-      title: state.title,
-      placed: state.placed,
-      line: state.line,
-      seed: state.seed,
-      order: state.order,
-      hand: state.hand,
-    });
-    setActiveCollageId(collage.id);
-    setSaved(loadCollages());
-    setFlash("Saved in this browser");
-    window.setTimeout(() => setFlash(null), 2000);
-    return collage;
+    try {
+      const collage = saveCollage({
+        id: activeCollageId ?? undefined,
+        title: state.title,
+        placed: state.placed,
+        line: state.line,
+        seed: state.seed,
+        order: state.order,
+        hand: state.hand,
+      });
+      setActiveCollageId(collage.id);
+      setSaved(loadCollages());
+      setFlash({ text: "Saved in this browser", tone: "ok" });
+    } catch {
+      setFlash({ text: "Could not save: browser storage is full. Export your collage instead.", tone: "error" });
+    }
+    window.setTimeout(() => setFlash(null), 4000);
   }
 
   async function copyLine() {
@@ -142,14 +203,31 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
           <p className="font-label text-xs uppercase tracking-wider text-outline">No timer. No score.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => dispatch({ type: "DRAW" })} className="rounded-full bg-gold px-4 py-2 font-label text-xs text-ink-on-gold">Draw a card</button>
-          <button type="button" onClick={() => dispatch({ type: "DRAW", count: 5 })} className="rounded-full bg-sand-container px-4 py-2 font-label text-xs text-parchment">Draw five</button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "DRAW" })}
+            disabled={!canDraw}
+            title={canDraw ? undefined : drawHint}
+            className="rounded-full bg-gold px-4 py-2 font-label text-xs text-ink-on-gold disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Draw a card
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "DRAW", count: 5 })}
+            disabled={!canDraw}
+            title={canDraw ? undefined : drawHint}
+            className="rounded-full bg-sand-container px-4 py-2 font-label text-xs text-parchment disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Draw five
+          </button>
           <button type="button" onClick={() => dispatch({ type: "SHUFFLE", seed: freshSeed() })} className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded">Shuffle deck</button>
           <button
             type="button"
             onClick={() => {
               dispatch({ type: "NEW", cards: deck, seed: freshSeed() });
               setActiveCollageId(null);
+              clearDraft();
             }}
             className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded"
           >
@@ -160,8 +238,11 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
           <button type="button" onClick={() => void persist()} className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded">Save</button>
           <button type="button" onClick={() => setExportOpen(true)} className="rounded-full bg-wood px-4 py-2 font-label text-xs text-faded">Export</button>
           {flash && (
-            <span aria-live="polite" className="animate-fade-in self-center font-label text-xs text-gold">
-              {flash}
+            <span
+              aria-live="polite"
+              className={`animate-fade-in self-center font-label text-xs ${flash.tone === "error" ? "text-rose" : "text-gold"}`}
+            >
+              {flash.text}
             </span>
           )}
         </div>
@@ -173,8 +254,8 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
           <div className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
             <p className="font-label text-xs uppercase tracking-wider text-gold">Deck</p>
             <p className="mt-2 font-headline text-3xl">{state.order.length}</p>
-            <p className="font-label text-xs text-outline">cards remaining</p>
-            <button type="button" onClick={() => setShowFilters(true)} className="mt-3 rounded-full bg-wood px-3 py-1 font-label text-xs text-faded lg:hidden">Filter the deck</button>
+            <p className="font-label text-xs text-outline">cards remaining · {state.hand.length} in hand</p>
+            <button type="button" onClick={() => { setPendingFilters(state.filters); setShowFilters(true); }} className="mt-3 rounded-full bg-wood px-3 py-1 font-label text-xs text-faded lg:hidden">Filter the deck</button>
           </div>
           <div className="hidden space-y-3 rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet lg:block">
             <p className="font-label text-xs uppercase tracking-wider text-gold">Filters</p>
@@ -198,6 +279,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
           <div
             ref={canvasRef}
             tabIndex={0}
+            role="group"
             onKeyDown={onCanvasKeyDown}
             aria-label="Collage canvas. Arrow keys move the selected card, Enter adds it to the line, Delete removes it."
             className="relative h-[380px] overflow-hidden rounded-xl bg-ink-deep outline outline-1 outline-outline-quiet focus:outline-gold"
@@ -222,9 +304,14 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                   onPointerMove={(e) => {
                     if (dragging.current !== placed.cardId) return;
                     const { x, y } = pointerCoords(e);
-                    dispatch({ type: "MOVE", cardId: placed.cardId, x: Math.max(0, x), y: Math.max(0, y) });
+                    dispatch({
+                      type: "MOVE",
+                      cardId: placed.cardId,
+                      ...clampToCanvas(x, y, e.currentTarget.offsetHeight),
+                    });
                   }}
                   onPointerUp={() => { dragging.current = null; }}
+                  data-card-id={placed.cardId}
                   style={{ left: placed.x, top: placed.y, transform: `rotate(${placed.rotation}deg)` }}
                   className={`absolute w-[180px] cursor-grab touch-none rounded-lg bg-desk px-3 py-3 shadow-lg outline outline-1 ${isSelected ? "outline-gold" : "outline-outline-quiet"}`}
                 >
@@ -350,12 +437,21 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       {/* Filter chip sheet (mobile) */}
       {showFilters && (
         <div className="fixed inset-0 z-40 flex items-end bg-ink/80" onClick={() => setShowFilters(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Filter the deck" className="w-full rounded-t-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
+          <div ref={filtersDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Filter the deck" className="w-full rounded-t-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
             <p className="font-label text-xs uppercase tracking-wider text-gold">Filter the deck</p>
             <div className="mt-4">
-              <FilterChips options={options} filters={state.filters} onChange={(filters) => dispatch({ type: "FILTERS", filters, cards: deck })} />
+              <FilterChips options={options} filters={pendingFilters} onChange={setPendingFilters} />
             </div>
-            <button type="button" onClick={() => setShowFilters(false)} className="mt-5 rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold">Apply filters</button>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch({ type: "FILTERS", filters: pendingFilters, cards: deck });
+                setShowFilters(false);
+              }}
+              className="mt-5 rounded-full bg-gold px-5 py-2 font-label text-xs text-ink-on-gold"
+            >
+              Apply filters
+            </button>
           </div>
         </div>
       )}
@@ -363,7 +459,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       {/* Export preview */}
       {exportOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/80 p-4" onClick={() => setExportOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Export your collage" className="w-full max-w-2xl rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
+          <div ref={exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Export your collage" className="w-full max-w-2xl rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <p className="font-headline text-xl">Export your collage</p>
               <button type="button" aria-label="Close export dialog" onClick={() => setExportOpen(false)} className="font-label text-xs text-faded">✕</button>
@@ -399,7 +495,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       {/* Saved collage preview */}
       {preview && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/80 p-4" onClick={() => setPreview(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Saved collage preview" className="w-full max-w-lg rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
+          <div ref={previewDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Saved collage preview" className="w-full max-w-lg rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-label text-xs uppercase tracking-wider text-gold">Saved in this browser</p>
@@ -429,7 +525,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
       {/* Delete confirmation */}
       {confirmDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4">
-          <div role="alertdialog" aria-modal="true" aria-label="Delete collage confirmation" className="w-full max-w-sm rounded-xl bg-desk p-6 outline outline-1 outline-rose/40">
+          <div ref={deleteDialogRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label="Delete collage confirmation" className="w-full max-w-sm rounded-xl bg-desk p-6 outline outline-1 outline-rose/40">
             <p className="font-label text-xs uppercase tracking-wider text-rose">Delete collage?</p>
             <p className="mt-2 font-body text-sm text-faded">Saved in this browser only and cannot be recovered after deletion.</p>
             <p className="mt-2 font-label text-xs text-outline">Tip: export before deleting.</p>
@@ -446,6 +542,51 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
 
 function getCardText(id: string, cardsById: Map<string, CollageCard>) {
   return cardsById.get(id)?.text ?? id;
+}
+
+/**
+ * Keeps keyboard focus inside an open dialog, and returns it to the trigger on close.
+ * The dialog container needs `tabIndex={-1}` so it can hold focus when it has no controls.
+ */
+function useDialogFocus(active: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!active || !container) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const selector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusable = () => Array.from(container.querySelectorAll<HTMLElement>(selector));
+
+    (focusable()[0] ?? container).focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    container.addEventListener("keydown", onKeyDown);
+    return () => {
+      container.removeEventListener("keydown", onKeyDown);
+      previous?.focus();
+    };
+  }, [active]);
+
+  return ref;
 }
 
 function FilterChips({

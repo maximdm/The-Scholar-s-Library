@@ -3,7 +3,7 @@ import { deriveCollageDeck } from "@/lib/collage/deck";
 import { filterCards, filterOptions, seededRandom, shuffleCards, shuffleIds } from "@/lib/collage/shuffle";
 import { collageReducer, createCollageState } from "@/lib/collage/state";
 import { toMarkdown, toSvg } from "@/lib/collage/export";
-import { COLLAGE_KEY, deleteCollage, loadCollages, saveCollage } from "@/lib/collage/storage";
+import { COLLAGE_DRAFT_KEY, COLLAGE_KEY, clearDraft, deleteCollage, loadCollages, loadDraft, saveCollage, saveDraft } from "@/lib/collage/storage";
 import { CollageCardSchema } from "@/lib/content/schema";
 
 const deck = deriveCollageDeck();
@@ -107,7 +107,7 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(handA).not.toEqual(handB);
   });
 
-  it("starts a new collage with a fresh seed and an empty desk", () => {
+  it("starts a new collage with a fresh seed and an empty desk, and can be undone", () => {
     let state = createCollageState(deck, 1);
     state = collageReducer(state, { type: "DRAW", count: 5 });
     state = collageReducer(state, { type: "PLACE", cardId: state.hand[0], x: 0, y: 0 });
@@ -117,8 +117,11 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(next.hand).toEqual([]);
     expect(next.placed).toEqual([]);
     expect(next.line).toEqual([]);
-    expect(next.history).toEqual([]);
     expect(next.order).toHaveLength(deck.length);
+    const undone = collageReducer(next, { type: "UNDO" });
+    expect(undone.hand).toEqual(state.hand);
+    expect(undone.placed).toEqual(state.placed);
+    expect(undone.line).toEqual(state.line);
   });
 
   it("restores a saved deal on load", () => {
@@ -129,6 +132,28 @@ describe("collage reducer (no scoring, no timer)", () => {
     expect(state.seed).toBe(5);
     expect(state.order).toEqual(["a"]);
     expect(state.hand).toEqual(["b"]);
+  });
+
+  it("does not duplicate or resurrect cards when filters change", () => {
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW", count: 5 });
+    const placedId = state.hand[0];
+    state = collageReducer(state, { type: "PLACE", cardId: placedId, x: 0, y: 0 });
+    state = collageReducer(state, { type: "FILTERS", filters: {}, cards: deck });
+    expect(new Set(state.hand).size).toBe(state.hand.length);
+    for (const id of state.hand) expect(state.order).not.toContain(id);
+    expect(state.order).not.toContain(placedId);
+    expect(state.order.length + state.hand.length + state.placed.length).toBe(deck.length);
+  });
+
+  it("returns drawn cards to the deck when the desk is cleared", () => {
+    let state = createCollageState(deck, 1);
+    state = collageReducer(state, { type: "DRAW", count: 5 });
+    state = collageReducer(state, { type: "PLACE", cardId: state.hand[0], x: 0, y: 0 });
+    state = collageReducer(state, { type: "CLEAR" });
+    expect(state.order).toHaveLength(deck.length);
+    expect(state.hand).toEqual([]);
+    expect(state.placed).toEqual([]);
   });
 
   it("never exposes score or timing fields", () => {
@@ -168,6 +193,7 @@ describe("versioned local storage", () => {
       localStorage: {
         getItem: (k: string) => store.get(k) ?? null,
         setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
       },
     };
   });
@@ -196,5 +222,31 @@ describe("versioned local storage", () => {
     const loaded = loadCollages()[0];
     expect(loaded.id).toBe("old");
     expect(loaded.seed).toBeUndefined();
+  });
+
+  it("round-trips a working draft and clears it", () => {
+    saveDraft({
+      title: "Draft",
+      placed: [{ cardId: "a", x: 1, y: 2, rotation: 0 }],
+      line: ["a"],
+      seed: 3,
+      order: ["b"],
+      hand: ["c"],
+      filters: { era: "rome" },
+      activeCollageId: "saved-1",
+    });
+    const draft = loadDraft()!;
+    expect(draft.title).toBe("Draft");
+    expect(draft.filters.era).toBe("rome");
+    expect(draft.activeCollageId).toBe("saved-1");
+    clearDraft();
+    expect(loadDraft()).toBeNull();
+  });
+
+  it("does not store an empty draft and ignores malformed draft data", () => {
+    saveDraft({ title: "Empty", placed: [], line: [], hand: [] });
+    expect(loadDraft()).toBeNull();
+    store.set(COLLAGE_DRAFT_KEY, "not json");
+    expect(loadDraft()).toBeNull();
   });
 });

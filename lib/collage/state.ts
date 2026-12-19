@@ -39,9 +39,9 @@ export type CollageAction =
   | { type: "SET_TITLE"; title: string }
   | { type: "CLEAR" }
   | { type: "UNDO" }
-  | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[] };
+  | { type: "LOAD"; title: string; placed: PlacedCard[]; line: string[]; seed?: number; order?: string[]; hand?: string[]; filters?: CollageFilters };
 
-const MAX_HAND = 8;
+export const MAX_HAND = 8;
 const MAX_HISTORY = 20;
 
 export function createCollageState(cards: CollageCard[], seed = 1, title = "Untitled thought"): CollageState {
@@ -93,16 +93,21 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
     case "RESEED":
       return { ...state, order: shuffleIds(state.order, action.seed), seed: action.seed };
 
-    // A fresh desk: new seed, full deck, nothing placed, no line, no history.
+    // A fresh desk: new seed, full deck, nothing placed, no line. Undoable like any other edit.
     case "NEW":
-      return createCollageState(action.cards, action.seed);
+      return withHistory(state, createCollageState(action.cards, action.seed));
 
-    case "FILTERS":
+    case "FILTERS": {
+      // Rebuild the remaining deck from matching cards that are not already in play,
+      // so a filter change can never duplicate a hand card or resurrect a placed one.
+      const inPlay = new Set([...state.hand, ...state.placed.map((p) => p.cardId)]);
+      const remaining = filterCards(action.cards, action.filters).filter((c) => !inPlay.has(c.id));
       return withHistory(state, {
         ...state,
         filters: action.filters,
-        order: shuffleCards(filterCards(action.cards, action.filters), state.seed).map((c) => c.id),
+        order: shuffleCards(remaining, state.seed).map((c) => c.id),
       });
+    }
 
     case "PLACE": {
       const inHand = state.hand.includes(action.cardId);
@@ -161,8 +166,18 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
     case "SET_TITLE":
       return { ...state, title: action.title.slice(0, 80) };
 
-    case "CLEAR":
-      return withHistory(state, { ...state, placed: [], line: [], hand: [], selected: null });
+    case "CLEAR": {
+      // Clearing the desk returns every drawn card to the deck; the session never shrinks.
+      const returned = [...state.hand, ...state.placed.map((p) => p.cardId)];
+      return withHistory(state, {
+        ...state,
+        placed: [],
+        line: [],
+        hand: [],
+        selected: null,
+        order: Array.from(new Set([...state.order, ...returned])),
+      });
+    }
 
     case "LOAD":
       return withHistory(state, {
@@ -174,6 +189,7 @@ export function collageReducer(state: CollageState, action: CollageAction): Coll
         seed: action.seed ?? state.seed,
         order: action.order ?? state.order,
         hand: action.hand ?? state.hand.filter((id) => !action.placed.some((p) => p.cardId === id)),
+        filters: action.filters ?? state.filters,
         selected: null,
       });
 

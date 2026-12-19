@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CollageDesk } from "@/components/collage/CollageDesk";
 import { deriveCollageDeck } from "@/lib/collage/deck";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const deck = deriveCollageDeck();
 
@@ -49,5 +52,34 @@ describe("Collage Desk accessibility", () => {
     render(<CollageDesk deck={deck} />);
     expect(screen.getByText("No timer. No score.")).toBeTruthy();
     expect(screen.getByLabelText("Title")).toBeTruthy();
+  });
+
+  it("disables drawing once the hand is full", () => {
+    render(<CollageDesk deck={deck} />);
+    fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
+    fireEvent.click(screen.getByRole("button", { name: "Draw five" }));
+    expect(screen.getByRole("button", { name: "Draw a card" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Draw five" })).toHaveProperty("disabled", true);
+  });
+
+  it("moves focus into a dialog and restores it on close", () => {
+    render(<CollageDesk deck={deck} />);
+    const exportButton = screen.getByRole("button", { name: "Export" });
+    exportButton.focus();
+    fireEvent.click(exportButton);
+    const dialog = screen.getByRole("dialog", { name: "Export your collage" });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Export your collage" })).toBeNull();
+    expect(document.activeElement).toBe(exportButton);
+  });
+
+  it("reports a full browser storage instead of crashing on save", () => {
+    render(<CollageDesk deck={deck} />);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText(/storage is full/i)).toBeTruthy();
   });
 });

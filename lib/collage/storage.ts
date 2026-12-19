@@ -1,15 +1,29 @@
 import { z } from "zod";
 import type { PlacedCard } from "./state";
+import type { CollageFilters } from "./shuffle";
 
 /** Versioned localStorage key (ADR-0014). SSR-safe: never touches window on import. */
 export const COLLAGE_KEY = "scholars-library:collage:v1";
+/** Working-draft key: the desk survives a reload without becoming a saved collage. */
+export const COLLAGE_DRAFT_KEY = "scholars-library:collage:draft:v1";
+
+const PlacedCardSchema = z.object({
+  cardId: z.string(),
+  x: z.number(),
+  y: z.number(),
+  rotation: z.number(),
+});
+
+const FiltersSchema = z.object({
+  era: z.string().optional(),
+  school: z.string().optional(),
+  kind: z.string().optional(),
+});
 
 export const SavedCollageSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  placed: z.array(z.object({
-    cardId: z.string(), x: z.number(), y: z.number(), rotation: z.number(),
-  })).default([]),
+  placed: z.array(PlacedCardSchema).default([]),
   line: z.array(z.string()).default([]),
   // Optional so collages saved before this field existed still load.
   seed: z.number().int().optional(),
@@ -18,7 +32,19 @@ export const SavedCollageSchema = z.object({
   createdAt: z.string().min(1),
 });
 
+export const CollageDraftSchema = z.object({
+  title: z.string().min(1),
+  placed: z.array(PlacedCardSchema).default([]),
+  line: z.array(z.string()).default([]),
+  seed: z.number().int().optional(),
+  order: z.array(z.string()).optional(),
+  hand: z.array(z.string()).optional(),
+  filters: FiltersSchema.default({}),
+  activeCollageId: z.string().optional(),
+});
+
 export type SavedCollage = z.infer<typeof SavedCollageSchema>;
+export type CollageDraft = z.infer<typeof CollageDraftSchema>;
 
 function readAll(): SavedCollage[] {
   if (typeof window === "undefined") return [];
@@ -76,4 +102,52 @@ export function saveCollage(input: {
 
 export function deleteCollage(id: string): void {
   writeAll(readAll().filter((c) => c.id !== id));
+}
+
+/** Best-effort working draft: a full or unavailable localStorage never breaks the desk. */
+export function loadDraft(): CollageDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(COLLAGE_DRAFT_KEY);
+    if (!raw) return null;
+    return CollageDraftSchema.parse(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+export function saveDraft(input: {
+  title: string;
+  placed: PlacedCard[];
+  line: string[];
+  seed?: number;
+  order?: string[];
+  hand?: string[];
+  filters?: CollageFilters;
+  activeCollageId?: string;
+}): void {
+  if (typeof window === "undefined") return;
+  if (input.placed.length === 0 && input.line.length === 0 && (input.hand?.length ?? 0) === 0) {
+    clearDraft();
+    return;
+  }
+  try {
+    const draft = CollageDraftSchema.parse({
+      ...input,
+      title: input.title.trim() || "Untitled thought",
+      filters: input.filters ?? {},
+    });
+    window.localStorage.setItem(COLLAGE_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Storage full or unavailable: the draft is a convenience, not a guarantee.
+  }
+}
+
+export function clearDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(COLLAGE_DRAFT_KEY);
+  } catch {
+    // ignore
+  }
 }

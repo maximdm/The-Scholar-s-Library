@@ -33,7 +33,9 @@ export function deriveCollageDeck(): CollageCard[] {
     });
   }
 
-  const articles = loadAllArticles();
+  const articles = loadAllArticles().sort((a, b) =>
+    a.frontmatter.slug.localeCompare(b.frontmatter.slug),
+  );
   for (const article of articles) {
     const f = article.frontmatter;
     if (f.kind === "idea" || f.kind === "school") {
