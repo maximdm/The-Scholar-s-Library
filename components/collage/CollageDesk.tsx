@@ -572,7 +572,10 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                           {card.sourceRef} · {card.rightsStatus}
                           {card.era ? ` · ${card.era}` : ""}
                         </p>
-                        <div className="flex flex-wrap gap-1 font-label text-[10px]">
+                        <div
+                          className="flex flex-wrap gap-1 font-label text-[10px]"
+                          onPointerDown={(e) => e.stopPropagation()}
+                        >
                           {card.href && (
                             <Link href={card.href} className="rounded-full bg-gold px-2 py-0.5 text-ink-on-gold">Atlas</Link>
                           )}
