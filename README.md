@@ -3,13 +3,13 @@
 A philosophy product in two halves: **scenario-based games** that teach you who said what, and an
 **atlas** of long-form articles plus an interactive mind map of philosophers and ideas.
 
-**Current phase:** Phase 2 in progress (M7) after Phase 1 completed (M1–M6) — thirteen playable
-scenarios (four from Phase 1, all three Asian Thought scenarios, all four Dark Ages scenarios and
-two Renaissance & Reformation scenarios), campaign hub, atlas with hybrid unlocks and
-concept/geographic maps, a live 4-player Verse Relay, the client-only Collage Desk, scenario
-finales with picture-card rewards, and a CI-enforced release gate. The remaining 25 scenarios and
-~130 articles are registered but not authored. 169 tests pass across 21 suites; typecheck and
-build are clean.
+**Current phase:** Phase 2 in progress (M7) after Phase 1 completed (M1–M6) — playable scenarios
+across Ancient Greece, Rome, Asian Thought, Dark Ages, Renaissance & Reformation, Enlightenment
+Salon, The Long 19th Century, The 20th Century and Ways of Knowing, plus a campaign hub, an atlas
+with hybrid unlocks and concept/geographic maps, a live 4-player Verse Relay, the client-only
+Collage Desk, scenario finales with picture-card rewards, and a CI-enforced release gate. The
+remaining registered scenarios and articles are not authored yet. The Vitest suite, typecheck and
+build are the release gate.
 
 **Supabase is connected and verified.** Keys live in `.env.local` (gitignored); both migrations
 were pushed with the CLI and `npm run supabase:check` + `npm run supabase:verify` are fully green.
@@ -128,6 +128,7 @@ map library before the app, mirroring CI (its `dist/` is gitignored upstream).
 
 ## What is here
 
+- `START-HERE.md` — the one-page orientation (what this is, how to run it, where the truth lives)
 - `.stitch/SITE.md` — constitution and confirmed decisions
 - `DESIGN.md` — semantic design system with exact tokens and page patterns
 - `.stitch/metadata.json` — Stitch project and 116-screen inventory
@@ -152,6 +153,7 @@ https://stitch.withgoogle.com/projects/17319456948723284114
 
 ## Next steps
 
-See `docs/PLAN.md` Phase 1. In short: scaffold the app and tokens, build the data-driven scenario
-registry and tested game engine, ship the four scenarios and the 4-player relay room, then author
-articles, graph data, and hybrid unlocks.
+Phase 1 is complete. The open work is Phase 2 onward: author the remaining scenarios and articles,
+finish campaign set #3, add auth plus cloud progress, and keep applying the accuracy and rights
+rules to every new item. `docs/PLAN.md` has the exhaustive list; `START-HERE.md` is the short
+version for newcomers.

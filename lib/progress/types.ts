@@ -77,7 +77,14 @@ export function migrateProgressV1toV2(record: ProgressRecordV1): ProgressRecord 
 export function recordScenarioResult(
   progress: ProgressRecord,
   scenarioId: string,
-  result: { stars: 0 | 1 | 2 | 3; score: number; completedRounds: number; missedQuotes?: string[] },
+  result: {
+    stars: 0 | 1 | 2 | 3;
+    score: number;
+    completedRounds: number;
+    missedQuotes?: string[];
+    /** Quote ids (or legacy round ids) answered correctly since the last miss. */
+    clearedQuotes?: string[];
+  },
   now = new Date().toISOString(),
 ): ProgressRecord {
   const previous = progress.scenarios[scenarioId];
@@ -87,10 +94,12 @@ export function recordScenarioResult(
     completedRounds: Math.max(previous?.completedRounds ?? 0, result.completedRounds),
     lastPlayedAt: now,
   };
+  const cleared = new Set(result.clearedQuotes ?? []);
+  const keptMisses = progress.missedQuotes.filter((id) => !cleared.has(id));
   return ProgressRecordSchema.parse({
     ...progress,
     scenarios: { ...progress.scenarios, [scenarioId]: next },
-    missedQuotes: Array.from(new Set([...progress.missedQuotes, ...(result.missedQuotes ?? [])])),
+    missedQuotes: Array.from(new Set([...keptMisses, ...(result.missedQuotes ?? [])])),
     updatedAt: now,
   });
 }

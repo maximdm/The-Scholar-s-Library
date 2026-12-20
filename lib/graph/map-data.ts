@@ -15,6 +15,7 @@ export function toMapEntry(article: LoadedArticle): MapEntry | null {
     href: sectionHref(article),
     kind: article.frontmatter.kind,
     era: article.frontmatter.era,
+    region: article.frontmatter.region,
     place: article.frontmatter.place,
   };
 }

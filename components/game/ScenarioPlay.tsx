@@ -19,10 +19,12 @@ export function ScenarioPlay({
   scenario,
   rounds,
   reward,
+  nextReading,
 }: {
   scenario: ScenarioDef;
   rounds: RoundView[];
   reward?: ScenarioReward;
+  nextReading?: { title: string; href: string };
 }) {
   const [attempt, setAttempt] = useState(0);
   const [step, setStep] = useState<Step>("quiz");
@@ -81,6 +83,7 @@ export function ScenarioPlay({
           quiz={quiz}
           finale={finale}
           reward={reward}
+          nextReading={nextReading}
           onReplay={replay}
         />
       )}

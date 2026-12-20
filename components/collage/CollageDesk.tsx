@@ -877,7 +877,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
               />
               {savedFiltered.length === 0 ? (
                 <p className="mt-2 font-body text-sm text-outline">
-                  {saved.length === 0 ? "No saved collages yet. They stay in this browser." : "No saved collage matches that search."}
+                  {saved.length === 0 ? "Nothing saved yet. Finished thoughts stay quietly in this browser." : "No saved collage matches that search."}
                 </p>
               ) : (
                 <ol className="mt-3 space-y-2">

@@ -1,5 +1,5 @@
 import type { DistractorMode, FakeItem, Person, Quote, ScenarioDef } from "@/lib/content/types";
-import { ERA_LABELS, eraLabel, regionLabel } from "@/lib/content/labels";
+import { CAVEAT_FLAG_GLOSSARY, CAVEAT_FLAG_LABELS, ERA_LABELS, eraLabel, regionLabel } from "@/lib/content/labels";
 import { buildDistractorLabels } from "./distractors";
 import { hintFor } from "./hints";
 import type { RoundView } from "./types";
@@ -34,12 +34,81 @@ function cluesFor(quote: Quote, person: Person | undefined, mode: DistractorMode
   return clues;
 }
 
+/** For a tempting wrong name, the line the library actually files under them. */
+function contrastsFor(
+  quote: Quote,
+  options: string[],
+  pool: Quote[],
+): { label: string; note: string }[] {
+  return options
+    .filter((label) => label !== quote.attribution.label)
+    .flatMap((label) => {
+      const other = pool.find(
+        (entry) => entry.id !== quote.id && entry.attribution.label === label,
+      );
+      return other
+        ? [{ label, note: `${label} is on record for “${other.text}”` }]
+        : [];
+    });
+}
+
 /** Correct answer plus rotated unique alternatives, then rotated into a slot. */
 function pickOptions(correct: string, pool: string[], shift: number, count = 5): string[] {
   const others = Array.from(new Set(pool.filter((entry) => entry && entry !== correct)));
   const base = [correct, ...others.slice(0, Math.max(0, count - 1))];
   const position = base.length === 0 ? 0 : shift % base.length;
   return [...base.slice(position), ...base.slice(0, position)];
+}
+
+/** ADR-0025: fixed labels for a source-check round. */
+const SOURCE_CHECK_OPTIONS = [
+  "From the author's surviving work",
+  "Through a later author's report",
+  "It was invented for this game",
+] as const;
+
+type SourceCheckSubject = {
+  quoteId: string;
+  text: string;
+  plain?: boolean;
+  transmission: "direct" | "reported" | "fake";
+  caveat?: string;
+  sourceRef: string;
+  facts?: string;
+  takeaway?: string;
+  sourceFlag?: { label: string; note: string };
+};
+
+function sourceFlagFor(quote: Quote): { label: string; note: string } | undefined {
+  const flag = quote.attribution.caveatFlag;
+  return flag ? { label: CAVEAT_FLAG_LABELS[flag], note: CAVEAT_FLAG_GLOSSARY[flag] } : undefined;
+}
+
+function buildSourceCheckRound(input: {
+  roundId: string;
+  index: number;
+  total: number;
+  subject: SourceCheckSubject;
+}): RoundView {
+  const { roundId, index, total, subject } = input;
+  return {
+    roundId,
+    index,
+    total,
+    quoteId: subject.quoteId,
+    text: subject.text,
+    prompt: "How did this line reach us?",
+    kind: "source-check",
+    plain: subject.plain,
+    options: [...SOURCE_CHECK_OPTIONS],
+    correctIndex:
+      subject.transmission === "direct" ? 0 : subject.transmission === "reported" ? 1 : 2,
+    caveat: subject.caveat,
+    sourceFlag: subject.sourceFlag,
+    facts: subject.facts,
+    takeaway: subject.takeaway,
+    sourceRef: subject.sourceRef,
+  };
 }
 
 function buildTriviaRound(input: {
@@ -143,38 +212,81 @@ export function buildRounds(
   const allowedKinds = new Set(scenario.kinds);
   const mode = scenario.distractorMode;
   const triviaOffset = scenario.id.length % TRIVIA_CYCLE.length;
+  const sourceCheckSubjects: SourceCheckSubject[] = [
+    ...pool
+      .filter((quote) => quote.transmission === "direct" || quote.transmission === "reported")
+      .map((quote) => {
+        const person = people.find((p) => p.id === quote.attribution.personId);
+        return {
+          quoteId: quote.id,
+          text: quote.text,
+          transmission: quote.transmission as "direct" | "reported",
+          caveat: quote.caveat,
+          sourceRef: quote.sourceRef,
+          facts: factsFor(person),
+          takeaway: quote.takeaway,
+          sourceFlag: sourceFlagFor(quote),
+        };
+      }),
+    ...scenarioFakes.map((fake) => ({
+      quoteId: fake.id,
+      text: fake.text,
+      plain: true,
+      transmission: "fake" as const,
+      caveat: fake.explanation,
+      sourceRef: fake.sourceRef,
+    })),
+  ];
   let fakeCursor = 0;
   let triviaCount = 0;
+  let sourceCheckUsed = false;
+  let sourceCheckSubjectId: string | undefined;
 
   const rounds: RoundView[] = pool.map((quote, index) => {
     const roundId = `${scenario.id}-r${index + 1}`;
 
-    if (index % FAKE_ROUND_EVERY === FAKE_ROUND_EVERY - 1 && fakeCursor < scenarioFakes.length) {
-      const fake = scenarioFakes[fakeCursor++];
-      const genuine = pool
-        .filter((q) => q.id !== quote.id)
-        .slice(0, 3)
-        .map((q) => q.text);
-      const base = [fake.text, ...genuine];
-      const shift = index % base.length;
-      const options = [...base.slice(shift), ...base.slice(0, shift)];
-      return {
-        roundId,
-        index,
-        total: pool.length,
-        quoteId: fake.id,
-        text: "Three of these lines are genuine. One is a forgery.",
-        prompt: "Which line is the impostor?",
-        kind: "spot-the-fake",
-        plain: true,
-        options,
-        correctIndex: options.indexOf(fake.text),
-        caveat: fake.explanation,
-        sourceRef: fake.sourceRef,
-      };
+    if (index % FAKE_ROUND_EVERY === FAKE_ROUND_EVERY - 1) {
+      // Never show the same forgery twice: source-check may have used it already.
+      while (
+        fakeCursor < scenarioFakes.length &&
+        scenarioFakes[fakeCursor].id === sourceCheckSubjectId
+      ) {
+        fakeCursor += 1;
+      }
+      if (fakeCursor < scenarioFakes.length) {
+        const fake = scenarioFakes[fakeCursor++];
+        const genuine = pool
+          .filter((q) => q.id !== quote.id)
+          .slice(0, 3)
+          .map((q) => q.text);
+        const base = [fake.text, ...genuine];
+        const shift = index % base.length;
+        const options = [...base.slice(shift), ...base.slice(0, shift)];
+        return {
+          roundId,
+          index,
+          total: pool.length,
+          quoteId: fake.id,
+          text: "Three of these lines are genuine. One is a forgery.",
+          prompt: "Which line is the impostor?",
+          kind: "spot-the-fake",
+          plain: true,
+          options,
+          correctIndex: options.indexOf(fake.text),
+          caveat: fake.explanation,
+          sourceRef: fake.sourceRef,
+        };
+      }
     }
 
     if (index % TRIVIA_ROUND_EVERY === TRIVIA_ROUND_EVERY - 1) {
+      // ADR-0025: one source-check per scenario, before the ordinary trivia cycle.
+      if (allowedKinds.has("source-check") && !sourceCheckUsed && sourceCheckSubjects.length > 0) {
+        const subject = sourceCheckSubjects[index % sourceCheckSubjects.length];
+        sourceCheckUsed = true;
+        sourceCheckSubjectId = subject.quoteId;
+        return buildSourceCheckRound({ roundId, index, total: pool.length, subject });
+      }
       for (let attempt = 0; attempt < TRIVIA_CYCLE.length; attempt += 1) {
         const kind = TRIVIA_CYCLE[(triviaOffset + triviaCount + attempt) % TRIVIA_CYCLE.length];
         if (!allowedKinds.has(kind)) continue;
@@ -212,6 +324,9 @@ export function buildRounds(
       options,
       correctIndex: options.indexOf(quote.attribution.label),
       caveat: quote.caveat,
+      sourceFlag: sourceFlagFor(quote),
+      takeaway: quote.takeaway,
+      contrasts: contrastsFor(quote, options, pool),
       facts: factsFor(person),
       sourceRef: quote.sourceRef,
       clues,

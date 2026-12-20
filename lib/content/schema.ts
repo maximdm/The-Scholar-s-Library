@@ -18,6 +18,9 @@ export const CaveatFlagSchema = z.enum([
   "later-formula",
 ]);
 
+/** ADR-0025: how the line reached us, authored during source review, never inferred. */
+export const TransmissionSchema = z.enum(["direct", "reported", "reconstructed"]);
+
 export const QuestionKindSchema = z.enum([
   "identify-speaker",
   "complete-quote",
@@ -27,6 +30,7 @@ export const QuestionKindSchema = z.enum([
   "spot-the-fake",
   "which-work",
   "chronology",
+  "source-check",
 ]);
 
 /** ADR-0019: how far afield speaker-round distractors may be drawn. */
@@ -133,6 +137,10 @@ export const QuoteSchema = z
     sourceRef: SourceRefSchema,
     reviewedAt: ReviewedAtSchema,
     caveat: z.string().min(1).optional(),
+    /** One durable idea to carry away from the reveal. Authored, never generated. */
+    takeaway: z.string().min(1).optional(),
+    /** ADR-0025: transmission evidence for source-check rounds. Absence means unclassified. */
+    transmission: TransmissionSchema.optional(),
     rightsStatus: RightsStatusSchema,
     translationYear: z.number().int().optional(),
     jurisdictionNotes: z.string().optional(),

@@ -63,10 +63,11 @@ guess CLI commands — check `--help`. `npm run supabase:check` validates config
 `npm run supabase:verify` runs the live 4-player verification (needs `npm start` running).
 `npx supabase login` must be run by the human.
 
-Verse Relay: apply BOTH `supabase/migrations/0001_verse_relay.sql` and
-`0002_relay_realtime_membership.sql` (in order) — 0002 supplies the `relay_room_members` bridge
-that Phase 1 Route Handlers write, since they never populate the normalised `rooms`/`room_players`
-tables. `lib/realtime/broadcast.ts` is best-effort (never fail a command on delivery errors) and
+Verse Relay: apply `supabase/migrations/0001_verse_relay.sql`,
+`0002_relay_realtime_membership.sql` and `0003_round_feedback.sql` (in order) — 0002 supplies the
+`relay_room_members` bridge that Phase 1 Route Handlers write, since they never populate the
+normalised `rooms`/`room_players` tables; 0003 adds the server-only `round_feedback` table for the
+reveal's fairness votes. `lib/realtime/broadcast.ts` is best-effort (never fail a command on delivery errors) and
 `lib/realtime/hydrate.ts` rebuilds events from `relay_room_state` for reconnects.
 
 `lib/realtime/contract.ts` is the single command/event schema (ADR-0017). All state

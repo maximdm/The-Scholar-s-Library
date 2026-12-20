@@ -13,9 +13,9 @@ afterEach(cleanup);
 describe("TutorialDialog", () => {
   it("walks through the steps", () => {
     render(<TutorialDialog onClose={() => {}} />);
-    expect(screen.getByText("A shelf of voices")).toBeTruthy();
+    expect(screen.getByText("Read the line, name the voice")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Two kinds of help")).toBeTruthy();
+    expect(screen.getByText("Help now, trial later")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
   });
 

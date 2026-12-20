@@ -23,6 +23,14 @@ import type { MapEntry } from "@/lib/graph/map-entries";
 const MEDITERRANEAN: MapScope = { type: "countries", ids: ["GR", "TR", "IT", "EG"] };
 const KINDS = ["all", "thinker", "idea", "school", "work"] as const;
 
+/** PLAN §4.5: view presets driven by frontmatter `region`, never hand-written country lists. */
+const PRESETS: { id: string; label: string; regions: string[] }[] = [
+  { id: "all", label: "All", regions: [] },
+  { id: "mediterranean", label: "Mediterranean", regions: ["mediterranean"] },
+  { id: "asia", label: "Asia", regions: ["china", "india", "persia", "central-asia", "islamic-golden-age"] },
+  { id: "europe", label: "Europe", regions: ["europe"] },
+];
+
 function countryName(code: string): string {
   try {
     return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
@@ -34,6 +42,7 @@ function countryName(code: string): string {
 export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
   const [era, setEra] = useState("all");
+  const [preset, setPreset] = useState("all");
   const [query, setQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const listRef = useRef<HTMLElement | null>(null);
@@ -76,10 +85,10 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
     [entries],
   );
 
-  const filtered = useMemo(
-    () => filterMapEntries(entries, { kind, era, query }),
-    [entries, kind, era, query],
-  );
+  const filtered = useMemo(() => {
+    const regions = PRESETS.find((option) => option.id === preset)?.regions ?? [];
+    return filterMapEntries(entries, { kind, era, query, regions });
+  }, [entries, kind, era, query, preset]);
 
   const data = useMemo(() => groupMapEntries(filtered), [filtered]);
   const maxValue = mapMaxValue(data);
@@ -114,6 +123,23 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Map view preset">
+            {PRESETS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setPreset(option.id)}
+                aria-pressed={preset === option.id}
+                className={`rounded-full px-3 py-1 font-label text-xs transition-colors ${
+                  preset === option.id
+                    ? "bg-gold text-ink-on-gold"
+                    : "bg-wood text-faded hover:text-gold"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter entries by kind">
             {KINDS.map((option) => (
               <button

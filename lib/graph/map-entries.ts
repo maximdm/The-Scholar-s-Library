@@ -10,6 +10,7 @@ export interface MapEntry {
   href: string;
   kind: string;
   era: string;
+  region?: string;
   place?: string;
 }
 
@@ -49,6 +50,8 @@ export interface MapFilters {
   kind?: string;
   era?: string;
   query?: string;
+  /** Frontmatter regions; empty means every region (map view presets). */
+  regions?: string[];
 }
 
 export function filterMapEntries(entries: MapEntry[], filters: MapFilters): MapEntry[] {
@@ -57,6 +60,7 @@ export function filterMapEntries(entries: MapEntry[], filters: MapFilters): MapE
     (entry) =>
       (!filters.kind || filters.kind === "all" || entry.kind === filters.kind) &&
       (!filters.era || filters.era === "all" || entry.era === filters.era) &&
+      (!filters.regions?.length || (entry.region !== undefined && filters.regions.includes(entry.region))) &&
       (!needle ||
         entry.title.toLowerCase().includes(needle) ||
         entry.place?.toLowerCase().includes(needle) ||

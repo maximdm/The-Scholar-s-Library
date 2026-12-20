@@ -45,11 +45,22 @@ describe("campaign registry", () => {
   });
 
   it("implemented scenarios have entity records and quote pools", () => {
-    expect(implementedScenarios.length).toBe(22);
+    expect(implementedScenarios.length).toBe(28);
     const ids = new Set([...people.map((p) => p.id), ...works.map((w) => w.id)]);
     for (const scenario of implementedScenarios) {
       expect(scenario.quotePool.length).toBeGreaterThan(0);
       for (const entityId of scenario.roster) expect(ids.has(entityId)).toBe(true);
+    }
+  });
+
+  it("completes the Asian Thought campaign: every roster member and unlock has an article", () => {
+    const slugs = new Set(loadAllArticles().map((article) => article.frontmatter.slug));
+    const asian = implementedScenarios.filter((scenario) => scenario.campaignId === "asian-thought");
+    expect(asian).toHaveLength(3);
+    for (const scenario of asian) {
+      for (const slug of [...scenario.roster, ...scenario.unlocks]) {
+        expect(slugs.has(slug), `${scenario.id}: missing article for ${slug}`).toBe(true);
+      }
     }
   });
 

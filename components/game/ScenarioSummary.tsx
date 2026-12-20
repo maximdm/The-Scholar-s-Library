@@ -18,16 +18,26 @@ export function ScenarioSummary({
   quiz,
   finale,
   reward,
+  nextReading,
   onReplay,
 }: {
   scenario: ScenarioDef;
   quiz: QuizSummary;
   finale: FinaleOutcome | null;
   reward?: ScenarioReward;
+  nextReading?: { title: string; href: string };
   onReplay: () => void;
 }) {
   const { stars, score, bestStreak, results, rounds } = quiz;
   const message = finaleMessage(finale);
+  const unlockLine =
+    scenario.unlocks.length === 0
+      ? null
+      : stars >= 2
+        ? `Unlocked: ${scenario.unlocks.join(", ")}`
+        : "Two stars unlock the deep notes for this scenario's thinkers.";
+  const statusLines = [message, unlockLine].filter((line): line is string => Boolean(line));
+  const [primaryStatus, ...moreStatus] = statusLines;
 
   return (
     <div className="mx-auto max-w-xl">
@@ -43,17 +53,21 @@ export function ScenarioSummary({
         <p className="mt-5 font-body text-lg text-faded">
           {score} points · best streak {bestStreak}×
         </p>
-        {stars >= 2 && scenario.unlocks.length > 0 && (
-          <p className="mt-2 font-label text-xs text-gold">
-            Unlocked: {scenario.unlocks.join(", ")}
-          </p>
+        {primaryStatus && <p className="mt-2 font-label text-xs text-gold">{primaryStatus}</p>}
+        {moreStatus.length > 0 && (
+          <details className="mt-3">
+            <summary className="cursor-pointer font-label text-[11px] text-outline hover:text-gold">
+              More about this scenario
+            </summary>
+            <div className="mt-2 space-y-1">
+              {moreStatus.map((line) => (
+                <p key={line} className="font-label text-[11px] leading-relaxed text-faded">
+                  {line}
+                </p>
+              ))}
+            </div>
+          </details>
         )}
-        {stars < 2 && (
-          <p className="mt-2 font-label text-xs text-outline">
-            Two stars unlock the deep notes for this scenario&apos;s thinkers.
-          </p>
-        )}
-        {message && <p className="mt-2 font-label text-xs text-gold">{message}</p>}
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" onClick={onReplay} className="btn-primary">
             Replay
@@ -62,6 +76,13 @@ export function ScenarioSummary({
             Back to the Library
           </Link>
         </div>
+        {nextReading && (
+          <p className="mt-5 font-label text-xs">
+            <Link href={nextReading.href} className="text-gold hover:underline">
+              Next from the Atlas: {nextReading.title} →
+            </Link>
+          </p>
+        )}
       </div>
 
       {reward && (

@@ -37,6 +37,26 @@ describe("buildRounds", () => {
     expect(fakeRounds[0].prompt).toBe("Which line is the impostor?");
   });
 
+  it("builds a source-check round from classified lines", () => {
+    const built = buildRounds(scenario, allQuotes, people, fakeItems);
+    const sourceRound = built.find((round) => round.kind === "source-check");
+    expect(sourceRound).toBeDefined();
+    expect(sourceRound!.options).toEqual([
+      "From the author's surviving work",
+      "Through a later author's report",
+      "It was invented for this game",
+    ]);
+    const quote = allQuotes.find((q) => q.id === sourceRound!.quoteId);
+    const fake = fakeItems.find((f) => f.id === sourceRound!.quoteId);
+    expect(quote ?? fake).toBeDefined();
+    if (quote) {
+      expect(["direct", "reported"]).toContain(quote.transmission);
+      expect(sourceRound!.correctIndex).toBe(quote.transmission === "direct" ? 0 : 1);
+    } else {
+      expect(sourceRound!.correctIndex).toBe(2);
+    }
+  });
+
   it("adds a clue ladder to alternating rounds", () => {
     const withClues = buildRounds(scenario, allQuotes, people);
     expect(withClues[0].clues).toBeUndefined();
@@ -57,7 +77,7 @@ describe("buildRounds", () => {
   it("attaches a real hint that the clue ladder is not already showing", () => {
     const withPeople = buildRounds(scenario, allQuotes, people);
     for (const round of withPeople) {
-      if (round.kind === "spot-the-fake") continue;
+      if (round.kind === "spot-the-fake" || round.kind === "source-check") continue;
       expect(round.hint, round.roundId).toBeDefined();
       expect(round.facts, round.roundId).toBeTruthy();
       expect(round.clues ?? []).not.toContain(round.hint);
@@ -119,6 +139,31 @@ describe("buildRounds", () => {
     };
     const labels = pickDistractors(quote, [...people, impostor], "wild", "test-round");
     expect(labels).not.toContain("Impostor");
+  });
+
+  it("explains a tempting wrong name with a line they actually said", () => {
+    const quoteRounds = rounds.filter((round) => !round.kind);
+    const withContrast = quoteRounds.find((round) => (round.contrasts?.length ?? 0) > 0);
+    expect(withContrast).toBeDefined();
+    for (const round of quoteRounds) {
+      for (const contrast of round.contrasts ?? []) {
+        expect(round.options).toContain(contrast.label);
+        expect(contrast.label).not.toBe(round.options[round.correctIndex]);
+        expect(contrast.note).toContain("is on record for");
+        expect(allQuotes.some((quote) => quote.attribution.label === contrast.label)).toBe(true);
+      }
+    }
+  });
+
+  it("surfaces the authored takeaway and a source-flag glossary", () => {
+    const water = rounds.find((round) => round.quoteId === "all-things-are-water");
+    expect(water?.takeaway).toBeTruthy();
+    const flagged = rounds.filter((round) => round.sourceFlag);
+    expect(flagged.length).toBeGreaterThan(0);
+    for (const round of flagged) {
+      expect(round.sourceFlag?.label).toBeTruthy();
+      expect(round.sourceFlag?.note).toBeTruthy();
+    }
   });
 
   it("uses stable round ids and deterministic options", () => {

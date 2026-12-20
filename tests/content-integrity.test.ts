@@ -5,8 +5,10 @@ import {
   PassageSchema,
   QuoteSchema,
 } from "@/lib/content/schema";
-import { allQuotes, fakeItems } from "@/content/quotes";
+import { allQuotes, fakeItems, quotesForScenario } from "@/content/quotes";
 import { people } from "@/content/people";
+import { implementedScenarios } from "@/lib/campaign/registry";
+import { buildRounds } from "@/lib/game/build-rounds";
 import { loadAllArticles } from "@/lib/content/loader";
 import { normalizeAnswer } from "@/lib/game/answer-matching";
 
@@ -17,6 +19,18 @@ import { normalizeAnswer } from "@/lib/game/answer-matching";
 describe("quote pool integrity", () => {
   it("has unique ids", () => {
     expect(new Set(allQuotes.map((q) => q.id)).size).toBe(allQuotes.length);
+  });
+
+  it("does not ship the same line under two ids", () => {
+    const byText = new Map<string, string>();
+    for (const quote of allQuotes) {
+      const previous = byText.get(quote.text);
+      expect(
+        previous === undefined || previous === quote.id,
+        `"${quote.text}" appears as both ${previous} and ${quote.id}`,
+      ).toBe(true);
+      byText.set(quote.text, quote.id);
+    }
   });
 
   it("every quote satisfies the strengthened verified contract", () => {
@@ -105,6 +119,27 @@ describe("schema rejects invalid content", () => {
         sourceRef: "internal", reviewedAt: "2026-12-16",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("source-check contract", () => {
+  it("only builds source-check rounds from explicitly classified lines", () => {
+    let checked = 0;
+    for (const scenario of implementedScenarios.filter((s) => s.kinds.includes("source-check"))) {
+      const rounds = buildRounds(scenario, quotesForScenario(scenario.id), people, fakeItems);
+      for (const round of rounds.filter((r) => r.kind === "source-check")) {
+        checked += 1;
+        const fake = fakeItems.find((f) => f.id === round.quoteId);
+        if (fake) {
+          expect(round.correctIndex).toBe(2);
+          continue;
+        }
+        const quote = allQuotes.find((q) => q.id === round.quoteId);
+        expect(quote?.transmission, round.roundId).toBeDefined();
+        expect(quote?.transmission).not.toBe("reconstructed");
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
 

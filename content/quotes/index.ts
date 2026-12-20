@@ -21,6 +21,12 @@ import { germanIdealismQuotes } from "./german-idealism";
 import { mastersOfSuspicionQuotes } from "./masters-of-suspicion";
 import { usefulMindsQuotes } from "./useful-minds";
 import { theLinguisticTurnQuotes } from "./the-linguistic-turn";
+import { theScepticsQuotes } from "./the-sceptics";
+import { theForgottenShelfQuotes } from "./the-forgotten-shelf";
+import { mindsAndMachinesQuotes } from "./minds-and-machines";
+import { justicePowerDifferenceQuotes } from "./justice-power-difference";
+import { theDecolonialTurnQuotes } from "./the-decolonial-turn";
+import { decenteringPhilosophyQuotes } from "./decentering-philosophy";
 
 /** All shipped quotes. Content-integrity tests validate this aggregate. */
 export const allQuotes: Quote[] = [
@@ -46,6 +52,12 @@ export const allQuotes: Quote[] = [
   ...mastersOfSuspicionQuotes,
   ...usefulMindsQuotes,
   ...theLinguisticTurnQuotes,
+  ...theScepticsQuotes,
+  ...theForgottenShelfQuotes,
+  ...mindsAndMachinesQuotes,
+  ...justicePowerDifferenceQuotes,
+  ...theDecolonialTurnQuotes,
+  ...decenteringPhilosophyQuotes,
 ];
 
 export { fakeItems } from "./fakes";

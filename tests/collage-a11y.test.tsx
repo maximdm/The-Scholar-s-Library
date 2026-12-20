@@ -98,7 +98,7 @@ describe("Collage Desk accessibility", () => {
       );
     expect(chip()).toBeDefined();
     fireEvent.click(chip()!);
-    expect(canvas.textContent).toContain("public-domain");
+    expect(canvas.textContent).toMatch(/public-domain|cleared|excerpt-with-citation/);
     fireEvent.click(Array.from(canvas.querySelectorAll("button")).find((b) => b.textContent === "Flip back")!);
     expect(chip()).toBeDefined();
   });

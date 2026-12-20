@@ -86,6 +86,15 @@ describe("filterMapEntries", () => {
     expect(filterMapEntries(entries, { era: "asian-thought" }).map((e) => e.slug)).toEqual(["nagarjuna"]);
   });
 
+  it("filters by region for map view presets", () => {
+    const regional = [
+      { ...entries[0], region: "mediterranean" },
+      { ...entries[2], region: "india" },
+    ];
+    expect(filterMapEntries(regional, { regions: ["india"] }).map((e) => e.slug)).toEqual(["nagarjuna"]);
+    expect(filterMapEntries(regional, { regions: [] })).toHaveLength(2);
+  });
+
   it("searches title, place and country code", () => {
     expect(filterMapEntries(entries, { query: "samos" }).map((e) => e.slug)).toEqual(["pythagoras"]);
     expect(filterMapEntries(entries, { query: "nagar" }).map((e) => e.slug)).toEqual(["nagarjuna"]);

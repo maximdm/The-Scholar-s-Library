@@ -5,6 +5,7 @@ export type Phase = "answering" | "revealed" | "finished";
 export type RoundKind =
   | "identify-speaker"
   | "spot-the-fake"
+  | "source-check"
   | "which-school"
   | "which-era"
   | "who-belongs";
@@ -27,6 +28,12 @@ export interface RoundView {
   options: string[];
   correctIndex: number;
   caveat?: string;
+  /** How the line reached us, when the source was flagged (ADR-0012). */
+  sourceFlag?: { label: string; note: string };
+  /** One durable idea to carry away from the reveal. */
+  takeaway?: string;
+  /** Post-reveal notes for tempting wrong options, e.g. what the library files under them. */
+  contrasts?: { label: string; note: string }[];
   /** Compact biographical facts shown with the reveal. */
   facts?: string;
   sourceRef?: string;

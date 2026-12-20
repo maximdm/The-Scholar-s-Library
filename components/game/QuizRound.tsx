@@ -10,9 +10,18 @@ import { getOrCreateProgress, saveProgress } from "@/lib/progress/storage";
 import { grantUnlocks, recordScenarioResult } from "@/lib/progress/types";
 import { AnswerOption } from "./AnswerOption";
 import { QuoteCard } from "./QuoteCard";
+import { RoundFeedback } from "./RoundFeedback";
 
 /** Clues of a clue-ladder round reveal one at a time. */
 const CLUE_INTERVAL_MS = 5_000;
+
+/** Dry, never aimed at the player. Indexed by completed-round count so it is stable. */
+const WRONG_REPLIES = [
+  "A noble guess. The shelf disagrees.",
+  "Wrong century, right instinct.",
+  "A bold attribution. The footnote objects.",
+  "Close. History has notes.",
+];
 
 export function QuizRound({
   scenario,
@@ -70,12 +79,25 @@ export function QuizRound({
   // Persist progress once, when the scenario finishes (ADR-0016).
   useEffect(() => {
     if (state.phase !== "finished") return;
-    const missed = state.results.filter((r) => !r.correct).map((r) => r.roundId);
+    const byId = new Map(state.rounds.map((entry) => [entry.roundId, entry]));
+    const missed: string[] = [];
+    const cleared: string[] = [];
+    for (const result of state.results) {
+      const entry = byId.get(result.roundId);
+      if (result.correct) {
+        // Legacy records stored round ids; clear both forms.
+        cleared.push(result.roundId);
+        if (entry && (!entry.kind || entry.kind === "identify-speaker")) cleared.push(entry.quoteId);
+      } else if (entry && (!entry.kind || entry.kind === "identify-speaker")) {
+        missed.push(entry.quoteId);
+      }
+    }
     let progress = recordScenarioResult(getOrCreateProgress(), scenario.id, {
       stars,
       score: state.score,
       completedRounds: state.results.length,
       missedQuotes: missed,
+      clearedQuotes: cleared,
     });
     if (stars >= 2) progress = grantUnlocks(progress, scenario.unlocks);
     saveProgress(progress);
@@ -96,6 +118,12 @@ export function QuizRound({
 
   const lastResult = state.results[state.results.length - 1];
   const chosen = revealed ? state.selectedIndex : pending;
+  const chosenLabel = chosen !== null ? round?.options[chosen] : undefined;
+  const contrast =
+    revealed && round && chosen !== null && chosen !== round.correctIndex
+      ? round.contrasts?.find((entry) => entry.label === chosenLabel)?.note
+      : undefined;
+  const wrongReply = WRONG_REPLIES[state.results.length % WRONG_REPLIES.length];
   const cluesShown = round?.clues
     ? Math.min(
         round.clues.length,
@@ -164,7 +192,7 @@ export function QuizRound({
           <p className="truncate text-faded">{scenario.title}</p>
           <p className="shrink-0 text-outline">
             <span className="text-parchment">{state.score}</span> pts ·{" "}
-            <span className="text-gold">{state.streak}×</span> ·{" "}
+            <span className="text-gold">{state.streak > 0 ? `${state.streak}× and rising` : "0×"}</span> ·{" "}
             <span className="tabular-nums">{Math.ceil(remaining / 1000)}s</span>
           </p>
         </div>
@@ -239,21 +267,51 @@ export function QuizRound({
           <section className="card space-y-2 border-l-2 border-l-gold p-5">
             <p className="font-label text-sm font-semibold text-gold">
               {round!.kind === "spot-the-fake"
-                ? "The impostor"
-                : round!.kind && round!.kind !== "identify-speaker"
-                  ? "The answer"
-                  : lastResult?.correct
-                    ? "Correct"
-                    : "Not quite"}{" "}
-              — {round!.options[round!.correctIndex]}
+                ? "A forgery with excellent posture."
+                : round!.kind === "source-check"
+                  ? lastResult?.correct
+                    ? "Source check passed."
+                    : "The source has other ideas."
+                  : round!.kind && round!.kind !== "identify-speaker"
+                    ? "The answer"
+                    : lastResult?.correct
+                      ? "Correct"
+                      : wrongReply}
+              {round!.kind !== "spot-the-fake" && <> — {round!.options[round!.correctIndex]}</>}
             </p>
             {round!.caveat && <p className="font-body text-sm leading-relaxed text-faded">{round!.caveat}</p>}
+            {round!.sourceFlag && (
+              <details className="group">
+                <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-wood px-2.5 py-1 font-label text-[10px] uppercase tracking-wider text-gold">
+                  {round!.sourceFlag.label}
+                  <span aria-hidden="true" className="text-outline group-open:hidden">?</span>
+                </summary>
+                <p className="mt-1.5 font-label text-[11px] leading-relaxed text-faded">
+                  {round!.sourceFlag.note}
+                </p>
+              </details>
+            )}
+            {contrast && (
+              <p className="font-label text-[11px] leading-relaxed text-faded">
+                <span className="text-gold">Near miss:</span> {contrast}
+              </p>
+            )}
+            {round!.takeaway && (
+              <p className="font-label text-[11px] leading-relaxed text-parchment">
+                <span className="text-gold">Remember:</span> {round!.takeaway}
+              </p>
+            )}
             {round!.facts && (
               <p className="font-label text-[11px] leading-relaxed text-faded">{round!.facts}</p>
             )}
             {round!.sourceRef && (
               <p className="font-label text-[11px] text-outline">Source: {round!.sourceRef}</p>
             )}
+            <RoundFeedback
+              scenarioId={scenario.id}
+              roundId={round!.roundId}
+              quoteId={round!.quoteId}
+            />
           </section>
         )}
       </div>

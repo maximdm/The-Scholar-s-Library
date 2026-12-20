@@ -14,7 +14,8 @@ export default function NotFound() {
       <p className="eyebrow mt-6">404</p>
       <h1 className="mt-3 font-headline text-4xl font-bold tracking-tight">This shelf is empty</h1>
       <p className="mt-3 font-body text-faded">
-        The page you were looking for isn&apos;t in the library.
+        The page you were looking for isn&apos;t in the library. The librarian is checking the
+        returns cart.
       </p>
       <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
         <Link href="/" className="btn-primary">Go home</Link>

@@ -33,6 +33,22 @@ describe("progress record", () => {
     expect(p.missedQuotes).toEqual(["r3", "r5"]);
   });
 
+  it("clears a missed quote once it is answered correctly later", () => {
+    let p = recordScenarioResult(emptyProgress(guest), "king-of-elements", {
+      stars: 1,
+      score: 100,
+      completedRounds: 8,
+      missedQuotes: ["all-things-are-water", "cannot-step-twice"],
+    });
+    p = recordScenarioResult(p, "king-of-elements", {
+      stars: 2,
+      score: 400,
+      completedRounds: 8,
+      clearedQuotes: ["all-things-are-water"],
+    });
+    expect(p.missedQuotes).toEqual(["cannot-step-twice"]);
+  });
+
   it("grants unlocks without duplicates", () => {
     let p = grantUnlocks(emptyProgress(guest), ["pythagoras"]);
     p = grantUnlocks(p, ["pythagoras"]);

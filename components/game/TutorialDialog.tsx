@@ -5,20 +5,12 @@ import { markTutorialSeen } from "@/lib/onboarding/storage";
 
 const STEPS = [
   {
-    title: "A shelf of voices",
-    body: "Most rounds show a real line from the library: read it, then choose the thinker who said it. Some rounds ask about the thinkers themselves, such as their school or era.",
+    title: "Read the line, name the voice",
+    body: "Most rounds show a real line from the library: choose the thinker who said it. Some rounds ask about the thinkers instead, such as their school or era. After every answer, the source and any caveat appear.",
   },
   {
-    title: "Two kinds of help",
-    body: "50/50 removes two wrong answers. Hint reveals one true fact about the answer, such as its era or school. Both spend a hint token.",
-  },
-  {
-    title: "The final trial",
-    body: "After the quiz comes a short puzzle. Solve it to earn this scenario's picture card and a title for your cabinet.",
-  },
-  {
-    title: "Every line has a source",
-    body: "After you answer, the reveal shows the source and any caveat. The Atlas holds the long-form articles behind the quotes.",
+    title: "Help now, trial later",
+    body: "50/50 removes two wrong answers; Hint reveals one true fact. Both spend a hint token. After the quiz, solve a short puzzle to earn the scenario's picture card and a cabinet title.",
   },
 ];
 

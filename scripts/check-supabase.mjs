@@ -87,6 +87,18 @@ check(
       : `HTTP ${members.status} ${members.body?.message ?? members.text ?? ""}`,
 );
 
+const feedback = await get("/rest/v1/round_feedback?select=id&limit=1", secret, { bearer: true });
+const missingFeedback = feedback.status === 404 && /schema cache|Could not find the table/i.test(feedback.body?.message ?? feedback.text ?? "");
+check(
+  "round_feedback table (0003)",
+  feedback.status === 200,
+  feedback.status === 200
+    ? "OK (analytics migration applied)"
+    : missingFeedback
+      ? "HTTP 404 — apply migration 0003_round_feedback.sql"
+      : `HTTP ${feedback.status} ${feedback.body?.message ?? feedback.text ?? ""}`,
+);
+
 const clientRead = await get("/rest/v1/relay_room_state?select=code&limit=1", pub);
 check(
   "client cannot read state table",

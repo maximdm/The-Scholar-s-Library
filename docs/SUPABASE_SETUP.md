@@ -285,7 +285,7 @@ the meaningful Realtime Authorization test.
 
 ## Migration order (important)
 
-Apply **both** files, in this order:
+Apply **all three** files, in this order:
 
 1. `supabase/migrations/0001_verse_relay.sql` — the six tables, indexes, RLS and initial
    `realtime.messages` policies.
@@ -294,6 +294,9 @@ Apply **both** files, in this order:
    policies at that bridge, because Phase 1 uses `relay_room_state` (jsonb) + local guest ids and
    never writes the normalised `rooms` / `room_players` tables. Without 0002, private channels are
    denied even with anonymous sign-ins enabled.
+3. `supabase/migrations/0003_round_feedback.sql` — the server-only `round_feedback` table behind the
+   reveal's "Fair round / Too obscure" votes (ADR-0025 analytics loop). No client grants; the
+   `/api/feedback` Route Handler writes it with the secret key.
 
 ## Quick verification from this workspace
 

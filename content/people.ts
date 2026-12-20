@@ -689,6 +689,191 @@ export const people: Person[] = [
     school: "Analytic philosophy", aliases: ["Kripke"], sourceRef: "kripke-naming-and-necessity",
     reviewedAt: "2026-12-17",
   },
+  {
+    id: "pyrrho", name: "Pyrrho", lifespan: "c. 360–270 BCE", era: "ancient-greece",
+    region: "mediterranean", school: "Pyrrhonian scepticism", aliases: ["Pyrrhon", "Pyrrho of Elis"],
+    articleSlug: "pyrrho", sourceRef: "diogenes-laertius-ix-61", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "sextus-empiricus", name: "Sextus Empiricus", lifespan: "c. 160–210 CE", era: "rome",
+    region: "mediterranean", school: "Pyrrhonian scepticism", aliases: ["Sextus"],
+    articleSlug: "sextus-empiricus", sourceRef: "sextus-outlines-i", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "christine-de-pizan", name: "Christine de Pizan", lifespan: "1364–1430", era: "medieval",
+    region: "europe", aliases: ["Christine de Pisan"], articleSlug: "christine-de-pizan",
+    sourceRef: "christine-de-pizan-cite-des-dames", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "margaret-cavendish", name: "Margaret Cavendish", lifespan: "1623–1673", era: "early-modern",
+    region: "europe", aliases: ["Duchess of Newcastle"], articleSlug: "margaret-cavendish",
+    sourceRef: "cavendish-observations-upon-experimental-philosophy", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "mary-astell", name: "Mary Astell", lifespan: "1666–1731", era: "enlightenment",
+    region: "europe", aliases: ["Mary Astell"], articleSlug: "mary-astell",
+    sourceRef: "astell-some-reflections-upon-marriage", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "sor-juana", name: "Sor Juana Inés de la Cruz", lifespan: "1648–1695", era: "early-modern",
+    region: "global", aliases: ["Juana Inés de Asbaje"], articleSlug: "sor-juana",
+    sourceRef: "sor-juana-respuesta-a-sor-filotea", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "turing", name: "Alan Turing", lifespan: "1912–1954", era: "modern", region: "europe",
+    aliases: ["Alan Mathison Turing"], articleSlug: "turing",
+    sourceRef: "turing-computing-machinery-and-intelligence", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "putnam", name: "Hilary Putnam", lifespan: "1926–2016", era: "modern",
+    aliases: ["Hilary Whitehall Putnam"], articleSlug: "putnam",
+    sourceRef: "putnam-the-meaning-of-meaning", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "searle", name: "John Searle", lifespan: "1932–", era: "modern",
+    aliases: ["John Rogers Searle"], articleSlug: "searle",
+    sourceRef: "searle-minds-brains-and-programs", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "dennett", name: "Daniel Dennett", lifespan: "1942–2024", era: "modern",
+    aliases: ["Daniel C. Dennett"], articleSlug: "dennett",
+    sourceRef: "dennett-darwins-dangerous-idea", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nagel", name: "Thomas Nagel", lifespan: "1937–", era: "modern",
+    aliases: ["Thomas Nagel"], articleSlug: "nagel",
+    sourceRef: "nagel-what-is-it-like-to-be-a-bat", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "chalmers", name: "David Chalmers", lifespan: "1966–", era: "modern",
+    aliases: ["David J. Chalmers"], articleSlug: "chalmers",
+    sourceRef: "chalmers-facing-up-to-the-problem-of-consciousness", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "andy-clark", name: "Andy Clark", lifespan: "1957–", era: "modern", region: "europe",
+    aliases: ["Andrew Clark"], articleSlug: "andy-clark",
+    sourceRef: "clark-chalmers-the-extended-mind", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "rawls", name: "John Rawls", lifespan: "1921–2002", era: "modern",
+    aliases: ["John Bordley Rawls"], articleSlug: "rawls",
+    sourceRef: "rawls-a-theory-of-justice", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nozick", name: "Robert Nozick", lifespan: "1938–2002", era: "modern",
+    aliases: ["Robert Nozick"], articleSlug: "nozick",
+    sourceRef: "nozick-anarchy-state-and-utopia", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "arendt", name: "Hannah Arendt", lifespan: "1906–1975", era: "modern",
+    aliases: ["Hannah Arendt"], articleSlug: "arendt",
+    sourceRef: "arendt-eichmann-in-jerusalem", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "fanon", name: "Frantz Fanon", lifespan: "1925–1961", era: "modern", region: "global",
+    aliases: ["Frantz Omar Fanon"], articleSlug: "fanon",
+    sourceRef: "fanon-les-damnes-de-la-terre", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "bell-hooks", name: "bell hooks", lifespan: "1952–2021", era: "modern",
+    aliases: ["Gloria Jean Watkins"], articleSlug: "bell-hooks",
+    sourceRef: "hooks-feminism-is-for-everybody", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "judith-butler", name: "Judith Butler", lifespan: "1956–", era: "modern",
+    aliases: ["Judith Pamela Butler"], articleSlug: "judith-butler",
+    sourceRef: "butler-gender-trouble", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "iris-marion-young", name: "Iris Marion Young", lifespan: "1949–2006", era: "modern",
+    aliases: ["Iris Young"], articleSlug: "iris-marion-young",
+    sourceRef: "young-justice-and-the-politics-of-difference", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "sen", name: "Amartya Sen", lifespan: "1933–", era: "modern", region: "global",
+    aliases: ["Amartya Kumar Sen"], articleSlug: "sen",
+    sourceRef: "sen-development-as-freedom", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nussbaum", name: "Martha Nussbaum", lifespan: "1947–", era: "modern",
+    aliases: ["Martha C. Nussbaum"], articleSlug: "nussbaum",
+    sourceRef: "nussbaum-creating-capabilities", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "charles-mills", name: "Charles W. Mills", lifespan: "1951–2021", era: "modern", region: "global",
+    aliases: ["Charles Wade Mills"], articleSlug: "charles-mills",
+    sourceRef: "mills-the-racial-contract", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "anton-wilhelm-amo", name: "Anton Wilhelm Amo", lifespan: "c. 1703–1759", era: "early-modern",
+    region: "europe", aliases: ["Antonius Guilielmus Amo Afer"], articleSlug: "anton-wilhelm-amo",
+    sourceRef: "amo-de-jure-maurorum-in-europa", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nkrumah", name: "Kwame Nkrumah", lifespan: "1909–1972", era: "modern", region: "global",
+    aliases: ["Kwame Nkrumah"], articleSlug: "nkrumah",
+    sourceRef: "nkrumah-neo-colonialism", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "senghor", name: "Léopold Sédar Senghor", lifespan: "1906–2001", era: "modern", region: "global",
+    aliases: ["Léopold Senghor"], articleSlug: "senghor",
+    sourceRef: "senghor-liberte-i-negritude", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "dussel", name: "Enrique Dussel", lifespan: "1934–2023", era: "modern", region: "global",
+    aliases: ["Enrique D. Dussel"], articleSlug: "dussel",
+    sourceRef: "dussel-filosofia-de-la-liberacion", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "zea", name: "Leopoldo Zea", lifespan: "1919–2019", era: "modern", region: "global",
+    aliases: ["Leopoldo Zea Aguilar"], articleSlug: "zea",
+    sourceRef: "zea-filosofia-americana-como-filosofia-sin-mas", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "gloria-anzaldua", name: "Gloria Anzaldúa", lifespan: "1942–2004", era: "modern", region: "global",
+    aliases: ["Gloria Evangelina Anzaldúa"], articleSlug: "gloria-anzaldua",
+    sourceRef: "anzaldua-borderlands", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nishida-kitaro", name: "Nishida Kitarō", lifespan: "1870–1945", era: "modern", region: "global",
+    aliases: ["Nishida Kitaro"], articleSlug: "nishida-kitaro",
+    sourceRef: "nishida-zen-no-kenkyu", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "tanabe-hajime", name: "Tanabe Hajime", lifespan: "1885–1962", era: "modern", region: "global",
+    aliases: ["Tanabe Hajime"], articleSlug: "tanabe-hajime",
+    sourceRef: "tanabe-philosophy-as-metanoetics", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "nishitani-keiji", name: "Nishitani Keiji", lifespan: "1900–1990", era: "modern", region: "global",
+    aliases: ["Nishitani Keiji"], articleSlug: "nishitani-keiji",
+    sourceRef: "nishitani-religion-and-nothingness", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "sri-aurobindo", name: "Sri Aurobindo", lifespan: "1872–1950", era: "modern", region: "india",
+    aliases: ["Aurobindo Ghose"], articleSlug: "sri-aurobindo",
+    sourceRef: "aurobindo-the-synthesis-of-yoga", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "radhakrishnan", name: "Sarvepalli Radhakrishnan", lifespan: "1888–1975", era: "modern", region: "india",
+    aliases: ["S. Radhakrishnan"], articleSlug: "radhakrishnan",
+    sourceRef: "radhakrishnan-the-hindu-view-of-life", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "ambedkar", name: "B. R. Ambedkar", lifespan: "1891–1956", era: "modern", region: "india",
+    aliases: ["Bhimrao Ramji Ambedkar"], articleSlug: "ambedkar",
+    sourceRef: "ambedkar-annihilation-of-caste", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "muhammad-iqbal", name: "Muhammad Iqbal", lifespan: "1877–1938", era: "modern", region: "india",
+    aliases: ["Allama Iqbal"], articleSlug: "muhammad-iqbal",
+    sourceRef: "iqbal-reconstruction-of-religious-thought", reviewedAt: "2026-12-20",
+  },
+  {
+    id: "al-afghani", name: "Jamal al-Din al-Afghani", lifespan: "1838–1897", era: "modern", region: "global",
+    aliases: ["Sayyid Jamal al-Din al-Afghani"], articleSlug: "al-afghani",
+    sourceRef: "al-afghani-al-urwa-al-wuthqa", reviewedAt: "2026-12-20",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

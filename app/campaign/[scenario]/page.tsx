@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getScenario } from "@/lib/campaign/registry";
 import { fakeItems, quotesForScenario } from "@/content/quotes";
 import { people } from "@/content/people";
+import { findArticleBySlug, sectionHref } from "@/lib/content/loader";
 import { buildRounds } from "@/lib/game/build-rounds";
 import { getScenarioReward } from "@/lib/rewards/registry";
 import { ScenarioPlay } from "@/components/game/ScenarioPlay";
@@ -25,7 +26,18 @@ export default async function ScenarioPage({ params }: { params: Promise<{ scena
   }
 
   const rounds = buildRounds(scenario, quotesForScenario(scenario.id), people, fakeItems);
+  const nextArticle = scenario.unlocks
+    .map((slug) => findArticleBySlug(slug))
+    .find((article) => article !== null);
+  const nextReading = nextArticle
+    ? { title: nextArticle.frontmatter.title, href: sectionHref(nextArticle) }
+    : undefined;
   return (
-    <ScenarioPlay scenario={scenario} rounds={rounds} reward={getScenarioReward(scenario.id)} />
+    <ScenarioPlay
+      scenario={scenario}
+      rounds={rounds}
+      reward={getScenarioReward(scenario.id)}
+      nextReading={nextReading}
+    />
   );
 }

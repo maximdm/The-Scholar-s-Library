@@ -20,11 +20,13 @@ import type {
   RightsStatusSchema,
   ScenarioDefSchema,
   ScenarioRewardSchema,
+  TransmissionSchema,
   WorkSchema,
 } from "./schema";
 
 export type RightsStatus = z.infer<typeof RightsStatusSchema>;
 export type CaveatFlag = z.infer<typeof CaveatFlagSchema>;
+export type Transmission = z.infer<typeof TransmissionSchema>;
 export type QuestionKind = z.infer<typeof QuestionKindSchema>;
 export type DistractorMode = z.infer<typeof DistractorModeSchema>;
 export type EraId = z.infer<typeof EraIdSchema>;

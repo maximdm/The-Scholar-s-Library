@@ -3,6 +3,8 @@ import Image from "next/image";
 import { campaigns, implementedScenarios, scenarios } from "@/lib/campaign/registry";
 import { ContinueCard } from "@/components/home/ContinueCard";
 import { RecentlyPlayed } from "@/components/home/RecentlyPlayed";
+import { MissedQueue } from "@/components/home/MissedQueue";
+import { buildMissedQuoteIndex } from "@/lib/progress/missed";
 
 const surfaces = [
   {
@@ -36,6 +38,7 @@ const surfaces = [
 ];
 
 export default function HomePage() {
+  const missedIndex = buildMissedQuoteIndex();
   return (
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-3xl outline outline-1 outline-outline-quiet">
@@ -78,6 +81,10 @@ export default function HomePage() {
 
       <div className="animate-fade-up delay-2">
         <ContinueCard />
+      </div>
+
+      <div className="animate-fade-up delay-2">
+        <MissedQueue index={missedIndex} />
       </div>
 
       <section aria-label="Surfaces" className="grid animate-fade-up grid-cols-2 gap-3 delay-3 sm:grid-cols-4">

@@ -55,6 +55,15 @@ export function loadAllArticles(): LoadedArticle[] {
   return articles;
 }
 
+/** Resolve a bare slug (unlock lists mix thinkers, ideas, schools and works) to its article. */
+export function findArticleBySlug(slug: string): LoadedArticle | null {
+  for (const section of Object.keys(SECTIONS) as Section[]) {
+    const article = loadArticle(section, slug);
+    if (article) return article;
+  }
+  return null;
+}
+
 export function sectionHref(article: LoadedArticle): string {
   return `/atlas/${article.section}/${article.slug}`;
 }

@@ -188,8 +188,8 @@ All listed screens have been generated in Stitch (`[x]`); local HTML export is p
 - [x] Build The Collage Desk: seeded deck, drag/keyboard placement, reading-order line, local save and text/SVG export
 
 ### Medium priority — Phase 2
-- [~] Implement Asian Thought's three scenarios from their registry entries (all 3 done); the
-  related article authoring, work nodes, graph edges and Asia map preset are still pending
+- [x] Asian Thought complete (2026-12-20): three playable scenarios, an article for every roster
+  member and unlock grant, connected graph edges and the Asia map preset in the filter panel
 - [ ] Implement Dark Ages, Bright Thought's four approved scenarios; author ~32 new thinker
   articles and work nodes; apply the binding accuracy rules; add the period-scoped map preset and
   cross-campaign edges

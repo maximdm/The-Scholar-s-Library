@@ -7,9 +7,9 @@ import type { MapEntry } from "@/lib/graph/map-entries";
 afterEach(cleanup);
 
 const entries: MapEntry[] = [
-  { country: "GR", slug: "pythagoras", title: "Pythagoras", href: "/atlas/thinkers/pythagoras", kind: "thinker", era: "ancient-greece", place: "Samos" },
-  { country: "GR", slug: "flux", title: "Flux", href: "/atlas/ideas/flux", kind: "idea", era: "ancient-greece" },
-  { country: "IN", slug: "nagarjuna", title: "Nagarjuna", href: "/atlas/thinkers/nagarjuna", kind: "thinker", era: "asian-thought" },
+  { country: "GR", slug: "pythagoras", title: "Pythagoras", href: "/atlas/thinkers/pythagoras", kind: "thinker", era: "ancient-greece", region: "mediterranean", place: "Samos" },
+  { country: "GR", slug: "flux", title: "Flux", href: "/atlas/ideas/flux", kind: "idea", era: "ancient-greece", region: "mediterranean" },
+  { country: "IN", slug: "nagarjuna", title: "Nagarjuna", href: "/atlas/thinkers/nagarjuna", kind: "thinker", era: "asian-thought", region: "india" },
 ];
 
 describe("ThoughtMap", () => {
@@ -38,6 +38,15 @@ describe("ThoughtMap", () => {
     fireEvent.change(screen.getByLabelText("Search entries"), { target: { value: "flux" } });
     const list = screen.getByRole("complementary", { name: "Entry list" });
     expect(within(list).getByRole("button", { name: /Greece/ })).toBeTruthy();
+  });
+
+  it("applies the Asia view preset from frontmatter regions", () => {
+    render(<ThoughtMap entries={entries} />);
+    fireEvent.click(screen.getByRole("button", { name: "Asia" }));
+
+    const list = screen.getByRole("complementary", { name: "Entry list" });
+    expect(within(list).getByRole("button", { name: /India/ })).toBeTruthy();
+    expect(within(list).queryByRole("button", { name: /Greece/ })).toBeNull();
   });
 
   it("selects a country from the side list", () => {

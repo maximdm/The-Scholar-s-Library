@@ -43,7 +43,7 @@ export function RelayLanding() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-6">
         <div className="rounded-xl bg-desk p-6 outline outline-1 outline-outline-quiet">
           <h2 className="font-headline text-2xl">Verses</h2>
@@ -136,17 +136,6 @@ export function RelayLanding() {
 
         {error && <p className="font-label text-sm text-rose">{error}</p>}
       </div>
-
-      <aside className="rounded-xl bg-desk p-5 outline outline-1 outline-outline-quiet">
-        <p className="font-label text-xs uppercase tracking-wider text-gold">Verse Relay</p>
-        <p className="mt-3 font-body text-sm leading-relaxed text-faded">
-          A passage appears with its final line blanked. Pick the right line before the timer runs
-          out. Speed and accuracy both score, and the host reveals the answer.
-        </p>
-        <p className="mt-4 font-label text-xs text-outline">
-          No timer or score is trusted from the browser — the server decides every point.
-        </p>
-      </aside>
     </div>
   );
 }

@@ -99,7 +99,7 @@ const seeds = [
   },
   {
     scenarioId: "the-linguistic-turn",
-    title: "Keeper of the Sentence",
+    title: "Curator of the Sentence",
     card: {
       imageSrc: "/images/rewards/the-linguistic-turn.svg",
       alt: "Gold quotation marks around a logical turnstile, above the letter L.",
@@ -112,7 +112,7 @@ const seeds = [
   },
   {
     scenarioId: "useful-minds",
-    title: "Keeper of Consequences",
+    title: "Comptroller of Consequences",
     card: {
       imageSrc: "/images/rewards/useful-minds.svg",
       alt: "A gold balance scale above a gear, above the letter U.",
@@ -125,7 +125,7 @@ const seeds = [
   },
   {
     scenarioId: "masters-of-suspicion",
-    title: "Keeper of the Hammer",
+    title: "Hermeneut of Suspicion",
     card: {
       imageSrc: "/images/rewards/masters-of-suspicion.svg",
       alt: "A gold hammer over a cracked mask, above the letter M.",
@@ -138,7 +138,7 @@ const seeds = [
   },
   {
     scenarioId: "german-idealism",
-    title: "Keeper of the Dialectic",
+    title: "Architect of the Absolute",
     card: {
       imageSrc: "/images/rewards/german-idealism.svg",
       alt: "A gold ascending spiral over three stepped lines, above the letter G.",
@@ -151,7 +151,7 @@ const seeds = [
   },
   {
     scenarioId: "the-critical-turn",
-    title: "Keeper of the Limits",
+    title: "Border Guard of Reason",
     card: {
       imageSrc: "/images/rewards/the-critical-turn.svg",
       alt: "A gold boundary line between a star and a compass, above the letter C.",
@@ -164,7 +164,7 @@ const seeds = [
   },
   {
     scenarioId: "the-salon",
-    title: "Keeper of the Conversation",
+    title: "Host of the Long Dinner",
     card: {
       imageSrc: "/images/rewards/the-salon.svg",
       alt: "A gold candle beside a coffee cup and a quill, above the letter S.",
@@ -177,7 +177,7 @@ const seeds = [
   },
   {
     scenarioId: "the-empiricists",
-    title: "Keeper of Experience",
+    title: "Collector of Impressions",
     card: {
       imageSrc: "/images/rewards/the-empiricists.svg",
       alt: "A gold eye above an open book, above the letter E.",
@@ -190,7 +190,7 @@ const seeds = [
   },
   {
     scenarioId: "the-rationalists",
-    title: "Keeper of the Clear Idea",
+    title: "Surveyor of Clear Ideas",
     card: {
       imageSrc: "/images/rewards/the-rationalists.svg",
       alt: "A gold geometric diagram of a circle and triangle, above the letter R.",
@@ -216,7 +216,7 @@ const seeds = [
   },
   {
     scenarioId: "the-new-heavens",
-    title: "Keeper of the Orbits",
+    title: "Corrector of Epicycles",
     card: {
       imageSrc: "/images/rewards/the-new-heavens.svg",
       alt: "A gold armillary sphere with an orbiting star, above the letter N.",
@@ -229,7 +229,7 @@ const seeds = [
   },
   {
     scenarioId: "the-humanists",
-    title: "Keeper of the Pen",
+    title: "Citizen of the Republic of Letters",
     card: {
       imageSrc: "/images/rewards/the-humanists.svg",
       alt: "A gold quill crossing an open book, above the letter H.",
@@ -268,7 +268,7 @@ const seeds = [
   },
   {
     scenarioId: "christian-philosophers",
-    title: "Keeper of the Schools",
+    title: "Master of the Sentences",
     card: {
       imageSrc: "/images/rewards/christian-philosophers.svg",
       alt: "A gold gothic arch over an open book, above the letter C.",
@@ -285,6 +285,84 @@ const seeds = [
     card: {
       imageSrc: "/images/rewards/morning-of-night.svg",
       alt: "A gold candle beside an open book, above the letter M.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "the-sceptics",
+    title: "Suspender of Judgement",
+    card: {
+      imageSrc: "/images/rewards/the-sceptics.svg",
+      alt: "A gold balance scale with an empty pan, above the letter S.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "the-forgotten-shelf",
+    title: "The Patient Cataloguer",
+    card: {
+      imageSrc: "/images/rewards/the-forgotten-shelf.svg",
+      alt: "A gold open book with a quill, above the letter W.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "minds-and-machines",
+    title: "Qualia Collector",
+    card: {
+      imageSrc: "/images/rewards/minds-and-machines.svg",
+      alt: "A gold brain with a glowing filament, above the letter M.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "justice-power-difference",
+    title: "Minister of the Open Question",
+    card: {
+      imageSrc: "/images/rewards/justice-power-difference.svg",
+      alt: "A gold balance scale over an open book, above the letter J.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "the-decolonial-turn",
+    title: "Cartographer of the Underside",
+    card: {
+      imageSrc: "/images/rewards/the-decolonial-turn.svg",
+      alt: "A gold compass over a cracked globe, above the letter D.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "decentering-philosophy",
+    title: "Polyglot of the Absolute",
+    card: {
+      imageSrc: "/images/rewards/decentering-philosophy.svg",
+      alt: "A gold globe encircled by a ribbon, above the letter C.",
       kind: "emblem",
       credit: "Procedural emblem for The Scholar's Library",
       license: "Project-owned",

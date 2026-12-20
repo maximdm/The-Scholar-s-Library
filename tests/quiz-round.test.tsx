@@ -37,6 +37,17 @@ describe("QuizRound round types", () => {
     expect(screen.queryByText(/“Three of these lines/)).toBeNull();
   });
 
+  it("labels every answer option, including a fifth", () => {
+    const fiveOptions: RoundView = {
+      ...baseRound,
+      options: ["One", "Two", "Three", "Four", "Five"],
+    };
+    render(<QuizRound scenario={scenario} rounds={[fiveOptions]} onFinished={() => {}} />);
+    for (const letter of ["A", "B", "C", "D", "E"]) {
+      expect(screen.getByText(letter)).toBeTruthy();
+    }
+  });
+
   it("renders a clue ladder region", () => {
     const ladderRound: RoundView = {
       ...baseRound,
