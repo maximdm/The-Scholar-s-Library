@@ -874,6 +874,257 @@ export const people: Person[] = [
     aliases: ["Sayyid Jamal al-Din al-Afghani"], articleSlug: "al-afghani",
     sourceRef: "al-afghani-al-urwa-al-wuthqa", reviewedAt: "2026-12-20",
   },
+  // Twentieth Century - Existence & Phenomenology
+  {
+    id: "husserl", name: "Edmund Husserl", lifespan: "1859–1938", era: "modern", region: "europe",
+    school: "Phenomenology", aliases: ["Edmund Gustav Albrecht Husserl"],
+    sourceRef: "husserl-logical-investigations", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "heidegger", name: "Martin Heidegger", lifespan: "1889–1976", era: "modern", region: "europe",
+    school: "Phenomenology", aliases: ["Martin Heidegger"],
+    sourceRef: "heidegger-letter-on-humanism", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "sartre", name: "Jean-Paul Sartre", lifespan: "1905–1980", era: "modern", region: "europe",
+    school: "Existentialism", aliases: ["Jean Paul Sartre"],
+    sourceRef: "sartre-existentialism-is-a-humanism", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "merleau-ponty", name: "Maurice Merleau-Ponty", lifespan: "1908–1961", era: "modern", region: "europe",
+    school: "Phenomenology", aliases: ["Maurice Merleau Ponty"],
+    sourceRef: "merleau-ponty-phenomenology-of-perception", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "de-beauvoir", name: "Simone de Beauvoir", lifespan: "1908–1986", era: "modern", region: "europe",
+    school: "Existentialism", aliases: ["Simone de Beauvoir"],
+    sourceRef: "beauvoir-the-second-sex", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "camus", name: "Albert Camus", lifespan: "1913–1960", era: "modern", region: "europe",
+    aliases: ["Albert Camus"],
+    sourceRef: "camus-the-myth-of-sisyphus", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "levinas", name: "Emmanuel Levinas", lifespan: "1906–1995", era: "modern", region: "europe",
+    school: "Phenomenology", aliases: ["Emmanuel Levinas"],
+    sourceRef: "levinas-totality-and-infinity", reviewedAt: "2026-12-21",
+  },
+  // Twentieth Century - Structures and Their Undoing
+  {
+    id: "levi-strauss", name: "Claude Lévi-Strauss", lifespan: "1908–2009", era: "modern", region: "europe",
+    school: "Structuralism", aliases: ["Claude Levi-Strauss"],
+    sourceRef: "levi-strauss-totemism", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "althusser", name: "Louis Althusser", lifespan: "1918–1990", era: "modern", region: "europe",
+    school: "Marxism", aliases: ["Louis Althusser"],
+    sourceRef: "althusser-ideology-and-ideological-state-apparatuses", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "foucault", name: "Michel Foucault", lifespan: "1926–1984", era: "modern", region: "europe",
+    school: "Post-structuralism", aliases: ["Michel Foucault"],
+    sourceRef: "foucault-the-history-of-sexuality-volume-1", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "derrida", name: "Jacques Derrida", lifespan: "1930–2004", era: "modern", region: "europe",
+    school: "Deconstruction", aliases: ["Jacques Derrida"],
+    sourceRef: "derrida-of-grammatology", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "deleuze", name: "Gilles Deleuze", lifespan: "1925–1995", era: "modern", region: "europe",
+    aliases: ["Gilles Deleuze"],
+    sourceRef: "deleuze-guattari-a-thousand-plateaus", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "lyotard", name: "Jean-François Lyotard", lifespan: "1924–1998", era: "modern", region: "europe",
+    school: "Postmodernism", aliases: ["Jean-Francois Lyotard"],
+    sourceRef: "lyotard-the-postmodern-condition", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "baudrillard", name: "Jean Baudrillard", lifespan: "1929–2007", era: "modern", region: "europe",
+    school: "Postmodernism", aliases: ["Jean Baudrillard"],
+    sourceRef: "baudrillard-simulacra-and-simulation", reviewedAt: "2026-12-21",
+  },
+  // Twentieth Century - Critical Theory
+  {
+    id: "horkheimer", name: "Max Horkheimer", lifespan: "1895–1973", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Max Horkheimer"],
+    sourceRef: "horkheimer-the-jews-and-europe", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "adorno", name: "Theodor W. Adorno", lifespan: "1903–1969", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Theodor Adorno", "Theodor Wiesengrund Adorno"],
+    sourceRef: "adorno-cultural-criticism-and-society", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "benjamin", name: "Walter Benjamin", lifespan: "1892–1940", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Walter Benjamin"],
+    sourceRef: "benjamin-theses-on-the-philosophy-of-history", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "marcuse", name: "Herbert Marcuse", lifespan: "1898–1979", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Herbert Marcuse"],
+    sourceRef: "marcuse-one-dimensional-man", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "fromm", name: "Erich Fromm", lifespan: "1900–1980", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Erich Fromm"],
+    sourceRef: "fromm-the-art-of-loving", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "habermas", name: "Jürgen Habermas", lifespan: "1929–", era: "modern", region: "europe",
+    school: "Critical Theory", aliases: ["Jurgen Habermas"],
+    sourceRef: "habermas-the-theory-of-communicative-action", reviewedAt: "2026-12-21",
+  },
+  // Women in the Library - The Public Voice
+  {
+    id: "harriet-taylor-mill", name: "Harriet Taylor Mill", lifespan: "1807–1858", era: "modern", region: "europe",
+    aliases: ["Harriet Taylor"], sourceRef: "taylor-mill-the-enfranchisement-of-women", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "rosa-luxemburg", name: "Rosa Luxemburg", lifespan: "1871–1919", era: "modern", region: "europe",
+    school: "Marxism", aliases: ["Rosa Luxemburg"], sourceRef: "luxemburg-the-russian-revolution", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "edith-stein", name: "Edith Stein", lifespan: "1891–1942", era: "modern", region: "europe",
+    school: "Phenomenology", aliases: ["Teresa Benedicta of the Cross"], sourceRef: "stein-on-the-problem-of-empathy", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "simone-weil", name: "Simone Weil", lifespan: "1909–1943", era: "modern", region: "europe",
+    aliases: ["Simone Weil"], sourceRef: "weil-gravity-and-grace", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "susanne-langer", name: "Susanne K. Langer", lifespan: "1895–1985", era: "modern", region: "global",
+    school: "Symbolic philosophy", aliases: ["Susanne Langer"], sourceRef: "langer-feeling-and-form", reviewedAt: "2026-12-21",
+  },
+  // Women in the Library - Rewriting the Canon
+  {
+    id: "elizabeth-anscombe", name: "Elizabeth Anscombe", lifespan: "1919–2001", era: "modern", region: "europe",
+    school: "Analytic philosophy", aliases: ["G. E. M. Anscombe", "Gertrude Elizabeth Margaret Anscombe"],
+    sourceRef: "anscombe-modern-moral-philosophy", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "philippa-foot", name: "Philippa Foot", lifespan: "1920–2010", era: "modern", region: "europe",
+    school: "Analytic philosophy", aliases: ["Philippa Foot"], sourceRef: "foot-natural-goodness", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "iris-murdoch", name: "Iris Murdoch", lifespan: "1919–1999", era: "modern", region: "europe",
+    aliases: ["Dame Iris Murdoch"], sourceRef: "murdoch-the-sublime-and-the-good", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "mary-midgley", name: "Mary Midgley", lifespan: "1919–2018", era: "modern", region: "europe",
+    aliases: ["Mary Midgley"], sourceRef: "midgley-beast-and-man", reviewedAt: "2026-12-21",
+  },
+  // Philosophy in Literature - The Stage & the Self
+  {
+    id: "shakespeare", name: "William Shakespeare", lifespan: "1564–1616", era: "early-modern", region: "europe",
+    aliases: ["Shakespeare"], sourceRef: "shakespeare-as-you-like-it-ii-7", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "calderon", name: "Pedro Calderón de la Barca", lifespan: "1600–1681", era: "early-modern", region: "europe",
+    aliases: ["Calderón"], sourceRef: "calderon-la-vida-es-sueno", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "racine", name: "Jean Racine", lifespan: "1639–1699", era: "early-modern", region: "europe",
+    aliases: ["Racine"], sourceRef: "racine-phedre", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "goethe", name: "Johann Wolfgang von Goethe", lifespan: "1749–1832", era: "enlightenment", region: "europe",
+    aliases: ["Goethe"], sourceRef: "goethe-faust-i", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "ibsen", name: "Henrik Ibsen", lifespan: "1828–1906", era: "modern", region: "europe",
+    aliases: ["Ibsen"], sourceRef: "ibsen-a-dolls-house", reviewedAt: "2026-12-21",
+  },
+  // Philosophy in Literature - The Novel as Argument
+  {
+    id: "dostoevsky", name: "Fyodor Dostoevsky", lifespan: "1821–1881", era: "modern", region: "europe",
+    aliases: ["Fyodor Mikhailovich Dostoevsky"], sourceRef: "dostoevsky-the-idiot", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "tolstoy", name: "Leo Tolstoy", lifespan: "1828–1910", era: "modern", region: "europe",
+    aliases: ["Count Lev Tolstoy"], sourceRef: "tolstoy-anna-karenina", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "kafka", name: "Franz Kafka", lifespan: "1883–1924", era: "modern", region: "europe",
+    aliases: ["Franz Kafka"], sourceRef: "kafka-the-zurau-aphorisms", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "musil", name: "Robert Musil", lifespan: "1880–1942", era: "modern", region: "europe",
+    aliases: ["Robert Musil"], sourceRef: "musil-the-man-without-qualities", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "thomas-mann", name: "Thomas Mann", lifespan: "1875–1955", era: "modern", region: "europe",
+    aliases: ["Thomas Mann"], sourceRef: "mann-the-magic-mountain", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "borges", name: "Jorge Luis Borges", lifespan: "1899–1986", era: "modern", region: "global",
+    aliases: ["Jorge Luis Borges"], sourceRef: "borges-poem-of-the-gifts", reviewedAt: "2026-12-21",
+  },
+  // Philosophy in Literature - The Poem Thinks
+  {
+    id: "donne", name: "John Donne", lifespan: "1572–1631", era: "early-modern", region: "europe",
+    aliases: ["John Donne"], sourceRef: "donne-meditation-xvii", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "holderlin", name: "Friedrich Hölderlin", lifespan: "1770–1843", era: "enlightenment", region: "europe",
+    aliases: ["Hölderlin"], sourceRef: "holderlin-patmos", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "dickinson", name: "Emily Dickinson", lifespan: "1830–1886", era: "modern", region: "global",
+    aliases: ["Emily Dickinson"], sourceRef: "dickinson-poems-314", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "rilke", name: "Rainer Maria Rilke", lifespan: "1875–1926", era: "modern", region: "europe",
+    aliases: ["Rilke"], sourceRef: "rilke-duino-elegies", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "eliot", name: "T. S. Eliot", lifespan: "1888–1965", era: "modern", region: "global",
+    aliases: ["Thomas Stearns Eliot"], sourceRef: "eliot-the-waste-land", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "celan", name: "Paul Celan", lifespan: "1920–1970", era: "modern", region: "europe",
+    aliases: ["Paul Celan"], sourceRef: "celan-todesfuge", reviewedAt: "2026-12-21",
+  },
+  // Ways of Knowing - The Logicians
+  {
+    id: "chrysippus", name: "Chrysippus", lifespan: "c. 280–207 BCE", era: "ancient-greece", region: "mediterranean",
+    school: "Stoicism", aliases: ["Chrysippus of Soli"], sourceRef: "diogenes-laertius-lives-vii", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "tarski", name: "Alfred Tarski", lifespan: "1901–1983", era: "modern", region: "europe",
+    aliases: ["Alfred Tarski"], sourceRef: "tarski-the-semantic-conception-of-truth", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "godel", name: "Kurt Gödel", lifespan: "1906–1978", era: "modern", region: "europe",
+    aliases: ["Kurt Godel"], sourceRef: "godel-on-formally-undecidable-propositions", reviewedAt: "2026-12-21",
+  },
+  // Ways of Knowing - What Is a Fact?
+  {
+    id: "duhem", name: "Pierre Duhem", lifespan: "1861–1916", era: "modern", region: "europe",
+    aliases: ["Pierre Maurice Marie Duhem"], sourceRef: "duhem-the-aim-and-structure-of-physical-theory", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "poincare", name: "Henri Poincaré", lifespan: "1854–1912", era: "modern", region: "europe",
+    aliases: ["Jules Henri Poincaré"], sourceRef: "poincare-science-and-hypothesis", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "popper", name: "Karl Popper", lifespan: "1902–1994", era: "modern", region: "europe",
+    aliases: ["Sir Karl Popper"], sourceRef: "popper-conjectures-and-refutations", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "kuhn", name: "Thomas Kuhn", lifespan: "1922–1996", era: "modern", region: "global",
+    aliases: ["Thomas S. Kuhn"], sourceRef: "kuhn-the-structure-of-scientific-revolutions", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "lakatos", name: "Imre Lakatos", lifespan: "1922–1974", era: "modern", region: "europe",
+    aliases: ["Imre Lakatos"], sourceRef: "lakatos-falsification-and-the-methodology-of-scientific-research-programmes", reviewedAt: "2026-12-21",
+  },
+  {
+    id: "feyerabend", name: "Paul Feyerabend", lifespan: "1924–1994", era: "modern", region: "global",
+    aliases: ["Paul K. Feyerabend"], sourceRef: "feyerabend-against-method", reviewedAt: "2026-12-21",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

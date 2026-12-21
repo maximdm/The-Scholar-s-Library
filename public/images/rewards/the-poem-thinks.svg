@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <rect width="640" height="480" fill="#16130e"/>
+  <rect x="18" y="18" width="604" height="444" fill="none" stroke="#4d4639" stroke-width="2"/>
+  <rect x="28" y="28" width="584" height="424" fill="none" stroke="#e8c176" stroke-width="1" opacity="0.5"/>
+  <g stroke="#e8c176" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M280 160 q -34 40 -18 98 M360 160 q 34 40 18 98"/>
+    <path d="M262 258 h 116 M320 160 v 98"/>
+    <path d="M320 160 v -26"/>
+    <path d="M290 204 h 60 M296 226 h 48"/>
+    <path d="M378 128 q 32 -6 44 26 q -32 12 -44 -26 z"/>
+    <path d="M378 128 q -6 26 20 38"/>
+    <path d="M96 96 h 34 M96 96 v 34 M544 96 h -34 M544 96 v 34 M96 384 h 34 M96 384 v -34 M544 384 h -34 M544 384 v -34"/>
+  </g>
+  <text x="320" y="428" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#e9e1d8">T</text>
+</svg>

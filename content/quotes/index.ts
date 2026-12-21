@@ -21,8 +21,18 @@ import { germanIdealismQuotes } from "./german-idealism";
 import { mastersOfSuspicionQuotes } from "./masters-of-suspicion";
 import { usefulMindsQuotes } from "./useful-minds";
 import { theLinguisticTurnQuotes } from "./the-linguistic-turn";
+import { existenceAndPhenomenologyQuotes } from "./existence-and-phenomenology";
+import { structuresAndTheirUndoingQuotes } from "./structures-and-their-undoing";
+import { criticalTheoryQuotes } from "./critical-theory";
 import { theScepticsQuotes } from "./the-sceptics";
 import { theForgottenShelfQuotes } from "./the-forgotten-shelf";
+import { thePublicVoiceQuotes } from "./the-public-voice";
+import { rewritingTheCanonQuotes } from "./rewriting-the-canon";
+import { theStageAndTheSelfQuotes } from "./the-stage-and-the-self";
+import { theNovelAsArgumentQuotes } from "./the-novel-as-argument";
+import { thePoemThinksQuotes } from "./the-poem-thinks";
+import { theLogiciansQuotes } from "./the-logicians";
+import { whatIsAFactQuotes } from "./what-is-a-fact";
 import { mindsAndMachinesQuotes } from "./minds-and-machines";
 import { justicePowerDifferenceQuotes } from "./justice-power-difference";
 import { theDecolonialTurnQuotes } from "./the-decolonial-turn";
@@ -52,8 +62,18 @@ export const allQuotes: Quote[] = [
   ...mastersOfSuspicionQuotes,
   ...usefulMindsQuotes,
   ...theLinguisticTurnQuotes,
+  ...existenceAndPhenomenologyQuotes,
+  ...structuresAndTheirUndoingQuotes,
+  ...criticalTheoryQuotes,
   ...theScepticsQuotes,
   ...theForgottenShelfQuotes,
+  ...thePublicVoiceQuotes,
+  ...rewritingTheCanonQuotes,
+  ...theStageAndTheSelfQuotes,
+  ...theNovelAsArgumentQuotes,
+  ...thePoemThinksQuotes,
+  ...theLogiciansQuotes,
+  ...whatIsAFactQuotes,
   ...mindsAndMachinesQuotes,
   ...justicePowerDifferenceQuotes,
   ...theDecolonialTurnQuotes,

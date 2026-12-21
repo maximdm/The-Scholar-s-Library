@@ -15,7 +15,7 @@ const seeds = [
     caveat: "Translated from Über Begriff und Gegenstand (1892). Frege admits the sentence is awkward: a concept cannot be the object a subject-term names. The paradox is the point, and Frege knew it.",
     rightsStatus: "public-domain",
     era: "modern",
-    scenarioIds: ["the-linguistic-turn"],
+    scenarioIds: ["the-linguistic-turn", "the-logicians"],
     difficulty: 5,
     kinds: ["identify-speaker"],
     aliases: ["Gottlob Frege"],

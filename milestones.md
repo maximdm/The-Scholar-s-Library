@@ -18,7 +18,7 @@ Detailed spec: `docs/PLAN.md` §9. Execution sequence: `plan.md`. Conventions: `
 | M5 | The Collage Desk | 1e | **Done** | M1 |
 | M6 | Phase 1 release gate | 1 | **Done** | M2, M3, M4, M5 |
 | M7 | Depth | 2 | **In progress** | M6 |
-| M8 | Full catalogue | 3 | Planned | M7 |
+| M8 | Full catalogue | 3 | **In progress** | M7 |
 
 M2–M5 are independent of each other and can be worked in parallel after M1.
 
@@ -393,7 +393,7 @@ References: `docs/PLAN.md` §3.5–3.9, §9 Phase 2.
 
 ## M8 — Full catalogue (Phase 3)
 
-**Status:** Planned · **Depends on:** M7
+**Status:** In progress · **Depends on:** M7
 
 Deliverables:
 - The 20th Century (4), Contemporary & Global (4), Women in the Library (3), Philosophy in
@@ -403,12 +403,16 @@ Deliverables:
   eight-player rooms, Quote Duel / Two Truths modes
 
 Exit criteria:
-- [ ] All 38 scenarios playable
+- [x] All 38 scenarios playable
 - [ ] Concept graph and geographic map cover the full chronological and global range
 - [ ] ADR-0013 rights clearance applied to every modern item
 - [ ] Content editor usable by a non-developer
 
 Risks: rights clearance scale, graph and map performance, moderation if sharing is added.
+
+2026-12-21: all 38 scenarios are implemented. Each has an eight-quote verified pool, roster
+records, a finale and a reward card; 261 tests pass. The atlas articles for the newly implemented
+scenarios' thinkers are the next content pass (the scenarios ship with no unlock grants yet).
 
 ---
 

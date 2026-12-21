@@ -16,7 +16,7 @@ const seeds = [
     caveat: "Translated from De Consolatione Philosophiae II.4: 'Adeo nihil est miserum nisi cum putes'. The words are Lady Philosophy's, which is worth remembering when quoting them as Boethius's.",
     rightsStatus: "public-domain",
     era: "medieval",
-    scenarioIds: ["morning-of-night"],
+    scenarioIds: ["morning-of-night", "the-logicians"],
     difficulty: 2,
     kinds: ["identify-speaker"],
     aliases: ["Anicius Manlius Severinus Boethius"],

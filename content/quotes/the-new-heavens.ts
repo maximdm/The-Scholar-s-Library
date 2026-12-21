@@ -102,7 +102,7 @@ const seeds = [
     caveat: "Translated from Il Saggiatore (1623), §6. 'Philosophy' means natural philosophy, what we would now call science. The book has not closed since.",
     rightsStatus: "public-domain",
     era: "early-modern",
-    scenarioIds: ["the-new-heavens"],
+    scenarioIds: ["the-new-heavens", "what-is-a-fact"],
     difficulty: 2,
     kinds: ["identify-speaker"],
     aliases: ["Galileo Galilei"],
