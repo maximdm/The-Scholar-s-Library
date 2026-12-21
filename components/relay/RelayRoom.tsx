@@ -4,16 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRelay } from "@/lib/realtime/useRelay";
 import { createIdentity, loadIdentity, saveIdentity } from "@/lib/relay/identity";
+import { useFocusMode } from "@/lib/relay/useFocusMode";
 import { getAnonymousUserId } from "@/lib/supabase/browser";
 import type { RelayIdentity } from "@/lib/relay/identity";
+import { FocusToggle } from "./FocusToggle";
 
 const CARD_LETTERS = ["A", "B", "C", "D", "E"];
 
 export function RelayRoom({ code }: { code: string }) {
   const { view, mode, error, send } = useRelay(code);
+  const { focus, setFocus } = useFocusMode();
   const [me, setMe] = useState<RelayIdentity | null>(null);
   const [copied, setCopied] = useState(false);
   const joined = useRef(false);
+
+  // Leaving the table should never leave the page scroll locked behind focus.
+  useEffect(() => {
+    if (view.status !== "playing") setFocus(false);
+  }, [view.status, setFocus]);
 
   useEffect(() => {
     let identity = loadIdentity();
@@ -144,10 +152,19 @@ export function RelayRoom({ code }: { code: string }) {
       )}
 
       {view.status === "playing" && round && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div
+          className={`grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px] ${
+            focus
+              ? "fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-ink p-4 pb-8 md:static md:z-auto md:overflow-visible md:bg-transparent md:p-0"
+              : ""
+          }`}
+        >
           <div className="space-y-4">
-            <section className="rounded-xl bg-desk px-8 py-8 outline outline-1 outline-outline-quiet">
-              <p className="font-label text-xs uppercase tracking-wider text-gold">Complete the verse</p>
+            <section className={`rounded-xl bg-desk px-4 py-5 outline outline-1 outline-outline-quiet sm:px-8 sm:py-8 ${focus ? "sticky top-0 z-10" : ""}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-label text-xs uppercase tracking-wider text-gold">Complete the verse</p>
+                <FocusToggle focus={focus} onToggle={() => setFocus((value) => !value)} />
+              </div>
               <p
                 className={`mt-2 inline-block rounded-full px-3 py-1 font-label text-[11px] ${
                   isMyTurn ? "bg-green-container text-green" : "bg-wood text-faded"
@@ -167,9 +184,13 @@ export function RelayRoom({ code }: { code: string }) {
                 </span>
               )}
               <div className="mx-auto mt-4 h-px w-16 bg-gold-leaf" aria-hidden="true" />
-              <div className="mt-6 space-y-2 font-body text-xl italic leading-relaxed text-parchment">
+              <div
+                className={`mt-6 space-y-2 font-body italic leading-relaxed text-parchment ${
+                  focus ? "text-2xl" : "text-xl"
+                }`}
+              >
                 {round.lines.map((line, i) => <p key={i}>{line}</p>)}
-                <p className={`font-body text-xl italic ${revealed ? "text-gold" : "text-outline"}`}>
+                <p className={`font-body italic ${revealed ? "text-gold" : "text-outline"}`}>
                   {revealed ? round.options[round.correctIndex!] : "— — — — —"}
                 </p>
               </div>
@@ -189,7 +210,7 @@ export function RelayRoom({ code }: { code: string }) {
                     type="button"
                     disabled={Boolean(myAnswer) || revealed || !me || !isMyTurn}
                     onClick={() => me && void send({ type: "answer", playerId: me.id, roundId: round.id, optionIndex: index })}
-                    className={`rounded-lg px-4 py-4 text-left font-body text-sm text-parchment outline outline-1 transition-colors disabled:cursor-default ${isCorrect ? "outline-green bg-green-container" : chosen ? "outline-gold-leaf bg-wood" : "outline-outline-quiet bg-desk hover:bg-wood"}`}
+                    className={`rounded-lg px-4 py-4 text-left font-body text-parchment outline outline-1 transition-colors disabled:cursor-default ${focus ? "text-base" : "text-sm"} ${isCorrect ? "outline-green bg-green-container" : chosen ? "outline-gold-leaf bg-wood" : "outline-outline-quiet bg-desk hover:bg-wood"}`}
                   >
                     <span className="mr-3 font-label text-xs text-gold">{CARD_LETTERS[index]}</span>
                     {option}
@@ -228,7 +249,7 @@ export function RelayRoom({ code }: { code: string }) {
             )}
           </div>
 
-          <aside className="space-y-4">
+          <aside className={focus ? "hidden" : "space-y-4"}>
             <div className="rounded-xl bg-desk p-4 outline outline-1 outline-outline-quiet">
               <p className="font-label text-xs uppercase tracking-wider text-gold">Leaderboard</p>
               <ol className="mt-3 space-y-2">

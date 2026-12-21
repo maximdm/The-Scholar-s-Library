@@ -5,6 +5,7 @@ import distractors from "@/content/poems/distractors.json";
 import { poemManifest } from "@/content/poems/manifest";
 import { loadPoem } from "@/lib/poems/load";
 import type { Poem } from "@/lib/poems/types";
+import { useFocusMode } from "@/lib/relay/useFocusMode";
 import {
   accuracyPercent,
   autoAdvanceDelay,
@@ -18,6 +19,7 @@ import {
   type VerseChoice,
   type VerseOption,
 } from "@/lib/poetry/verses";
+import { FocusToggle } from "./FocusToggle";
 
 const CARD_LETTERS = ["A", "B", "C", "D", "E"];
 
@@ -109,6 +111,7 @@ function TrailLine({ entry, isLatest }: { entry: MashupEntry; isLatest: boolean 
 }
 
 export function VerseCards() {
+  const { focus, setFocus } = useFocusMode();
   const [poemId, setPoemId] = useState<string | null>(null);
   const [poem, setPoem] = useState<Poem | null>(null);
   const [loading, setLoading] = useState(false);
@@ -283,7 +286,14 @@ export function VerseCards() {
       </section>
 
       {poem && section && (
-        <section aria-labelledby="verse-round-title" className="card p-4 sm:p-6">
+        <section
+          aria-labelledby="verse-round-title"
+          className={
+            focus
+              ? "fixed inset-0 z-40 flex flex-col overflow-hidden overscroll-contain bg-ink p-4 pb-8 md:static md:z-auto md:block md:overflow-visible md:bg-transparent md:p-0"
+              : "card p-4 sm:p-6"
+          }
+        >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <p className="eyebrow">
@@ -293,20 +303,23 @@ export function VerseCards() {
                 {section.title}
               </h2>
             </div>
-            <label className="font-label text-[10px] uppercase tracking-wider text-outline">
-              Section
-              <select
-                value={sectionIndex}
-                onChange={(event) => chooseSection(Number(event.target.value))}
-                className="mt-1 block max-w-[16rem] rounded-lg bg-ink-deep px-3 py-2 font-label text-xs normal-case tracking-normal text-parchment outline outline-1 outline-outline-quiet focus:outline-gold"
-              >
-                {poem.sections.map((entry, index) => (
-                  <option key={entry.id} value={index}>
-                    {entry.title} · {entry.lines.length} lines
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="flex items-end gap-2">
+              <label className="font-label text-[10px] uppercase tracking-wider text-outline">
+                Section
+                <select
+                  value={sectionIndex}
+                  onChange={(event) => chooseSection(Number(event.target.value))}
+                  className="mt-1 block max-w-[16rem] rounded-lg bg-ink-deep px-3 py-2 font-label text-xs normal-case tracking-normal text-parchment outline outline-1 outline-outline-quiet focus:outline-gold"
+                >
+                  {poem.sections.map((entry, index) => (
+                    <option key={entry.id} value={index}>
+                      {entry.title} · {entry.lines.length} lines
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <FocusToggle focus={focus} onToggle={() => setFocus((value) => !value)} />
+            </div>
           </div>
 
           <div className="mt-4 flex items-center gap-2">
@@ -329,7 +342,7 @@ export function VerseCards() {
           </div>
 
           {finished ? (
-            <div className="mt-5 space-y-4 border-t border-outline-quiet/50 pt-5">
+            <div className={`mt-5 space-y-4 border-t border-outline-quiet/50 pt-5 ${focus ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : ""}`}>
               <div>
                 <p className="eyebrow">Rounds complete</p>
                 <h3 className="mt-1 font-headline text-2xl">{title}</h3>
@@ -370,8 +383,8 @@ export function VerseCards() {
               </div>
             </div>
           ) : (
-            <div className="mt-5 space-y-3 border-t border-outline-quiet/50 pt-5">
-              <div className="space-y-2">
+            <div className={`mt-5 space-y-3 border-t border-outline-quiet/50 pt-5 ${focus ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+              <div className={`space-y-2 ${focus ? "shrink-0" : ""}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div role="group" aria-label="Poem variant" className="flex flex-wrap gap-2">
                     <button
@@ -448,9 +461,9 @@ export function VerseCards() {
                   <ol
                     ref={trailRef}
                     aria-label={variant === "mine" ? "Your version so far" : "The original so far"}
-                    className={`torn-paper relative space-y-1 bg-desk p-4 font-body text-base leading-relaxed sm:p-5 sm:text-lg ${
-                      variant === "original" || showAll ? "max-h-56 overflow-y-auto" : ""
-                    }`}
+                    className={`torn-paper relative space-y-1 bg-desk p-4 font-body leading-relaxed sm:p-5 sm:text-lg ${
+                      focus ? "text-lg" : "text-base"
+                    } ${variant === "original" || showAll || focus ? "max-h-56 overflow-y-auto" : ""}`}
                   >
                   {variant === "mine" ? (
                     <>
@@ -489,7 +502,7 @@ export function VerseCards() {
                   {latest ? `${latest.text}. ${CHOICE_TEXT[latest.choice]}` : ""}
                 </p>
 
-                <p className="font-label text-[10px] text-outline">
+                <p className={`font-label text-[10px] text-outline ${focus ? "hidden" : ""}`}>
                   {variant === "mine"
                     ? "Your picks so far, tinted green (right place), yellow (right poem) or red (wrong poem). The real line follows a miss in parentheses."
                     : "The poem as translated, up to this point."}
@@ -500,7 +513,11 @@ export function VerseCards() {
                 What comes next? Choose a card.
               </p>
 
-              <div className="space-y-2" role="group" aria-label="Next line options">
+              <div
+                className={`space-y-2 ${focus ? "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-1" : ""}`}
+                role="group"
+                aria-label="Next line options"
+              >
                 {options.map((option, index) => {
                   const choice = selected ? classifyOption(option, poem.id) : null;
                   const isSelected = selected?.text === option.text;
@@ -526,7 +543,7 @@ export function VerseCards() {
                       disabled={selected !== null}
                       aria-pressed={isSelected}
                       onClick={() => choose(option)}
-                      className={`flex min-h-[52px] w-full items-center gap-3 rounded-lg px-4 py-3 text-left font-body text-sm outline outline-1 transition-colors disabled:cursor-default ${tone}`}
+                      className={`flex min-h-[52px] w-full items-center gap-3 rounded-lg px-4 py-3 text-left font-body outline outline-1 transition-colors disabled:cursor-default ${focus ? "text-base" : "text-sm"} ${tone}`}
                     >
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wood font-label text-[11px] text-gold">
                         {CARD_LETTERS[index]}
