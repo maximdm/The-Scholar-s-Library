@@ -8,7 +8,8 @@
 **Phase 1 is complete (M1–M6).** 109 tests pass, the build is clean, all 18 routes return 200, and Verse Relay is verified against the live Supabase project.
 
 Phase 3 catalogue (2026-12-21): all 38 registered scenarios are now implemented with verified
-eight-quote pools, roster records, finales and reward cards; the suite is 261 tests.
+eight-quote pools, roster records, finales and reward cards, plus 55 new atlas articles and
+unlock grants; the suite is 261 tests.
 
 Phase 0 delivered: product constitution, semantic design system, 116 generated Stitch screens,
 14 ADRs, 12 campaigns / 38 scenarios across four surfaces, third-party notices, and the full spec.

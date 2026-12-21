@@ -411,8 +411,8 @@ Exit criteria:
 Risks: rights clearance scale, graph and map performance, moderation if sharing is added.
 
 2026-12-21: all 38 scenarios are implemented. Each has an eight-quote verified pool, roster
-records, a finale and a reward card; 261 tests pass. The atlas articles for the newly implemented
-scenarios' thinkers are the next content pass (the scenarios ship with no unlock grants yet).
+records, a finale and a reward card; 261 tests pass. The atlas adds 55 long-form articles for the
+new figures, and each newly implemented scenario grants its roster's articles as unlock targets.
 
 ---
 
