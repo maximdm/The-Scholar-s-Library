@@ -110,7 +110,13 @@ function TrailLine({ entry, isLatest }: { entry: MashupEntry; isLatest: boolean 
   );
 }
 
-export function VerseCards() {
+export function VerseCards({
+  initialPoemId,
+  hideWorkPicker = false,
+}: {
+  initialPoemId?: string;
+  hideWorkPicker?: boolean;
+} = {}) {
   const { focus, setFocus } = useFocusMode();
   const [poemId, setPoemId] = useState<string | null>(null);
   const [poem, setPoem] = useState<Poem | null>(null);
@@ -231,6 +237,13 @@ export function VerseCards() {
     resetRound();
   }
 
+  // Embedded use (Library full-poems page): load the preselected work once.
+  useEffect(() => {
+    if (initialPoemId && !poemId) void choosePoem(initialPoemId);
+    // choosePoem is recreated each render; poemId/initialPoemId are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPoemId, poemId]);
+
   function downloadMashup() {
     if (!poem) return;
     const blob = new Blob([savedText], { type: "text/plain;charset=utf-8" });
@@ -253,6 +266,7 @@ export function VerseCards() {
 
   return (
     <div className="space-y-4">
+      {!hideWorkPicker && (
       <section aria-labelledby="works-list" className="card p-4 sm:p-5">
         <h2 id="works-list" className="font-label text-[11px] uppercase tracking-wider text-gold">
           Choose a work
@@ -284,6 +298,7 @@ export function VerseCards() {
           {error && <p className="mt-3 font-label text-xs text-rose">{error}</p>}
         </div>
       </section>
+      )}
 
       {poem && section && (
         <section

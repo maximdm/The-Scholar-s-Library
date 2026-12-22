@@ -495,6 +495,14 @@ new figures, and each newly implemented scenario grants its roster's articles as
   stops at the Concluding Note. Verse Relay gains a long Book I opening passage verbatim from the
   generated text. Manifest, loader, distractor samples and poems tests updated.
 
+2026-12-22 (library): full poems from Verses shelved inside the Library, owner request.
+- New `/campaign/poems` page with a poem picker over all eleven sectioned texts: a Read mode
+  (whole sections, line-numbered, section selector) and a Play mode reusing VerseCards' next-verse
+  rounds on the same text (`initialPoemId`/`hideWorkPicker` props, no duplicate picker).
+- The campaign hub gains a "Full poems" section carding every work to its preselected
+  `/campaign/poems?poem=…` view; sitemap includes the shelf. Component tests cover read mode,
+  section loading and the embedded play mode.
+
 2026-12-22 (recommendations pass): daily challenge, spaced repetition, sharing, cabinet, search,
 insights, classroom, studio, PWA and optional cloud sync. Gates green.
 - ProgressRecord v3 (ADR-0027): per-quote review schedule (1/3/7/14/30/60-day ladder), argument-back

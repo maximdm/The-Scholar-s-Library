@@ -109,6 +109,7 @@ node scripts/build-poems.mjs <source-dir>
 ```
 
 Routes: `/`, `/daily` (quote + challenge), `/review`, `/cabinet`, `/campaign` (hub),
+`/campaign/poems` (full poem texts from Verses, readable and playable in the Library),
 `/campaign/[scenario]` (accepts `?mode=&timed=0&seed=` friend-challenge links),
 `/atlas/{thinkers,ideas,schools,works}/[slug]`, `/quotes/[id]`, `/atlas/mind-map`, `/atlas/map`,
 `/multiplayer`, `/multiplayer/[room]`, `/multiplayer/verses`, `/collage`, `/classroom`, `/insights`,

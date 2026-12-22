@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cabinet",
     "/review",
     "/campaign",
+    "/campaign/poems",
     "/atlas",
     "/atlas/mind-map",
     "/atlas/map",

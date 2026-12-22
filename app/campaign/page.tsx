@@ -13,6 +13,7 @@ import { ProgressSummary } from "@/components/campaign/ProgressSummary";
 import { HowToPlayButton } from "@/components/game/HowToPlayButton";
 import { RewardShelf } from "@/components/game/RewardShelf";
 import { ScenarioStars } from "@/components/campaign/ScenarioStars";
+import { poemManifest } from "@/content/poems/manifest";
 
 function roleNames(ids: string[], limit: number): string[] {
   return ids
@@ -74,6 +75,38 @@ export default async function CampaignHubPage({
           }))}
         />
       </div>
+
+      <section aria-labelledby="full-poems" className="animate-fade-up space-y-3 delay-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="full-poems" className="font-headline text-2xl">Full poems</h2>
+          <Link href="/campaign/poems" className="font-label text-xs text-gold hover:underline">
+            Open the shelf →
+          </Link>
+        </div>
+        <p className="font-body text-sm text-faded">
+          The complete epic texts from Verses, readable here section by section — or played as
+          next-verse rounds without leaving the Library.
+        </p>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {poemManifest.map((entry) => (
+            <li key={entry.id}>
+              <Link
+                href={`/campaign/poems?poem=${entry.id}`}
+                className="card group flex h-full flex-col p-4 hover:outline-gold-leaf focus-visible:outline-2 focus-visible:outline-gold"
+              >
+                <span className="font-label text-[10px] uppercase tracking-wider text-outline">
+                  {entry.author}
+                  {entry.translator ? ` · tr. ${entry.translator}` : ""}
+                </span>
+                <span className="mt-1 font-headline text-lg text-parchment group-hover:text-gold">
+                  {entry.title}
+                </span>
+                <span className="mt-1 font-label text-[11px] text-faded">Full text · next-verse rounds →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <nav aria-label="Filter campaigns" className="-mx-4 animate-fade-up overflow-x-auto px-4 pb-1 delay-2 sm:mx-0 sm:flex-wrap sm:px-0">
         <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
