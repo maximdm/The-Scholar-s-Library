@@ -11,6 +11,7 @@ import beowulf from "@/content/poems/beowulf.json";
 import roland from "@/content/poems/song-of-roland.json";
 import nibelungenlied from "@/content/poems/nibelungenlied.json";
 import paradiseLost from "@/content/poems/paradise-lost.json";
+import iliad from "@/content/poems/iliad.json";
 import distractorSamples from "@/content/poems/distractors.json";
 import { PoemSchema } from "@/lib/poems/types";
 
@@ -27,6 +28,7 @@ const poems = [
   roland,
   nibelungenlied,
   paradiseLost,
+  iliad,
 ].map((poem) => PoemSchema.parse(poem));
 
 describe("sectioned poem datasets", () => {
@@ -44,6 +46,7 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("song-of-roland")!.sections).toHaveLength(291);
     expect(byId.get("nibelungenlied")!.sections).toHaveLength(39);
     expect(byId.get("paradise-lost")!.sections).toHaveLength(12);
+    expect(byId.get("iliad")!.sections).toHaveLength(24);
   });
 
   it("segments Roland by laisse and the Nibelungenlied by adventure, without editorial leakage", () => {
@@ -66,6 +69,17 @@ describe("sectioned poem datasets", () => {
     expect(paradise.sections[11].id).toBe("paradise-lost-book-12");
     expect(paradise.sections[0].lines[0]).toContain("first disobedience");
     expect(paradise.sections[11].lines.at(-1)).toContain("solitary way");
+  });
+
+  it("segments the Iliad by book, skipping arguments and stripping footnote markers", () => {
+    const iliadData = poems.find((poem) => poem.id === "iliad")!;
+    expect(iliadData.sections[0].id).toBe("iliad-book-1");
+    expect(iliadData.sections[23].id).toBe("iliad-book-24");
+    expect(iliadData.sections[0].lines[0]).toContain("Achilles");
+    expect(iliadData.sections[23].lines.at(-1)).toContain("Hector");
+    const allLines = iliadData.sections.flatMap((section) => section.lines);
+    expect(allLines.some((line) => /^\[\d+\]/.test(line) || /\[\d+\]$/.test(line))).toBe(false);
+    expect(allLines.some((line) => line.startsWith("In the war of Troy"))).toBe(false);
   });
 
   it("keeps Inferno cantos in order", () => {

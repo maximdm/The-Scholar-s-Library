@@ -489,6 +489,12 @@ new figures, and each newly implemented scenario grants its roster's articles as
   generated text, alongside the pre-existing three-line Paradise Lost pack. Manifest, loader,
   distractor samples and poems tests updated.
 
+2026-12-22 (verses): The Iliad added in English, owner request.
+- Solo Verses gains Pope's Iliad (Project Gutenberg #6130; 24 books, 19,020 couplet lines) via a
+  new parser that skips each book's ARGUMENT/subtitle/prose blocks, strips footnote markers and
+  stops at the Concluding Note. Verse Relay gains a long Book I opening passage verbatim from the
+  generated text. Manifest, loader, distractor samples and poems tests updated.
+
 2026-12-22 (recommendations pass): daily challenge, spaced repetition, sharing, cabinet, search,
 insights, classroom, studio, PWA and optional cloud sync. Gates green.
 - ProgressRecord v3 (ADR-0027): per-quote review schedule (1/3/7/14/30/60-day ladder), argument-back

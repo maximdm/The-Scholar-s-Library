@@ -17,6 +17,7 @@
  *   pg391.txt    The Song of Roland (Scott-Moncrieff, 1919)
  *   pg38468.txt  The Nibelungenlied (Lettsom, revised edition 1901)
  *   pg26.txt     Paradise Lost (Milton, 12-book text)
+ *   pg6130.txt   The Iliad (Pope, 1715)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -582,6 +583,57 @@ function parseParadiseLost(lines) {
   return sections;
 }
 
+/* ------------------------------------------------------------------- Iliad */
+
+/**
+ * Pope's Iliad (Buckley edition): every book is headed "BOOK N." followed by
+ * an ARGUMENT block, a subtitle block and a prose-argument block, then verse.
+ * The Contents list repeats the headings (without arguments), so parsing
+ * starts at the first heading actually followed by an ARGUMENT, and stops at
+ * the Concluding Note. Footnote markers are stripped from verse lines.
+ */
+function parseIliad(lines) {
+  const start = lines.findIndex(
+    (line, index) =>
+      /^BOOK [IVXLCDM]+\.$/.test(line.trim()) &&
+      lines.slice(index, index + 30).some((candidate) => candidate.trim().startsWith("ARGUMENT")),
+  );
+  const sections = [];
+  let current = null;
+  let skipBlocks = 0;
+  let inSkippedBlock = false;
+
+  for (let index = start >= 0 ? start : 0; index < lines.length; index += 1) {
+    const text = cleanLine(lines[index]);
+    if (text === "CONCLUDING NOTE.") break;
+    const heading = text.match(/^BOOK ([IVXLCDM]+)\.$/);
+    if (heading) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(heading[1]);
+      current = { id: `iliad-book-${number}`, title: `Book ${heading[1]}`, lines: [] };
+      skipBlocks = 3;
+      inSkippedBlock = false;
+      continue;
+    }
+    if (!current) continue;
+    if (!text) {
+      if (inSkippedBlock && skipBlocks > 0) {
+        skipBlocks -= 1;
+        inSkippedBlock = false;
+      }
+      continue;
+    }
+    if (skipBlocks > 0) {
+      inSkippedBlock = true;
+      continue;
+    }
+    const line = text.replace(/\[\d+\]/g, "").trim();
+    if (line) current.lines.push(line);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* --------------------------------------------------------------------- main */
 
 const poems = [
@@ -734,6 +786,20 @@ const poems = [
       reviewedAt: "2026-12-22",
     },
     sections: parseParadiseLost(readGutenberg(26)),
+  },
+  {
+    file: "iliad.json",
+    meta: {
+      id: "iliad",
+      title: "The Iliad",
+      author: "Homer",
+      translator: "Alexander Pope",
+      translationYear: 1715,
+      rightsStatus: "public-domain",
+      sourceRef: "pope-iliad-1715",
+      reviewedAt: "2026-12-22",
+    },
+    sections: parseIliad(readGutenberg(6130)),
   },
   {
     file: "gilgamesh.json",

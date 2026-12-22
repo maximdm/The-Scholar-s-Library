@@ -20,4 +20,5 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "song-of-roland", title: "The Song of Roland", author: "Anonymous", translator: "C. K. Scott-Moncrieff", translationYear: 1919 },
   { id: "nibelungenlied", title: "The Nibelungenlied", author: "Anonymous", translator: "William Nanson Lettsom", translationYear: 1901 },
   { id: "paradise-lost", title: "Paradise Lost", author: "John Milton" },
+  { id: "iliad", title: "The Iliad", author: "Homer", translator: "Alexander Pope", translationYear: 1715 },
 ];
