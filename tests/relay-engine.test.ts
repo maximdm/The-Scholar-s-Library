@@ -188,6 +188,27 @@ describe("turn-based play", () => {
     expect(reset.state.seed).toBe(state.seed + 1);
     expect(reset.events.some((event) => event.type === "match:reset")).toBe(true);
   });
+
+  it("never deals future passage lines as distractors", () => {
+    let { state } = setup();
+    state = startMatch(seatFour(state));
+    const seen: Array<(typeof state.rounds)[number]> = [];
+    let current = state;
+    while (current.status === "playing") {
+      const turn = current.rounds[current.currentRoundIndex];
+      seen.push(turn);
+      current = applyCommand(current, { type: "reveal", playerId: "p1", roundId: turn.id }, shortCtx(T0)).state;
+    }
+    expect(seen.length).toBe(state.passage!.lines.length - 1);
+    for (const round of seen) {
+      const past = new Set(state.passage!.lines.slice(0, round.index));
+      const future = state.passage!.lines.slice(round.index + 1);
+      for (const option of round.options) {
+        if (option === round.options[round.correctIndex] || past.has(option)) continue;
+        expect(future).not.toContain(option);
+      }
+    }
+  });
 });
 
 describe("bot scholars", () => {

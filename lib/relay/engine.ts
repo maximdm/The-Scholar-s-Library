@@ -142,7 +142,10 @@ function buildOptions(
     sectionId: `${code}-${passage.id}`,
     lineIndex,
     correctLine: passage.lines[lineIndex],
-    samePoemLines: passage.lines,
+    // Only already-shown lines may serve as same-passage distractors. Future
+    // lines are upcoming answers; dealing them as decoys made multiplayer
+    // far harder than solo practice, whose distractors come from the whole work.
+    samePoemLines: passage.lines.slice(0, lineIndex),
     otherPoems: passages
       .filter((other) => other.id !== passage.id)
       .map((other) => ({ poemId: other.id, title: other.title, lines: other.lines })),
