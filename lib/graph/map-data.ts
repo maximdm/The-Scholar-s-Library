@@ -1,13 +1,13 @@
 import { sectionHref } from "@/lib/content/loader";
 import type { LoadedArticle } from "@/lib/content/loader";
-import { groupMapEntries } from "./map-entries";
+import { groupMapEntries, normalizeCountryCode } from "./map-entries";
 import type { MapDatum, MapEntry } from "./map-entries";
 
 export type { MapDatum, MapEntry } from "./map-entries";
 
 export function toMapEntry(article: LoadedArticle): MapEntry | null {
-  const country = article.frontmatter.country;
-  if (!country) return null;
+  const country = normalizeCountryCode(article.frontmatter.country);
+  if (country.length !== 2) return null;
   return {
     country,
     slug: article.frontmatter.slug,

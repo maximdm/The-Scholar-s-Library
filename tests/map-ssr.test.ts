@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { renderWorldMapToSvg, resolveTheme } from "@world-map/core";
+import { manifest, renderWorldMapToSvg, resolveTheme } from "@world-map/core";
 import { ANTIQUE_GOLD } from "@/lib/design/tokens";
+import { loadAllArticles } from "@/lib/content/loader";
+import { normalizeCountryCode } from "@/lib/graph/map-entries";
 
 /** ADR-0011 / MAP_SPIKE.md: the vendored library must be SSR-safe with no DOM. */
 describe("vendored @world-map/core", () => {
@@ -25,5 +27,15 @@ describe("vendored @world-map/core", () => {
 
   it("uses the DESIGN.md gold as the theme seed", () => {
     expect(resolveTheme("dark", { primary: ANTIQUE_GOLD }).palette.countryFill).toBe(ANTIQUE_GOLD);
+  });
+
+  it("supports every country code the atlas actually uses (after normalisation)", () => {
+    const supported = new Set(manifest.map((country) => country.id));
+    const used = new Set(
+      loadAllArticles()
+        .map((article) => normalizeCountryCode(article.frontmatter.country))
+        .filter((code) => code.length === 2),
+    );
+    expect([...used].filter((code) => !supported.has(code))).toEqual([]);
   });
 });

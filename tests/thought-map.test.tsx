@@ -58,4 +58,14 @@ describe("ThoughtMap", () => {
     expect(screen.getByRole("heading", { name: "India" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Nagarjuna" })).toBeTruthy();
   });
+
+  it("never hands an unsupported country id to the map library (MQ regression)", () => {
+    const withTerritory: MapEntry[] = [
+      ...entries,
+      { country: "MQ", slug: "fanon", title: "Frantz Fanon", href: "/atlas/thinkers/fanon", kind: "thinker", era: "modern", region: "global", place: "Fort-de-France" },
+    ];
+    const { container } = render(<ThoughtMap entries={withTerritory} />);
+    expect(container.querySelector('[data-country-id="GR"]')).toBeTruthy();
+    expect(container.querySelector('[data-country-id="MQ"]')).toBeNull();
+  });
 });

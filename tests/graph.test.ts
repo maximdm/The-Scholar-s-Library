@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadAllArticles } from "@/lib/content/loader";
 import { buildGraph } from "@/lib/graph/build";
 import { buildMapData } from "@/lib/graph/map-data";
-import { filterMapEntries, groupMapEntries, mapMaxValue } from "@/lib/graph/map-entries";
+import { filterMapEntries, groupMapEntries, mapMaxValue, normalizeCountryCode } from "@/lib/graph/map-entries";
 
 describe("buildGraph", () => {
   const articles = loadAllArticles();
@@ -53,6 +53,15 @@ describe("buildMapData", () => {
     const total = Object.values(data).reduce((sum, d) => sum + d.value, 0);
     expect(total).toBe(articles.filter((a) => a.frontmatter.country).length);
     expect(data.GR?.value).toBeGreaterThan(0);
+  });
+
+  it("folds Martinique (MQ) into France instead of emitting an unsupported code", () => {
+    // Regression: the vendored map throws on unknown ids and blanked /atlas/map.
+    expect(data.MQ).toBeUndefined();
+    const expectedFrance = articles.filter((a) => ["FR", "MQ"].includes(a.frontmatter.country ?? "")).length;
+    expect(data.FR?.value).toBe(expectedFrance);
+    expect(normalizeCountryCode("mq")).toBe("FR");
+    expect(normalizeCountryCode("GR")).toBe("GR");
   });
 
   it("produces resolvable article links and a usable scale domain", () => {

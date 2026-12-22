@@ -21,6 +21,25 @@ export interface MapDatum {
 }
 
 /**
+ * The vendored dataset (177 ids) omits small overseas territories, and the
+ * library throws on an unknown scope id. Territories that are part of a
+ * sovereign state in the dataset map to that parent for display purposes
+ * (e.g. Fanon's Martinique folds into France); the article keeps its exact
+ * ISO2 frontmatter — this is display normalisation only.
+ */
+export const COUNTRY_PARENT_OVERRIDES: Readonly<Record<string, string>> = {
+  MQ: "FR", GP: "FR", GF: "FR", RE: "FR",
+  GU: "US", VI: "US", AS: "US", MP: "US",
+  GI: "GB", GG: "GB", IM: "GB", JE: "GB", SH: "GB",
+  FO: "DK", AX: "FI",
+};
+
+export function normalizeCountryCode(country?: string | null): string {
+  const code = (country ?? "").trim().toUpperCase();
+  return COUNTRY_PARENT_OVERRIDES[code] ?? code;
+}
+
+/**
  * ADR-0011 / PLAN §4.5: country values are derived from article frontmatter, never
  * hand-written. `country` (ISO2) is orientation metadata only, not a historical claim.
  */
@@ -28,7 +47,7 @@ export function groupMapEntries(entries: MapEntry[]): Record<string, MapDatum> {
   const data: Record<string, MapDatum> = {};
 
   for (const entry of entries) {
-    const code = entry.country?.toUpperCase();
+    const code = normalizeCountryCode(entry.country);
     if (!code || code.length !== 2) continue;
     const previous = data[code];
     const value = (previous?.value ?? 0) + 1;

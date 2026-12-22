@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { WorldMap } from "@world-map/core/react";
+import { manifest } from "@world-map/core";
 import type { MapScope } from "@world-map/core";
 import {
   ANTIQUE_GOLD,
@@ -21,6 +22,28 @@ import type { MapEntry } from "@/lib/graph/map-entries";
  * something meaningful instead of showing the whole world nearly empty.
  */
 const MEDITERRANEAN: MapScope = { type: "countries", ids: ["GR", "TR", "IT", "EG"] };
+
+/** The vendored library throws on unknown scope ids; never hand it one. */
+const SUPPORTED_COUNTRY_IDS = new Set(manifest.map((country) => country.id));
+
+/** Keeps a map-library failure inside the map panel instead of blanking the page. */
+class WorldMapErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="flex h-full min-h-[320px] items-center justify-center p-6 text-center">
+        <p className="max-w-sm font-body text-sm leading-relaxed text-faded">
+          The map itself failed to load, but every entry is still listed beside it — pick a
+          place from the list, or clear the filters and try again.
+        </p>
+      </div>
+    );
+  }
+}
 const KINDS = ["all", "thinker", "idea", "school", "work"] as const;
 
 /** PLAN §4.5: view presets driven by frontmatter `region`, never hand-written country lists. */
@@ -67,7 +90,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
     if (typeof document.elementFromPoint !== "function") return;
     const element = document.elementFromPoint(event.clientX, event.clientY);
     const country = element?.closest<SVGElement>("[data-country-id]")?.dataset.countryId;
-    if (!country || !data[country]) return;
+    if (!country || !safeData[country]) return;
     setSelectedCountry((current) => (current === country ? null : country));
     revealList();
   }
@@ -91,8 +114,12 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
   }, [entries, kind, era, query, preset]);
 
   const data = useMemo(() => groupMapEntries(filtered), [filtered]);
-  const maxValue = mapMaxValue(data);
-  const countryIds = Object.keys(data);
+  const safeData = useMemo(
+    () => Object.fromEntries(Object.entries(data).filter(([code]) => SUPPORTED_COUNTRY_IDS.has(code))),
+    [data],
+  );
+  const maxValue = mapMaxValue(safeData);
+  const countryIds = Object.keys(safeData);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, MapEntry[]>();
@@ -107,8 +134,8 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
   }, [filtered]);
 
   useEffect(() => {
-    if (selectedCountry && !data[selectedCountry]) setSelectedCountry(null);
-  }, [selectedCountry, data]);
+    if (selectedCountry && !safeData[selectedCountry]) setSelectedCountry(null);
+  }, [selectedCountry, safeData]);
 
   const selectedEntries = selectedCountry
     ? (grouped.find(([code]) => code === selectedCountry)?.[1] ?? [])
@@ -187,7 +214,8 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
           onPointerDown={onMapPointerDown}
           onPointerUp={onMapPointerUp}
         >
-          <WorldMap
+          <WorldMapErrorBoundary>
+            <WorldMap
             mode="svg"
             scope={scope}
             fit="scope"
@@ -205,7 +233,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
               tooltipBackground: PARCHMENT,
               tooltipColor: READING_DESK,
             }}
-            data={data}
+            data={safeData}
             colorScale={{ type: "linear", domain: [0, maxValue], range: [WOOD, GOLD_LEAF] }}
             tooltip
             legend={{ title: "Atlas entries" }}
@@ -213,7 +241,7 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
             selectedIds={selectedCountry ? [selectedCountry] : []}
             onSelectionChange={(ids) => {
               const next = ids[0] ?? null;
-              if (next && data[next]) {
+              if (next && safeData[next]) {
                 setSelectedCountry(next);
                 revealList();
               } else {
@@ -230,7 +258,8 @@ export function ThoughtMap({ entries }: { entries: MapEntry[] }) {
               links: false,
             }}
             ariaLabel={`Map of Thought with ${countryIds.length} regions and ${filtered.length} entries`}
-          />
+            />
+          </WorldMapErrorBoundary>
         </div>
         <p className="font-label text-[11px] text-outline" aria-live="polite">
           {countryIds.length} regions · {filtered.length} of {entries.length} entries · scroll to
