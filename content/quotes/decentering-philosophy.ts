@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const decenteringPhilosophyQuotes: Quote[] = [
   {
     id: "nishida-pure-experience",
+    takeaway: "Nishida's starting point: pure experience precedes the split between subject and object; thinking comes after, to divide what was already one.",
     transmission: "reconstructed",
     text: "Pure experience is experience before the split between subject and object.",
     attribution: { personId: "nishida-kitaro", label: "Nishida Kitarō", caveatFlag: "paraphrase" },
@@ -21,6 +22,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "tanabe-metanoetics",
+    takeaway: "Tanabe's postwar philosophy as repentance: reason alone cannot save what reason broke; metanoetics begins in the confession.",
     transmission: "reconstructed",
     text: "Philosophy must pass through repentance, not reason alone.",
     attribution: { personId: "tanabe-hajime", label: "Tanabe Hajime", caveatFlag: "paraphrase" },
@@ -34,6 +36,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "nishitani-emptiness",
+    takeaway: "Nishitani's Kyoto-school reading: emptiness is not nothingness but the field in which things can be themselves; sunyata as home rather than void.",
     transmission: "reconstructed",
     text: "Emptiness is not nothingness; it is the field in which things can be themselves.",
     attribution: { personId: "nishitani-keiji", label: "Nishitani Keiji", caveatFlag: "paraphrase" },
@@ -47,6 +50,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "aurobindo-all-life-yoga",
+    takeaway: "Aurobindo's integral yoga: all life is yoga; no retreat from the world, because the world is the practice.",
     transmission: "direct",
     text: "All life is yoga.",
     attribution: { personId: "sri-aurobindo", label: "Sri Aurobindo" },
@@ -60,6 +64,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "radhakrishnan-living-inquiry",
+    takeaway: "Radhakrishnan's plea: Indian philosophy is a living inquiry, not a museum of dogma; an argument continued, not a text embalmed.",
     transmission: "reconstructed",
     text: "Indian philosophy is a living inquiry, not a museum of dogma.",
     attribution: { personId: "radhakrishnan", label: "Radhakrishnan", caveatFlag: "paraphrase" },
@@ -73,6 +78,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "ambedkar-caste-mind",
+    takeaway: "Ambedkar's line from Annihilation of Caste: caste is a notion, a state of the mind, which is why law alone cannot end it.",
     transmission: "direct",
     text: "Caste is a notion; it is a state of the mind.",
     attribution: { personId: "ambedkar", label: "B. R. Ambedkar" },
@@ -86,6 +92,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "iqbal-worlds-beyond-stars",
+    takeaway: "Iqbal's verse: there are worlds beyond the stars; selfhood as infinite striving, his answer to both fatalism and materialism.",
     transmission: "direct",
     text: "There are worlds beyond the stars.",
     attribution: { personId: "muhammad-iqbal", label: "Muhammad Iqbal", caveatFlag: "translation" },
@@ -99,6 +106,7 @@ export const decenteringPhilosophyQuotes: Quote[] = [
   },
   {
     id: "al-afghani-renewal",
+    takeaway: "Al-Afghani's reformist formula: Muslims must unite and master modern science without abandoning their faith; renewal as borrowing the tool, not the theology.",
     transmission: "reconstructed",
     text: "Muslims must unite and master modern science without abandoning their faith.",
     attribution: { personId: "al-afghani", label: "Jamal al-Din al-Afghani", caveatFlag: "paraphrase" },
@@ -109,5 +117,19 @@ export const decenteringPhilosophyQuotes: Quote[] = [
     era: "modern", scenarioIds: ["decentering-philosophy"], difficulty: 4,
     kinds: ["identify-speaker"], aliases: ["Sayyid Jamal al-Din al-Afghani"],
     distractors: ["Muhammad Iqbal", "Ambedkar", "Dussel"], verified: true,
+  },
+  {
+    id: "ambedkar-educate-agitate-organise",
+    transmission: "reported",
+    text: "Educate, agitate, organise.",
+    attribution: { personId: "ambedkar", label: "B. R. Ambedkar", caveatFlag: "reported" },
+    sourceRef: "ambedkar-bahishkrit-hitakarini-sabha-motto",
+    reviewedAt: "2026-12-22",
+    caveat: "The motto of Ambedkar's movement; the exact first utterance is unrecorded, the priorities are not.",
+    takeaway: "Ambedkar's three verbs in order: literacy first, protest second, solidarity third. The order is the argument.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["decentering-philosophy"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Nishida Kitarō","Tanabe Hajime","Nishitani Keiji"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theNovelAsArgumentQuotes: Quote[] = [
   {
     id: "dostoevsky-beauty-saves",
+    takeaway: "Prince Myshkin's claim: beauty will save the world; the novel tests it to destruction, believing it and doubting it at once.",
     transmission: "direct",
     text: "Beauty will save the world.",
     attribution: { personId: "dostoevsky", label: "Fyodor Dostoevsky", caveatFlag: "translation" },
@@ -21,6 +22,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "tolstoy-happy-families",
+    takeaway: "Anna Karenina's opening: all happy families are alike, each unhappy family unhappy in its own way; the taxonomy that organizes the whole novel.",
     transmission: "direct",
     text: "All happy families are alike; each unhappy family is unhappy in its own way.",
     attribution: { personId: "tolstoy", label: "Leo Tolstoy", caveatFlag: "translation" },
@@ -34,6 +36,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "kafka-cage-bird",
+    takeaway: "Kafka's inversion: a cage went in search of a bird; the trap hunts you, you do not walk into it.",
     transmission: "direct",
     text: "A cage went in search of a bird.",
     attribution: { personId: "kafka", label: "Franz Kafka" },
@@ -47,6 +50,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "kafka-axe-frozen-sea",
+    takeaway: "Kafka's letter on books: a book must be the axe for the frozen sea within us; reading as assault that breaks what ice has sealed.",
     transmission: "direct",
     text: "A book must be the axe for the frozen sea within us.",
     attribution: { personId: "kafka", label: "Franz Kafka" },
@@ -60,6 +64,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "musil-sense-possibility",
+    takeaway: "Musil's Man Without Qualities: if there is a sense of reality, there must also be a sense of possibility; utopia as a direction, not a place.",
     transmission: "direct",
     text: "If there is a sense of reality, there must also be a sense of possibility.",
     attribution: { personId: "musil", label: "Robert Musil", caveatFlag: "translation" },
@@ -73,6 +78,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "mann-novel-argues",
+    takeaway: "Mann's definition: the novel can argue the way a life argues, by showing what a person becomes under particular conditions; fiction as thought experiment.",
     transmission: "reconstructed",
     text: "The novel can argue the way a life argues: by showing what a person becomes under particular conditions.",
     attribution: { personId: "thomas-mann", label: "Thomas Mann", caveatFlag: "paraphrase" },
@@ -86,6 +92,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "borges-paradise-library",
+    takeaway: "Borges' confession: he always imagined Paradise would be a kind of library; the afterlife as a good afternoon among the shelves.",
     transmission: "direct",
     text: "I have always imagined that Paradise will be a kind of library.",
     attribution: { personId: "borges", label: "Jorge Luis Borges" },
@@ -99,6 +106,7 @@ export const theNovelAsArgumentQuotes: Quote[] = [
   },
   {
     id: "dostoevsky-sick-spiteful",
+    takeaway: "The Underground Man's opening: a sick man, a spiteful man; the first antihero who knows exactly what he is and argues anyway.",
     transmission: "direct",
     text: "I am a sick man... I am a spiteful man.",
     attribution: { personId: "dostoevsky", label: "Fyodor Dostoevsky", caveatFlag: "translation" },
@@ -109,5 +117,19 @@ export const theNovelAsArgumentQuotes: Quote[] = [
     era: "modern", scenarioIds: ["the-novel-as-argument"], difficulty: 2,
     kinds: ["identify-speaker"], aliases: ["Fyodor Mikhailovich Dostoevsky"],
     distractors: ["Leo Tolstoy", "Franz Kafka", "Robert Musil"], verified: true,
+  },
+  {
+    id: "mann-writer-difficulty",
+    transmission: "direct",
+    text: "A writer is someone for whom writing is more difficult than it is for other people.",
+    attribution: { personId: "thomas-mann", label: "Thomas Mann", caveatFlag: "translation" },
+    sourceRef: "mann-essays",
+    reviewedAt: "2026-12-22",
+    caveat: "From Mann's essays, in a standard translation; the self-diagnosis of a famously slow craftsman.",
+    takeaway: "Mann's professional secret: talent is not ease but a raised standard of difficulty.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["the-novel-as-argument"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Fyodor Dostoevsky","Leo Tolstoy","Franz Kafka"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

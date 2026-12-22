@@ -77,6 +77,13 @@ describe("fabricated items", () => {
       expect(ids.has(fake.id)).toBe(false);
     }
   });
+
+  it("gives every implemented scenario at least two forgeries", () => {
+    for (const scenario of implementedScenarios) {
+      const pool = fakeItems.filter((f) => f.scenarioIds.includes(scenario.id));
+      expect(pool.length, scenario.id).toBeGreaterThanOrEqual(2);
+    }
+  });
 });
 
 describe("schema rejects invalid content", () => {

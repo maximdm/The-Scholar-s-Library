@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theForgottenShelfQuotes: Quote[] = [
   {
     id: "christine-alone",
+    takeaway: "Christine de Pizan turns the widow's cell into a studio: alone am I, and alone I wish to be; solitude claimed as the condition of writing.",
     transmission: "direct",
     text: "Alone am I, and alone I wish to be.",
     attribution: { personId: "christine-de-pizan", label: "Christine de Pizan", caveatFlag: "translation" },
@@ -21,6 +22,7 @@ export const theForgottenShelfQuotes: Quote[] = [
   },
   {
     id: "astell-born-slaves",
+    takeaway: "Mary Astell's question ends the debate before it starts: if all men are born free, how is it that all women are born slaves?",
     transmission: "direct",
     text: "If all men are born free, how is it that all women are born slaves?",
     attribution: { personId: "mary-astell", label: "Mary Astell" },
@@ -34,6 +36,7 @@ export const theForgottenShelfQuotes: Quote[] = [
   },
   {
     id: "sor-juana-study",
+    takeaway: "Sor Juana reframes study: not to know more, but to ignore less; learning as self-defence against nonsense.",
     transmission: "direct",
     text: "I study not to know more, but to ignore less.",
     attribution: { personId: "sor-juana", label: "Sor Juana Inés de la Cruz", caveatFlag: "translation" },
@@ -47,6 +50,7 @@ export const theForgottenShelfQuotes: Quote[] = [
   },
   {
     id: "sor-juana-hombres",
+    takeaway: "Sor Juana turns the accusation around: foolish men accuse women of the very faults their own praise and blame create; the double bind named in 1691.",
     transmission: "direct",
     text: "Foolish men, who accuse women without reason.",
     attribution: { personId: "sor-juana", label: "Sor Juana Inés de la Cruz", caveatFlag: "translation" },
@@ -60,6 +64,7 @@ export const theForgottenShelfQuotes: Quote[] = [
   },
   {
     id: "du-chatelet-happiness",
+    takeaway: "Du Chatelet, translator of Newton, insists the love of study is the most necessary passion for happiness; an education in itself.",
     transmission: "reconstructed",
     text: "The love of study is the most necessary passion for happiness.",
     attribution: { personId: "du-chatelet", label: "Émilie du Châtelet", caveatFlag: "paraphrase" },
@@ -73,6 +78,7 @@ export const theForgottenShelfQuotes: Quote[] = [
   },
   {
     id: "christine-city",
+    takeaway: "The Book of the City of Ladies: a city built of women's examples, its walls raised against slander; memory as architecture and defence.",
     transmission: "reconstructed",
     text: "The city of ladies is built against the slander of men.",
     attribution: { personId: "christine-de-pizan", label: "Christine de Pizan", caveatFlag: "paraphrase" },
@@ -83,5 +89,19 @@ export const theForgottenShelfQuotes: Quote[] = [
     era: "medieval", scenarioIds: ["the-forgotten-shelf"], difficulty: 4,
     kinds: ["identify-speaker"], aliases: ["Christine de Pisan"],
     distractors: ["Hildegard of Bingen", "Mary Astell", "Margaret Cavendish"], verified: true,
+  },
+  {
+    id: "cavendish-as-ambitious",
+    transmission: "direct",
+    text: "I am not covetous, but as ambitious as ever any of my sex was, is, or can be.",
+    attribution: { personId: "margaret-cavendish", label: "Margaret Cavendish", caveatFlag: "translation" },
+    sourceRef: "cavendish-letter-to-readers-poems-and-fancies",
+    reviewedAt: "2026-12-22",
+    caveat: "From her address to the reader in Poems and Fancies (1653), in her own English.",
+    takeaway: "Cavendish's plain declaration of intent, made before anyone had agreed to read her.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-forgotten-shelf"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Christine de Pizan","Mary Astell","Sor Juana Inés de la Cruz"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

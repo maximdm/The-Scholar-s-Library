@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const whatIsAFactQuotes: Quote[] = [
   {
     id: "kant-empty-blind",
+    takeaway: "Kant's critical bargain: thoughts without content are empty, intuitions without concepts are blind; knowledge needs both, which is why empiricism and rationalism each fail alone.",
     transmission: "direct",
     text: "Thoughts without content are empty, intuitions without concepts are blind.",
     attribution: { personId: "kant", label: "Immanuel Kant", caveatFlag: "translation" },
@@ -21,6 +22,7 @@ export const whatIsAFactQuotes: Quote[] = [
   },
   {
     id: "duhem-holism",
+    takeaway: "Duhem's holism: an experiment in physics never condemns an isolated hypothesis, only a whole theoretical group; you can always blame a neighbour.",
     transmission: "reconstructed",
     text: "An experiment in physics can never condemn an isolated hypothesis, only a whole theoretical group.",
     attribution: { personId: "duhem", label: "Pierre Duhem", caveatFlag: "paraphrase" },
@@ -34,6 +36,7 @@ export const whatIsAFactQuotes: Quote[] = [
   },
   {
     id: "poincare-house-stones",
+    takeaway: "Poincare's image: science is built with facts as a house is with stones, but a collection of facts is no more a science than a heap of stones is a house; relations are the cement.",
     transmission: "direct",
     text: "Science is built up with facts, as a house is with stones. But a collection of facts is no more a science than a heap of stones is a house.",
     attribution: { personId: "poincare", label: "Henri Poincaré", caveatFlag: "translation" },
@@ -47,6 +50,7 @@ export const whatIsAFactQuotes: Quote[] = [
   },
   {
     id: "popper-falsifiability",
+    takeaway: "Popper's line of demarcation: the criterion of scientific status is falsifiability; a theory must forbid something to count.",
     transmission: "direct",
     text: "The criterion of the scientific status of a theory is its falsifiability.",
     attribution: { personId: "popper", label: "Karl Popper" },
@@ -60,6 +64,7 @@ export const whatIsAFactQuotes: Quote[] = [
   },
   {
     id: "kuhn-normal-science",
+    takeaway: "Kuhn's reversal: normal science does not aim at novelties; it tidies up inside a paradigm, and revolutions happen when the tidying fails.",
     transmission: "direct",
     text: "Normal science does not aim at novelties of fact or theory.",
     attribution: { personId: "kuhn", label: "Thomas Kuhn" },
@@ -70,5 +75,19 @@ export const whatIsAFactQuotes: Quote[] = [
     era: "modern", scenarioIds: ["what-is-a-fact"], difficulty: 3,
     kinds: ["identify-speaker"], aliases: ["Thomas S. Kuhn"],
     distractors: ["Karl Popper", "Imre Lakatos", "Pierre Duhem"], verified: true,
+  },
+  {
+    id: "hume-flames",
+    transmission: "direct",
+    text: "Commit it then to the flames, for it can contain nothing but sophistry and illusion.",
+    attribution: { personId: "hume", label: "Hume", caveatFlag: "translation" },
+    sourceRef: "hume-enquiry-xii",
+    reviewedAt: "2026-12-22",
+    caveat: "The Enquiry's famous final instruction about books that contain neither abstract reasoning nor experimental matter.",
+    takeaway: "The most quotable book-burning in philosophy: Hume's fork, applied with a straight face.",
+    rightsStatus: "public-domain",
+    era: "enlightenment", scenarioIds: ["what-is-a-fact"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Immanuel Kant","Pierre Duhem","Henri Poincaré"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

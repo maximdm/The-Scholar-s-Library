@@ -32,6 +32,8 @@ Accepted records are binding; write a new record to supersede an old one rather 
 | [0023](0023-turn-based-verse-relay.md) | Make Verse Relay a turn-based next-verse game | Accepted | 2026-12-17 |
 | [0024](0024-collage-card-model-and-browser.md) | Extend the Collage Desk card model and add a pinned deck browser (supersedes part of 0014) | Accepted | 2026-12-19 |
 | [0025](0025-source-check-rounds.md) | Teach source criticism with explicit transmission metadata and source-check rounds | Accepted | 2026-12-20 |
+| [0026](0026-collage-deck-excludes-thinker-names.md) | Exclude thinker-name cards from the Collage deck (supersedes the deck-composition clause of 0014) | Accepted | 2026-12-22 |
+| [0027](0027-progress-v3-review-schedule.md) | ProgressRecord v3: spaced-review schedule, reflections and daily-challenge completion | Accepted | 2026-12-22 |
 
 ## Status values
 

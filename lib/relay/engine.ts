@@ -1,6 +1,7 @@
 import { MAX_PLAYERS, channelTopic } from "@/lib/realtime/contract";
-import type { RelayCommand, RelayEvent, RelayPassage } from "@/lib/realtime/contract";
+import type { BotLevel, RelayCommand, RelayEvent, RelayPassage } from "@/lib/realtime/contract";
 import { buildVerseOptions } from "@/lib/poetry/verses";
+import { createRng, hashSeed } from "@/lib/prng";
 
 /**
  * ADR-0003 / ADR-0017: the ONLY place score, correctness and receipt time are decided.
@@ -10,7 +11,35 @@ import { buildVerseOptions } from "@/lib/poetry/verses";
  * A correct pick fits one verse and advances the passage; a miss passes the turn
  * while the line stays open; when everyone has missed, the line is revealed and
  * the passage advances. Most fitted verses wins.
+ *
+ * Bot scholars: a host may seat bots to fill empty seats. Their turns are
+ * resolved by the server (seeded, deterministic per round) inside the request
+ * that produced them, so no client ever answers on a bot's behalf.
  */
+
+/** Bot accuracy by difficulty level (seeded, deterministic per round). */
+export const BOT_ACCURACY_BY_LEVEL: Record<BotLevel, number> = {
+  gentle: 0.4,
+  scholar: 0.55,
+  formidable: 0.78,
+};
+
+export const BOT_PERSONALITIES: Record<BotLevel, string> = {
+  gentle: "A gentle guesser — mostly harmless.",
+  scholar: "A steady scholar of verses.",
+  formidable: "Formidable. Watch the cards.",
+};
+
+const BOT_IDENTITIES = [
+  { name: "Automaton", avatar: "Bust" },
+  { name: "Clockwork Owl", avatar: "Globe" },
+  { name: "Poem-Golem", avatar: "Lamp" },
+  { name: "The Understudy", avatar: "Quill" },
+];
+
+export function isBotPlayer(playerId: string): boolean {
+  return playerId.startsWith("bot-");
+}
 
 export interface RelayPlayer {
   id: string;
@@ -22,6 +51,8 @@ export interface RelayPlayer {
   streak: number;
   /** Verses fitted in the right place. */
   fits: number;
+  /** Bot difficulty for bot scholars; absent for humans. */
+  botLevel?: BotLevel;
 }
 
 export interface RelayAnswer {
@@ -94,6 +125,7 @@ function lobbyEvent(state: RoomState, ctx: EngineContext): RelayEvent {
     hostId: state.hostId,
     players: state.players.map((p) => ({
       id: p.id, name: p.name, avatar: p.avatar, seat: p.seat, ready: p.ready,
+      ...(p.botLevel ? { botLevel: p.botLevel } : {}),
     })),
   };
 }
@@ -300,6 +332,33 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
       return withEvents(next, ctx, [lobbyEvent(next, ctx)]);
     }
 
+    case "addBot": {
+      if (!player) return fail("Unknown player");
+      if (player.id !== state.hostId) return fail("Only the host can seat a bot");
+      if (state.status !== "waiting") return fail("Room is not accepting players");
+      if (state.players.length >= MAX_PLAYERS) return fail(`Room is full (${MAX_PLAYERS} players)`);
+      const seat = Math.max(...state.players.map((p) => p.seat), 0) + 1;
+      const identity = BOT_IDENTITIES[(seat - 1) % BOT_IDENTITIES.length];
+      const next: RoomState = {
+        ...state,
+        players: [
+          ...state.players,
+          {
+            id: `bot-${seat}`,
+            name: identity.name,
+            avatar: identity.avatar,
+            seat,
+            ready: true,
+            score: 0,
+            streak: 0,
+            fits: 0,
+            botLevel: command.difficulty ?? "scholar",
+          },
+        ],
+      };
+      return withEvents(next, ctx, [lobbyEvent(next, ctx)]);
+    }
+
     case "ready": {
       if (!player) return fail("Unknown player");
       if (state.status !== "waiting") return fail("Game already started");
@@ -426,4 +485,39 @@ export function applyCommand(state: RoomState, command: RelayCommand, ctx: Engin
     default:
       return fail("Unknown command");
   }
+}
+
+/**
+ * Drains every consecutive bot turn in the current request, so a bot's move
+ * never dangles waiting for a client command that will never come. Deterministic
+ * per (room seed, round, bot) and safe to call after ANY command; a no-op when
+ * the active turn belongs to a human.
+ */
+export function resolveBotTurns(state: RoomState, ctx: EngineContext): CommandResult {
+  let current = state;
+  const events: RelayEvent[] = [];
+  // Each iteration resolves at least one answer; the cap is pure paranoia.
+  for (let step = 0; step < 256; step += 1) {
+    if (current.status !== "playing") break;
+    const round = current.rounds[current.currentRoundIndex];
+    const turnPlayer = current.players[current.turnPlayerIndex];
+    if (!round || round.revealed || !turnPlayer || !isBotPlayer(turnPlayer.id)) break;
+
+    const rng = createRng(hashSeed(`${current.seed}:${round.id}:${turnPlayer.id}`));
+    const correct = rng() < BOT_ACCURACY_BY_LEVEL[turnPlayer.botLevel ?? "scholar"];
+    const optionIndex = correct
+      ? round.correctIndex
+      : [0, 1, 2, 3, 4].filter((i) => i !== round.correctIndex)[
+          Math.floor(rng() * 4) % 4
+        ];
+    const result = applyCommand(
+      current,
+      { type: "answer", playerId: turnPlayer.id, roundId: round.id, optionIndex },
+      ctx,
+    );
+    if (result.error) break;
+    current = result.state;
+    events.push(...result.events);
+  }
+  return { state: current, events };
 }

@@ -884,9 +884,11 @@ shuffled deck, arrange them into a philosophical thought or poem, save locally, 
 
 ### Card pool
 
-Derived at build time from the typed content library (ADR-0004/0007): thinker names, idea names,
-school names, terms and short cleared quote fragments. Four card kinds — `thinker`, `idea`, `word`,
-`fragment`. Every card carries a **source chip** linking to its atlas article or work, plus inherited
+Derived at build time from the typed content library (ADR-0004/0007): idea names, school names,
+work titles, terms and short cleared quote fragments, plus public-domain verse lines and fixed
+connectors. Six card kinds — `idea`, `word`, `fragment`, `school`, `work`, `connector` (ADR-0026
+removed thinker-name cards: names are labels rather than language, and the source chips already
+carry attribution). Every card carries a **source chip** linking to its atlas article or work, plus inherited
 `rightsStatus` and any `caveat`. `restricted` items never enter the deck (content-integrity test).
 Cards therefore double as a discovery route into the atlas: a player who likes a word can follow its
 chip to the long-form article.

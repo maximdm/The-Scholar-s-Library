@@ -82,6 +82,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [activeCollageId, setActiveCollageId] = useState<string | null>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
+  const [browserLimit, setBrowserLimit] = useState(60);
   const [browserQuery, setBrowserQuery] = useState("");
   const [browserKind, setBrowserKind] = useState<string>("all");
   const [savedQuery, setSavedQuery] = useState("");
@@ -129,6 +130,19 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
         .filter((group) => group.cards.length > 0),
     [browserCards, options.kinds],
   );
+
+  // Bounded rendering: the full filtered list can be ~1,000 cards, so the dialog
+  // mounts one window at a time and grows on demand (ADR-0014 deck scale).
+  const visibleBrowserGroups = useMemo(() => {
+    let remaining = browserLimit;
+    return browserGroups
+      .map((group) => {
+        const cards = group.cards.slice(0, Math.max(0, remaining));
+        remaining -= cards.length;
+        return { ...group, cards };
+      })
+      .filter((group) => group.cards.length > 0);
+  }, [browserGroups, browserLimit]);
 
   const savedFiltered = useMemo(() => {
     const query = savedQuery.trim().toLowerCase();
@@ -551,7 +565,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
               <p className="mt-2 font-headline text-3xl">{state.order.length}</p>
               <p className="font-label text-xs text-outline">cards remaining · {state.hand.length} in hand</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => setBrowserOpen(true)} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded">Browse the deck</button>
+                <button type="button" onClick={() => { setBrowserLimit(60); setBrowserOpen(true); }} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded">Browse the deck</button>
                 <button type="button" onClick={() => { setPendingFilters(state.filters); setShowFilters(true); }} className="rounded-full bg-wood px-3 py-1 font-label text-xs text-faded lg:hidden">Filter</button>
               </div>
             </div>
@@ -953,7 +967,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
               id="browser-search"
               type="search"
               value={browserQuery}
-              onChange={(event) => setBrowserQuery(event.target.value)}
+              onChange={(event) => { setBrowserQuery(event.target.value); setBrowserLimit(60); }}
               placeholder="Thinker, author, era, school…"
               className="mt-1 w-full rounded-lg bg-ink-deep px-3 py-2 font-body text-sm text-parchment outline outline-1 outline-outline-quiet focus:outline-gold"
             />
@@ -963,7 +977,7 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                   key={kind}
                   type="button"
                   aria-pressed={browserKind === kind}
-                  onClick={() => setBrowserKind(kind)}
+                  onClick={() => { setBrowserKind(kind); setBrowserLimit(60); }}
                   className={`rounded-full px-2 py-1 font-label text-[10px] ${browserKind === kind ? "bg-gold-leaf text-ink-on-gold" : "bg-wood text-faded"}`}
                 >
                   {kind}
@@ -972,9 +986,9 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
             </div>
             <div className="mt-3 flex-1 space-y-4 overflow-auto pr-1">
               {browserGroups.length === 0 && <p className="font-body text-sm italic text-outline">No card matches that search.</p>}
-              {browserGroups.map((group) => (
+              {visibleBrowserGroups.map((group) => (
                 <section key={group.kind} aria-label={`${group.kind} cards`}>
-                  <p className="font-label text-[10px] uppercase tracking-wider text-gold">{group.kind} · {group.cards.length}</p>
+                  <p className="font-label text-[10px] uppercase tracking-wider text-gold">{group.kind} · {browserGroups.find((entry) => entry.kind === group.kind)?.cards.length ?? group.cards.length}</p>
                   <ul className="mt-1 space-y-1">
                     {group.cards.map((card) => {
                       const status = pinStatus(card);
@@ -1000,6 +1014,20 @@ export function CollageDesk({ deck }: { deck: CollageCard[] }) {
                   </ul>
                 </section>
               ))}
+              {browserCards.length > browserLimit && (
+                <div className="flex items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setBrowserLimit((current) => current + 60)}
+                    className="rounded-full bg-wood px-3 py-1.5 font-label text-xs text-faded hover:text-gold"
+                  >
+                    Show more cards
+                  </button>
+                  <p className="font-label text-[11px] text-outline">
+                    Showing {Math.min(browserLimit, browserCards.length)} of {browserCards.length}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

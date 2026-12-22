@@ -10,6 +10,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "adelard-reason-halter",
+    takeaway: "Adelard of Bath, fresh from Arab teachers, demands his own reason: the Natural Questions is a declaration of independence from authority.",
     transmission: "direct",
     text: "From my Arab teachers I have learned one thing: to follow reason, while you are led by a halter.",
     attribution: { personId: "adelard-of-bath", label: "Adelard of Bath", caveatFlag: "translation" },
@@ -27,6 +28,7 @@ const seeds = [
   },
   {
     id: "bernard-dwarfs-giants",
+    takeaway: "The most quotable line about progress: we see farther not by taller eyes but by standing on the accumulated past.",
     transmission: "reported",
     text: "We are like dwarfs sitting on the shoulders of giants.",
     attribution: { personId: "bernard-of-chartres", label: "Bernard of Chartres", caveatFlag: "reported" },
@@ -44,6 +46,7 @@ const seeds = [
   },
   {
     id: "john-salisbury-age-benefit",
+    takeaway: "Knowledge is cumulative and social: the present knows more than the past because it leans on it, and honesty means admitting the lean.",
     transmission: "direct",
     text: "We enjoy the benefit of the age preceding us, and often know more than it, not by our own genius but by leaning on the strength of others.",
     attribution: { personId: "john-of-salisbury", label: "John of Salisbury", caveatFlag: "translation" },
@@ -61,6 +64,7 @@ const seeds = [
   },
   {
     id: "dante-brutes-virtue",
+    takeaway: "Dante's Ulysses urges humans to pursue virtue and knowledge; the line is heroic exactly where it damns him.",
     transmission: "direct",
     text: "You were not made to live as brutes, but to pursue virtue and knowledge.",
     attribution: { personId: "dante", label: "Dante", caveatFlag: "translation" },
@@ -78,6 +82,7 @@ const seeds = [
   },
   {
     id: "dante-love-moves-stars",
+    takeaway: "The last line of the Comedy: the love that moves the sun and the other stars, a whole cosmos turned by desire.",
     transmission: "direct",
     text: "Love that moves the sun and the other stars.",
     attribution: { personId: "dante", label: "Dante", caveatFlag: "translation" },
@@ -95,6 +100,7 @@ const seeds = [
   },
   {
     id: "dante-bread-of-exile",
+    takeaway: "Exile taught Dante what Florence hid: how salty is the bread of others, the taste of dependence and the price of speaking freely.",
     transmission: "direct",
     text: "You shall find how salty is the bread of others, and how hard the road up and down another's stairs.",
     attribution: { personId: "dante", label: "Dante", caveatFlag: "translation" },
@@ -112,6 +118,7 @@ const seeds = [
   },
   {
     id: "marsilius-human-legislator",
+    takeaway: "Marsilius defies the papal claim: legislation belongs to the whole body of citizens, a human maker of human law.",
     transmission: "direct",
     text: "The whole body of citizens, or its prevailing part, is the human legislator.",
     attribution: { personId: "marsilius-of-padua", label: "Marsilius of Padua", caveatFlag: "translation" },
@@ -129,6 +136,7 @@ const seeds = [
   },
   {
     id: "william-world-soul",
+    takeaway: "William of Conches reads the Timaeus straight: the world-soul is the Holy Spirit, Platonism fused with Christianity to his critics' horror.",
     transmission: "direct",
     text: "The soul of the world, according to some, is the Holy Spirit.",
     attribution: { personId: "william-of-conches", label: "William of Conches", caveatFlag: "translation" },
@@ -143,6 +151,34 @@ const seeds = [
     aliases: ["Guillaume de Conches"],
     distractors: ["Adelard of Bath", "Bernard of Chartres", "John of Salisbury"],
     verified: true,
+  },
+  {
+    id: "dante-midway-forest",
+    transmission: "direct",
+    text: "Midway upon the journey of our life I found myself within a forest dark, for the straightforward pathway had been lost.",
+    attribution: { personId: "dante", label: "Dante", caveatFlag: "translation" },
+    sourceRef: "dante-inferno-i-1-3",
+    reviewedAt: "2026-12-22",
+    caveat: "The Comedy's opening tercet, in a standard English translation.",
+    takeaway: "The most famous opening in literature: midlife, off the path, in the dark. Philosophy begins lost.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["laic-europe","the-poem-thinks"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Adelard of Bath","Bernard of Chartres","John of Salisbury"], verified: true,
+  },
+  {
+    id: "dante-glory-penetrates",
+    transmission: "direct",
+    text: "The glory of Him who moves all things penetrates the universe.",
+    attribution: { personId: "dante", label: "Dante", caveatFlag: "translation" },
+    sourceRef: "dante-paradiso-i-1",
+    reviewedAt: "2026-12-22",
+    caveat: "Paradiso's opening line, in a standard translation.",
+    takeaway: "The Comedy ends as it must: the physics of love, stated as light passing through everything.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["laic-europe","the-poem-thinks"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Adelard of Bath","Bernard of Chartres","John of Salisbury"], verified: true,
   },
 ];
 

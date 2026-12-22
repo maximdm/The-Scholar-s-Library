@@ -9,6 +9,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "boethius-nothing-is-miserable",
+    takeaway: "Boethius, awaiting execution, argues that fortune cannot touch the mind: misery is a judgement, and judgements can be wrong.",
     text: "Nothing is miserable unless you think it so.",
     attribution: { personId: "boethius", label: "Boethius", caveatFlag: "translation" },
     sourceRef: "boethius-consolation-ii-4",
@@ -25,6 +26,7 @@ const seeds = [
   },
   {
     id: "boethius-happy-misfortune",
+    takeaway: "The Consolation's hardest turn: past happiness is itself a loss, so clinging to what was makes ruin double.",
     text: "In every adversity of fortune, to have been happy is the most unhappy kind of misfortune.",
     attribution: { personId: "boethius", label: "Boethius", caveatFlag: "translation" },
     sourceRef: "boethius-consolation-ii-4",
@@ -41,6 +43,7 @@ const seeds = [
   },
   {
     id: "boethius-love-law",
+    takeaway: "Where coercion ends, love binds: the strongest law is the one a willing heart imposes on itself.",
     text: "Who can give law to lovers? Love is a greater law to itself.",
     attribution: { personId: "boethius", label: "Boethius", caveatFlag: "translation" },
     sourceRef: "boethius-consolation-iii-12",
@@ -57,6 +60,7 @@ const seeds = [
   },
   {
     id: "dionysius-darkness-beyond-light",
+    takeaway: "Pseudo-Dionysius prays past light itself: God is found in unknowing, a darkness brighter than every image.",
     text: "We pray that we may come to this Darkness which is beyond light, and, without seeing and without knowing, see and know that which is above vision and knowledge.",
     attribution: { personId: "pseudo-dionysius", label: "Pseudo-Dionysius", caveatFlag: "pseudonymous" },
     sourceRef: "pseudo-dionysius-mystical-theology-2",
@@ -73,6 +77,7 @@ const seeds = [
   },
   {
     id: "dionysius-one-beyond-all",
+    takeaway: "Negative theology's core: the One exceeds every category, so denial gets closer than praise.",
     text: "Plunge into the Darkness where truly dwells, as the Oracles declare, that ONE who is beyond all.",
     attribution: { personId: "pseudo-dionysius", label: "Pseudo-Dionysius", caveatFlag: "pseudonymous" },
     sourceRef: "pseudo-dionysius-mystical-theology-1",
@@ -89,6 +94,7 @@ const seeds = [
   },
   {
     id: "eriugena-nature-general-name",
+    takeaway: "Eriugena defines nature so broadly it includes even what is not: one division meant to hold God, creation and nothingness in a single map.",
     text: "Nature is the general name for all things, both those which are and those which are not.",
     attribution: { personId: "john-scotus-eriugena", label: "John Scotus Eriugena", caveatFlag: "translation" },
     sourceRef: "eriugena-periphyseon-i",
@@ -105,6 +111,7 @@ const seeds = [
   },
   {
     id: "eriugena-authority-from-reason",
+    takeaway: "Reason is the root, authority the branch: for Eriugena, true authority persuades because it is reasonable, never the reverse.",
     text: "Authority proceeds from true reason, but reason certainly does not proceed from authority.",
     attribution: { personId: "john-scotus-eriugena", label: "John Scotus Eriugena", caveatFlag: "translation" },
     sourceRef: "eriugena-periphyseon-i-513",
@@ -121,6 +128,7 @@ const seeds = [
   },
   {
     id: "alcuin-ingeld-and-christ",
+    takeaway: "Alcuin's question, what has the warrior Ingeld to do with Christ, was the culture war of the Carolingian court, fought over poems.",
     text: "What has Ingeld to do with Christ?",
     attribution: { personId: "alcuin-of-york", label: "Alcuin of York", caveatFlag: "translation" },
     sourceRef: "alcuin-epistola-124",
@@ -134,6 +142,48 @@ const seeds = [
     aliases: ["Alcuin"],
     distractors: ["Boethius", "Cassiodorus", "Isidore of Seville"],
     verified: true,
+  },
+  {
+    id: "isidore-letters-indices",
+    transmission: "direct",
+    text: "Letters are signs of things, the signs of words, and they have force so great that they bring us the voice of the speaking without a voice.",
+    attribution: { personId: "isidore-of-seville", label: "Isidore of Seville", caveatFlag: "translation" },
+    sourceRef: "isidore-etymologiae-i-3-1",
+    reviewedAt: "2026-12-22",
+    caveat: "Etymologiae I.3.1, the encyclopedia's own definition of writing; a standard rendering.",
+    takeaway: "Isidore's media theory: dead marks carrying living speech. The encyclopedia begins with writing itself.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["morning-of-night"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Boethius","Pseudo-Dionysius","John Scotus Eriugena"], verified: true,
+  },
+  {
+    id: "boethius-love-rules-the-sky",
+    transmission: "direct",
+    text: "O happy race of men, if love that rules the sky may guide your minds!",
+    attribution: { personId: "boethius", label: "Boethius", caveatFlag: "translation" },
+    sourceRef: "boethius-consolation-ii-m8",
+    reviewedAt: "2026-12-22",
+    caveat: "The close of the Consolation's second book of verse, in a standard English translation of the Latin.",
+    takeaway: "Philosophy's answer to Lady Philosophy's geometry: order in the cosmos is love, and minds can follow it.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["morning-of-night"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Pseudo-Dionysius","John Scotus Eriugena","Alcuin of York"], verified: true,
+  },
+  {
+    id: "boethius-all-fortune-good",
+    transmission: "direct",
+    text: "All fortune is in some sense good, for the good it teaches and the bad it corrects.",
+    attribution: { personId: "boethius", label: "Boethius", caveatFlag: "translation" },
+    sourceRef: "boethius-consolation-iv-6",
+    reviewedAt: "2026-12-22",
+    caveat: "A compression of the fourth book's hardest conclusion; the argument runs longer than the tagline.",
+    takeaway: "The Consolation's most radical turn: even ruin is pedagogy, which is easy to state and brutal to live.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["morning-of-night"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Pseudo-Dionysius","John Scotus Eriugena","Alcuin of York"], verified: true,
   },
 ];
 

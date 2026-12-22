@@ -29,9 +29,11 @@ describe("deck derivation (ADR-0014 / ADR-0013)", () => {
   });
 
   it("contains every card kind and links source chips to articles", () => {
+    // ADR-0026: no thinker-name cards; every kind is language.
     expect(new Set(deck.map((c) => c.kind))).toEqual(
-      new Set(["thinker", "idea", "word", "fragment", "school", "work", "connector"]),
+      new Set(["idea", "word", "fragment", "school", "work", "connector"]),
     );
+    expect(deck.every((c) => c.kind !== "thinker")).toBe(true);
     expect(deck.some((c) => c.href?.startsWith("/atlas/"))).toBe(true);
   });
 
@@ -60,7 +62,7 @@ describe("seeded shuffle and filters", () => {
     const notWords = filterCards(deck, { excludeKind: "word" });
     expect(notWords.length).toBeGreaterThan(0);
     expect(notWords.every((c) => c.kind !== "word")).toBe(true);
-    expect(filterOptions(deck).kinds).toHaveLength(7);
+    expect(filterOptions(deck).kinds).toHaveLength(6);
   });
 
   it("follows the thread to a card sharing era or school", () => {

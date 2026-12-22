@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theStageAndTheSelfQuotes: Quote[] = [
   {
     id: "shakespeare-all-world-stage",
+    takeaway: "Shakespeare's theatrum mundi: all the world's a stage, its people merely players; life as performance, spoken by the melancholy Jacques.",
     transmission: "direct",
     text: "All the world's a stage, and all the men and women merely players.",
     attribution: { personId: "shakespeare", label: "William Shakespeare" },
@@ -21,6 +22,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "shakespeare-such-stuff-dreams",
+    takeaway: "The Tempest's line: we are such stuff as dreams are made on; the insubstantial pageant dissolving, said by the magician as he puts down his props.",
     transmission: "direct",
     text: "We are such stuff as dreams are made on.",
     attribution: { personId: "shakespeare", label: "William Shakespeare" },
@@ -34,6 +36,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "calderon-life-is-dream",
+    takeaway: "Calderon's title thesis: life is a dream, and dreams are only dreams; even if all may be illusion, honour and mercy still count.",
     transmission: "direct",
     text: "Life is a dream, and dreams are only dreams.",
     attribution: { personId: "calderon", label: "Pedro Calderón de la Barca", caveatFlag: "translation" },
@@ -47,6 +50,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "calderon-what-is-life",
+    takeaway: "Segismundo's soliloquy: what is life; a madness, an illusion, a shadow, a story. The prisoner's answer, greater than his cell.",
     transmission: "direct",
     text: "What is life? A madness. What is life? An illusion, a shadow, a story.",
     attribution: { personId: "calderon", label: "Pedro Calderón de la Barca", caveatFlag: "translation" },
@@ -60,6 +64,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "racine-venus-prey",
+    takeaway: "Racine's Phedre: Venus entire, fastened on her prey; passion as a goddess's hunt, the hunted woman both victim and agent.",
     transmission: "direct",
     text: "It is no longer a hidden ardour in my veins: it is Venus entire, fastened upon her prey.",
     attribution: { personId: "racine", label: "Jean Racine", caveatFlag: "translation" },
@@ -73,6 +78,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "goethe-two-souls",
+    takeaway: "Faust's confession: two souls, alas, are housed within my breast, one grasping the world and one rising toward the fathers; the modern self as divided by design.",
     transmission: "direct",
     text: "Two souls, alas, are housed within my breast.",
     attribution: { personId: "goethe", label: "Johann Wolfgang von Goethe", caveatFlag: "translation" },
@@ -86,6 +92,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "goethe-striving",
+    takeaway: "The angels' verdict on Faust: whoever strives with all his might, him we can save; salvation by effort rather than perfection.",
     transmission: "direct",
     text: "Whoever strives with all his might, him we can save.",
     attribution: { personId: "goethe", label: "Johann Wolfgang von Goethe", caveatFlag: "translation" },
@@ -99,6 +106,7 @@ export const theStageAndTheSelfQuotes: Quote[] = [
   },
   {
     id: "ibsen-doll-wife",
+    takeaway: "Nora's door-slam in words: I have been your doll-wife, just as at home I was papa's doll-child; the dollhouse is a lineage, not a house.",
     transmission: "direct",
     text: "I have been your doll-wife, just as at home I was papa's doll-child.",
     attribution: { personId: "ibsen", label: "Henrik Ibsen", caveatFlag: "translation" },
@@ -109,5 +117,47 @@ export const theStageAndTheSelfQuotes: Quote[] = [
     era: "modern", scenarioIds: ["the-stage-and-the-self"], difficulty: 2,
     kinds: ["identify-speaker"], aliases: ["Ibsen"],
     distractors: ["William Shakespeare", "Pedro Calderón de la Barca", "Goethe"], verified: true,
+  },
+  {
+    id: "shakespeare-to-thine-own-self",
+    transmission: "direct",
+    text: "This above all: to thine own self be true.",
+    attribution: { personId: "shakespeare", label: "William Shakespeare", caveatFlag: "translation" },
+    sourceRef: "shakespeare-hamlet-i-3",
+    reviewedAt: "2026-12-22",
+    caveat: "Spoken by Polonius, the play's most tiresome windbag, which is either the joke or the mystery.",
+    takeaway: "The most-quoted self-help line in English, delivered by a meddling old man whose children ignore it.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-stage-and-the-self"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Pedro Calderón de la Barca","Jean Racine","Johann Wolfgang von Goethe"], verified: true,
+  },
+  {
+    id: "shakespeare-know-not-what-we-may-be",
+    transmission: "direct",
+    text: "We know what we are, but know not what we may be.",
+    attribution: { personId: "shakespeare", label: "William Shakespeare", caveatFlag: "translation" },
+    sourceRef: "shakespeare-hamlet-iv-5",
+    reviewedAt: "2026-12-22",
+    caveat: "Ophelia's mad scene, in the standard text.",
+    takeaway: "Ophelia states the existentialist problem in ten words: identity is fixed only until it is not.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-stage-and-the-self"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Pedro Calderón de la Barca","Jean Racine","Johann Wolfgang von Goethe"], verified: true,
+  },
+  {
+    id: "ibsen-brand-all-or-nothing",
+    transmission: "direct",
+    text: "All or nothing.",
+    attribution: { personId: "ibsen", label: "Henrik Ibsen", caveatFlag: "translation" },
+    sourceRef: "ibsen-brand",
+    reviewedAt: "2026-12-22",
+    caveat: "Pastor Brand's uncompromising motto, in a standard translation from the Norwegian.",
+    takeaway: "Ibsen's thought experiment in a phrase: what absolute integrity would actually cost a human being.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["the-stage-and-the-self"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["William Shakespeare","Pedro Calderón de la Barca","Jean Racine"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

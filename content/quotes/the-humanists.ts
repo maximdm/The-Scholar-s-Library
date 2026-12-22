@@ -9,6 +9,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "ficino-linked-together",
+    takeaway: "Ficino's Platonism in an image: one essence binds the highest and the lowest, so the chain of being is a ladder rather than a wall.",
     transmission: "direct",
     text: "The third essence cleaves to what is above without abandoning what is below; in it the higher and the lower are linked together.",
     attribution: { personId: "ficino", label: "Ficino", caveatFlag: "translation" },
@@ -26,6 +27,7 @@ const seeds = [
   },
   {
     id: "pico-shape-yourself",
+    takeaway: "Pico's Oration: humans are the unfinished animal, free to shape themselves in whatever form they prefer; dignity as a task, not a rank.",
     transmission: "direct",
     text: "We have made you a creature neither of heaven nor of earth, neither mortal nor immortal, so that you may shape yourself in whatever form you prefer.",
     attribution: { personId: "pico-della-mirandola", label: "Pico della Mirandola", caveatFlag: "translation" },
@@ -43,6 +45,7 @@ const seeds = [
   },
   {
     id: "erasmus-war-sweet",
+    takeaway: "Erasmus, who never carried a pike: war is sweet only to those who have not tried it, the humanist anti-war slogan.",
     transmission: "direct",
     text: "War is sweet to those who have not tried it.",
     attribution: { personId: "erasmus", label: "Erasmus", caveatFlag: "translation" },
@@ -60,6 +63,7 @@ const seeds = [
   },
   {
     id: "more-last-words",
+    takeaway: "More's reported last words split his loyalties precisely: the king's good servant, but God's first; conscience over the state.",
     transmission: "reported",
     text: "I die the king's good servant, and God's first.",
     attribution: { personId: "thomas-more", label: "Thomas More", caveatFlag: "reported" },
@@ -77,6 +81,7 @@ const seeds = [
   },
   {
     id: "vives-true-goods",
+    takeaway: "Vives narrows the good: what serves the wicked as well as the virtuous is not a true good; virtue is defined by who it makes you.",
     transmission: "direct",
     text: "These things alone are the good for men; all the remaining goods which can be mentioned are common to the good and to the bad, and therefore are not true goods.",
     attribution: { personId: "juan-luis-vives", label: "Vives", caveatFlag: "translation" },
@@ -94,6 +99,7 @@ const seeds = [
   },
   {
     id: "montaigne-what-do-i-know",
+    takeaway: "Montaigne's motto, painted on his study beams: Que sais-je, what do I know; the question mark that made scepticism livable.",
     transmission: "direct",
     text: "What do I know?",
     attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
@@ -111,6 +117,7 @@ const seeds = [
   },
   {
     id: "montaigne-study-myself",
+    takeaway: "Montaigne turns philosophy inward: his own self is his subject, the only thing he can observe from the inside.",
     transmission: "direct",
     text: "I study myself more than any other subject; that is my metaphysics, that is my physics.",
     attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
@@ -128,6 +135,7 @@ const seeds = [
   },
   {
     id: "montaigne-belong-to-oneself",
+    takeaway: "The Essays' ethic: the greatest thing in the world is to know how to belong to yourself; self-possession over possession.",
     transmission: "direct",
     text: "The greatest thing in the world is to know how to belong to oneself.",
     attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
@@ -142,6 +150,48 @@ const seeds = [
     aliases: ["Michel de Montaigne"],
     distractors: ["Pico della Mirandola", "Vives", "Ficino"],
     verified: true,
+  },
+  {
+    id: "montaigne-quote-others",
+    transmission: "direct",
+    text: "I quote others only in order the better to express myself.",
+    attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
+    sourceRef: "montaigne-essays-i-26",
+    reviewedAt: "2026-12-22",
+    caveat: "From the essay on the education of children, in a standard translation.",
+    takeaway: "Montaigne's borrowing made honest: quotations as scaffolding for a self-portrait, not ornament.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-humanists"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Ficino","Pico della Mirandola","Erasmus"], verified: true,
+  },
+  {
+    id: "montaigne-teach-to-die",
+    transmission: "direct",
+    text: "He who would teach men to die would teach them to live.",
+    attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
+    sourceRef: "montaigne-essays-i-20",
+    reviewedAt: "2026-12-22",
+    caveat: "From the essay that to philosophise is to learn to die, in a standard translation.",
+    takeaway: "Montaigne flips the fear: rehearsing death properly is just another word for paying attention to life.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-humanists"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Ficino","Pico della Mirandola","Erasmus"], verified: true,
+  },
+  {
+    id: "erasmus-money-books",
+    transmission: "reported",
+    text: "When I get a little money I buy books; and if any is left I buy food and clothes.",
+    attribution: { personId: "erasmus", label: "Erasmus", caveatFlag: "reported" },
+    sourceRef: "erasmus-correspondence",
+    reviewedAt: "2026-12-22",
+    caveat: "A beloved attribution; the exact sentence is not found in his surviving letters, though his book-buying debts are well documented.",
+    takeaway: "Scholarship's favourite budget, honestly labelled: even if apocryphal, his library proved it.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-humanists"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Ficino","Pico della Mirandola","Thomas More"], verified: true,
   },
 ];
 

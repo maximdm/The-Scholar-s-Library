@@ -14,6 +14,8 @@ const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   aeneid: () => import("@/content/poems/aeneid.json"),
   "tain-bo-cuailnge": () => import("@/content/poems/tain-bo-cuailnge.json"),
   beowulf: () => import("@/content/poems/beowulf.json"),
+  "song-of-roland": () => import("@/content/poems/song-of-roland.json"),
+  nibelungenlied: () => import("@/content/poems/nibelungenlied.json"),
 };
 
 export async function loadPoem(id: string): Promise<Poem | null> {

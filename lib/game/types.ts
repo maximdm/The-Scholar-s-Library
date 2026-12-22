@@ -8,7 +8,8 @@ export type RoundKind =
   | "source-check"
   | "which-school"
   | "which-era"
-  | "who-belongs";
+  | "who-belongs"
+  | "chronology";
 
 export interface RoundView {
   roundId: string;
@@ -37,6 +38,9 @@ export interface RoundView {
   /** Compact biographical facts shown with the reveal. */
   facts?: string;
   sourceRef?: string;
+  /** Optional immediate reading link shown with the reveal (set server-side). */
+  readingHref?: string;
+  readingTitle?: string;
 }
 
 /** Handed from the quiz step to the finale/summary step (ADR-0020). */

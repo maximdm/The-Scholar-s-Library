@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Frontmatter } from "@/lib/content/types";
 import { eraLabel } from "@/lib/content/labels";
+import { getScenario } from "@/lib/campaign/registry";
+import { ArticleListen } from "./ArticleListen";
 
 const kindLabels: Record<Frontmatter["kind"], string> = {
   thinker: "Thinker",
@@ -58,6 +60,8 @@ export function ArticleLayout({
             <p className="mt-2 font-body text-sm leading-relaxed text-faded">{frontmatter.summary}</p>
           </div>
 
+          <ArticleListen />
+
           <div className="card p-4">
             <p className="font-label text-[11px] uppercase tracking-wider text-gold">In dialogue with</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -78,7 +82,7 @@ export function ArticleLayout({
               <li><Link href="/collage" className="text-parchment hover:text-gold">Compose with these ideas →</Link></li>
               <li><Link href="/multiplayer" className="text-parchment hover:text-gold">Play Verse Relay →</Link></li>
               {unlockedBy.length > 0 && (
-                <li><Link href={`/campaign/${unlockedBy[0]}`} className="text-parchment hover:text-gold">Unlock via {unlockedBy[0]} →</Link></li>
+                <li><Link href={`/campaign/${unlockedBy[0]}`} className="text-parchment hover:text-gold">Unlock via {getScenario(unlockedBy[0])?.title ?? unlockedBy[0]} →</Link></li>
               )}
             </ul>
           </nav>

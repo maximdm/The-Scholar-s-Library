@@ -28,12 +28,18 @@ describe("buildRounds", () => {
     expect(new Set(rounds.map((r) => r.correctIndex)).size).toBeGreaterThan(1);
   });
 
-  it("mixes in a spot-the-fake round when fakes exist", () => {
+  it("mixes in spot-the-fake rounds when fakes exist", () => {
     const withFakes = buildRounds(scenario, allQuotes, people, fakeItems);
     const fakeRounds = withFakes.filter((r) => r.kind === "spot-the-fake");
-    expect(fakeRounds).toHaveLength(1);
-    const fake = fakeItems.find((f) => f.scenarioIds.includes(scenario.id))!;
-    expect(fakeRounds[0].options[fakeRounds[0].correctIndex]).toBe(fake.text);
+    expect(fakeRounds).toHaveLength(2);
+    const fakeTexts = new Set(
+      fakeItems.filter((f) => f.scenarioIds.includes(scenario.id)).map((f) => f.text),
+    );
+    const usedTexts = fakeRounds.map((round) => round.options[round.correctIndex]);
+    for (const text of usedTexts) {
+      expect(fakeTexts.has(text)).toBe(true);
+    }
+    expect(new Set(usedTexts).size).toBe(usedTexts.length);
     expect(fakeRounds[0].prompt).toBe("Which line is the impostor?");
   });
 
@@ -169,5 +175,17 @@ describe("buildRounds", () => {
   it("uses stable round ids and deterministic options", () => {
     expect(new Set(rounds.map((r) => r.roundId)).size).toBe(rounds.length);
     expect(buildRounds(scenario, allQuotes, people)).toEqual(rounds);
+  });
+
+  it("a draw seed selects a different subset of an expanded pool, deterministically", () => {
+    const doubledPool = [...scenario.quotePool, ...scenario.quotePool.map((id) => `${id}-dup`)];
+    const doubledQuotes = [...allQuotes, ...allQuotes.map((q) => ({ ...q, id: `${q.id}-dup` }))];
+    const expanded = { ...scenario, quotePool: doubledPool };
+    const first = buildRounds(expanded, doubledQuotes, people, undefined, "draw-1");
+    const again = buildRounds(expanded, doubledQuotes, people, undefined, "draw-1");
+    const other = buildRounds(expanded, doubledQuotes, people, undefined, "draw-2");
+    expect(first).toHaveLength(scenario.rounds);
+    expect(first.map((round) => round.quoteId)).toEqual(again.map((round) => round.quoteId));
+    expect(first.map((round) => round.quoteId)).not.toEqual(other.map((round) => round.quoteId));
   });
 });

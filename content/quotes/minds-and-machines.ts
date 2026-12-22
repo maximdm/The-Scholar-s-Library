@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const mindsAndMachinesQuotes: Quote[] = [
   {
     id: "turing-can-machines-think",
+    takeaway: "Turing replaces an unanswerable question with a test: can machines think becomes whether a machine can pass for a thinker in conversation.",
     transmission: "direct",
     text: "Can machines think?",
     attribution: { personId: "turing", label: "Alan Turing" },
@@ -22,6 +23,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "turing-short-distance",
+    takeaway: "Turing's realistic optimism: we can only see a short distance ahead, but there is plenty there that needs to be done.",
     transmission: "direct",
     text: "We can only see a short distance ahead, but we can see plenty there that needs to be done.",
     attribution: { personId: "turing", label: "Alan Turing" },
@@ -36,6 +38,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "putnam-meaning",
+    takeaway: "Putnam's semantic externalism: meaning just ain't in the head; what a word refers to depends on the world, not on private thoughts. Twin Earth makes the point.",
     transmission: "direct",
     text: "Meaning just ain't in the head.",
     attribution: { personId: "putnam", label: "Hilary Putnam" },
@@ -49,6 +52,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "searle-syntax",
+    takeaway: "Searle's Chinese Room: manipulating symbols by rules is syntax, and syntax alone never adds understanding; the argument every AI lab still argues with.",
     transmission: "direct",
     text: "Syntax is not sufficient for semantics.",
     attribution: { personId: "searle", label: "John Searle" },
@@ -62,6 +66,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "dennett-universal-acid",
+    takeaway: "Dennett's image for Darwin: the idea is a universal acid, dissolving every sacred vessel it is stored in, mind included.",
     transmission: "direct",
     text: "Darwin's idea is a universal acid.",
     attribution: { personId: "dennett", label: "Daniel Dennett" },
@@ -75,6 +80,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "nagel-what-is-it-like",
+    takeaway: "Nagel's bat: consciousness is what it is like to be that creature, and no amount of behavioural fact captures it from outside.",
     transmission: "direct",
     text: "What is it like to be a bat?",
     attribution: { personId: "nagel", label: "Thomas Nagel" },
@@ -88,6 +94,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "chalmers-hard-problem",
+    takeaway: "Chalmers' split: the easy problems explain functions; the hard problem is why any of it is felt at all.",
     transmission: "reconstructed",
     text: "The easy problems are about functions; the hard problem is why any of it feels like anything.",
     attribution: { personId: "chalmers", label: "David Chalmers", caveatFlag: "paraphrase" },
@@ -101,6 +108,7 @@ export const mindsAndMachinesQuotes: Quote[] = [
   },
   {
     id: "clark-where-mind-stop",
+    takeaway: "Andy Clark's extended mind: cognition leaks into notebooks, phones and rooms; the skull is not a border checkpoint.",
     transmission: "direct",
     text: "Where does the mind stop and the rest of the world begin?",
     attribution: { personId: "andy-clark", label: "Andy Clark" },
@@ -111,5 +119,19 @@ export const mindsAndMachinesQuotes: Quote[] = [
     era: "modern", scenarioIds: ["minds-and-machines"], difficulty: 2,
     kinds: ["identify-speaker"], aliases: ["Andrew Clark"],
     distractors: ["Hilary Putnam", "John Searle", "Daniel Dennett"], verified: true,
+  },
+  {
+    id: "turing-surprise",
+    transmission: "direct",
+    text: "Machines take me by surprise with great frequency.",
+    attribution: { personId: "turing", label: "Alan Turing", caveatFlag: "translation" },
+    sourceRef: "turing-computing-machinery-and-intelligence",
+    reviewedAt: "2026-12-22",
+    caveat: "An actual sentence from the 1950 paper, in Turing's own English.",
+    takeaway: "Turing's confession of fallibility: even the designer cannot predict his machine. Surprise is the proof of a real system.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["minds-and-machines"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Hilary Putnam","John Searle","Daniel Dennett"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

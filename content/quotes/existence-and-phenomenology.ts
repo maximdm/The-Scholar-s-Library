@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const existenceAndPhenomenologyQuotes: Quote[] = [
   {
     id: "husserl-to-the-things",
+    takeaway: "Husserl's battle cry: to the things themselves; describe experience before explaining it away.",
     transmission: "direct",
     text: "To the things themselves!",
     attribution: { personId: "husserl", label: "Edmund Husserl" },
@@ -21,6 +22,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "heidegger-house-of-being",
+    takeaway: "Heidegger's late definition: language is the house of Being; we dwell in words before we stand in facts.",
     transmission: "direct",
     text: "Language is the house of Being.",
     attribution: { personId: "heidegger", label: "Martin Heidegger" },
@@ -34,6 +36,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "sartre-existence-precedes-essence",
+    takeaway: "Sartre's formula of existentialism: existence precedes essence; no given human nature, so you are what you make, and excuses are bad faith.",
     transmission: "direct",
     text: "Existence precedes essence.",
     attribution: { personId: "sartre", label: "Jean-Paul Sartre" },
@@ -47,6 +50,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "merleau-ponty-body-medium",
+    takeaway: "Merleau-Ponty corrects Descartes: the body is not a vehicle we ride but our general medium for having a world.",
     transmission: "direct",
     text: "The body is our general medium for having a world.",
     attribution: { personId: "merleau-ponty", label: "Maurice Merleau-Ponty" },
@@ -60,6 +64,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "beauvoir-becomes-woman",
+    takeaway: "The Second Sex's engine: one is not born but rather becomes a woman; gender as a built condition, not a biological fate.",
     transmission: "direct",
     text: "One is not born, but rather becomes, a woman.",
     attribution: { personId: "de-beauvoir", label: "Simone de Beauvoir" },
@@ -73,6 +78,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "camus-imagine-sisyphus-happy",
+    takeaway: "Camus closes the Myth with an instruction: one must imagine Sisyphus happy; revolt without hope as the honest response to the absurd.",
     transmission: "direct",
     text: "One must imagine Sisyphus happy.",
     attribution: { personId: "camus", label: "Albert Camus" },
@@ -86,6 +92,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "levinas-face-demand",
+    takeaway: "Levinas moves ethics before knowledge: the face of the other makes its demand before I understand anything; responsibility precedes theory.",
     transmission: "reconstructed",
     text: "The face of the other makes an ethical demand before any question of knowledge.",
     attribution: { personId: "levinas", label: "Emmanuel Levinas", caveatFlag: "paraphrase" },
@@ -99,6 +106,7 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
   },
   {
     id: "sartre-hell-is-other-people",
+    takeaway: "Often quoted, usually misunderstood: hell is other people because we are made in their gaze; Sartre later insisted other people are also our redemption.",
     transmission: "direct",
     text: "Hell is other people.",
     attribution: { personId: "sartre", label: "Jean-Paul Sartre" },
@@ -109,5 +117,47 @@ export const existenceAndPhenomenologyQuotes: Quote[] = [
     era: "modern", scenarioIds: ["existence-and-phenomenology"], difficulty: 1,
     kinds: ["identify-speaker"], aliases: ["Jean Paul Sartre"],
     distractors: ["Albert Camus", "Emmanuel Levinas", "Simone de Beauvoir"], verified: true,
+  },
+  {
+    id: "sartre-condemned-to-be-free",
+    transmission: "direct",
+    text: "Man is condemned to be free; once thrown into the world, he is responsible for everything he does.",
+    attribution: { personId: "sartre", label: "Jean-Paul Sartre", caveatFlag: "translation" },
+    sourceRef: "sartre-existentialism-is-a-humanism",
+    reviewedAt: "2026-12-22",
+    caveat: "The 1945 lecture, in the standard English translation.",
+    takeaway: "Freedom as sentence, not gift: no nature to fall back on, so every act is an authored one.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["existence-and-phenomenology"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Edmund Husserl","Martin Heidegger","Maurice Merleau-Ponty"], verified: true,
+  },
+  {
+    id: "camus-invincible-summer",
+    transmission: "direct",
+    text: "In the midst of winter, I found there was, within me, an invincible summer.",
+    attribution: { personId: "camus", label: "Albert Camus", caveatFlag: "translation" },
+    sourceRef: "camus-return-to-tipasa",
+    reviewedAt: "2026-12-22",
+    caveat: "From the essay Return to Tipasa, in a standard translation of the French; the image is his, the greeting-card versions are ours.",
+    takeaway: "Camus's refusal of despair in one image: the season that survives inside the season.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["existence-and-phenomenology"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Edmund Husserl","Martin Heidegger","Jean-Paul Sartre"], verified: true,
+  },
+  {
+    id: "heidegger-still-not-thinking",
+    transmission: "direct",
+    text: "The most thought-provoking thing in our thought-provoking time is that we are still not thinking.",
+    attribution: { personId: "heidegger", label: "Martin Heidegger", caveatFlag: "translation" },
+    sourceRef: "heidegger-what-is-called-thinking",
+    reviewedAt: "2026-12-22",
+    caveat: "The opening sentence of the 1951-52 lectures, in a standard translation.",
+    takeaway: "Heidegger's provocation: an age drowning in information has not yet begun to think. He would not revise it today.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["existence-and-phenomenology"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Edmund Husserl","Jean-Paul Sartre","Maurice Merleau-Ponty"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

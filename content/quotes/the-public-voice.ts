@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const thePublicVoiceQuotes: Quote[] = [
   {
     id: "taylor-mill-proper-sphere",
+    takeaway: "Harriet Taylor Mill rejects the assigned half: no portion of the species may decide for another portion its proper sphere; the argument against every guardianship.",
     transmission: "direct",
     text: "We deny the right of any portion of the species to decide for another portion what is and what is not their \"proper sphere\".",
     attribution: { personId: "harriet-taylor-mill", label: "Harriet Taylor Mill" },
@@ -21,6 +22,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "luxemburg-freedom-differently",
+    takeaway: "Luxemburg's test, aimed first at her own side: freedom is always and exclusively freedom for the one who thinks differently, or it is not freedom.",
     transmission: "direct",
     text: "Freedom is always and exclusively freedom for the one who thinks differently.",
     attribution: { personId: "rosa-luxemburg", label: "Rosa Luxemburg" },
@@ -34,6 +36,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "stein-empathy-paraphrase",
+    takeaway: "Stein's analysis: empathy is experiencing the other's experience without losing the distinction between self and other; feeling-with, not feeling-as.",
     transmission: "reconstructed",
     text: "Empathy is not inference about another mind; it is experiencing the other's experience without losing the distinction between self and other.",
     attribution: { personId: "edith-stein", label: "Edith Stein", caveatFlag: "paraphrase" },
@@ -47,6 +50,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "weil-attention-generosity",
+    takeaway: "Weil compresses ethics into one line: attention is the rarest and purest form of generosity; listening as the substance of charity.",
     transmission: "direct",
     text: "Attention is the rarest and purest form of generosity.",
     attribution: { personId: "simone-weil", label: "Simone Weil" },
@@ -60,6 +64,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "beauvoir-representation-men",
+    takeaway: "Beauvoir's observation: representation of the world is the work of men, who describe it from their own point of view and confuse it with absolute truth; knowledge has a situated speaker.",
     transmission: "direct",
     text: "Representation of the world, like the world itself, is the work of men; they describe it from their own point of view, which they confuse with absolute truth.",
     attribution: { personId: "de-beauvoir", label: "Simone de Beauvoir" },
@@ -73,6 +78,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "langer-art-symbolic-feeling",
+    takeaway: "Langer's aesthetics: art is the creation of forms symbolic of human feeling; music is not emotion reported but emotion shaped.",
     transmission: "direct",
     text: "Art is the creation of forms symbolic of human feeling.",
     attribution: { personId: "susanne-langer", label: "Susanne K. Langer" },
@@ -86,6 +92,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "weil-love-neighbour",
+    takeaway: "Weil's neighbour test, from her factory notebooks: love in all its fullness means being able to ask, what are you going through?",
     transmission: "direct",
     text: "The love of our neighbour in all its fullness simply means being able to say to him: what are you going through?",
     attribution: { personId: "simone-weil", label: "Simone Weil" },
@@ -99,6 +106,7 @@ export const thePublicVoiceQuotes: Quote[] = [
   },
   {
     id: "arendt-truth-and-politics",
+    takeaway: "Arendt's sober opening: truth and politics are on rather bad terms with each other; inconvenient facts have never suited power, and she asks why.",
     transmission: "direct",
     text: "No one has ever doubted that truth and politics are on rather bad terms with each other.",
     attribution: { personId: "arendt", label: "Hannah Arendt" },
@@ -109,5 +117,19 @@ export const thePublicVoiceQuotes: Quote[] = [
     era: "modern", scenarioIds: ["the-public-voice"], difficulty: 4,
     kinds: ["identify-speaker"], aliases: ["Hannah Arendt"],
     distractors: ["Simone Weil", "Jürgen Habermas", "Rosa Luxemburg"], verified: true,
+  },
+  {
+    id: "weil-attention-prayer",
+    transmission: "direct",
+    text: "Absolute, unmixed attention is prayer.",
+    attribution: { personId: "simone-weil", label: "Simone Weil", caveatFlag: "translation" },
+    sourceRef: "weil-gravity-and-grace",
+    reviewedAt: "2026-12-22",
+    caveat: "From the notebooks published as Gravity and Grace, in a standard translation.",
+    takeaway: "Weil's equation of contemplation and compassion: attention itself is the religious act.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["the-public-voice"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Harriet Taylor Mill","Rosa Luxemburg","Edith Stein"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

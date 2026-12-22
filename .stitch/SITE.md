@@ -31,6 +31,7 @@
 | Dark Ages, Bright Thought | 500–1400 with 4 scenarios — The Morning of Night (500–900), Christian Philosophers, Laic Europe, No Europe (1000–1400). Rosters **APPROVED** — **CONFIRMED** |
 | Accuracy notes | **Binding**: caveats, verified flags, aliases, one article per entity, orientation-only geography, contested-label disclosure, source criticism as play — **CONFIRMED**, ADR-0012 |
 | Campaign set #3 | 8 campaigns / 27 scenarios approved: Renaissance & Reformation, Enlightenment Salon, The Long 19th Century, The 20th Century, Contemporary & Global, Women in the Library, Philosophy in Literature, Ways of Knowing — **CONFIRMED** |
+| Women in the Library expansion | Two scenarios added by owner request (2026-12-22): **The Quiet Centuries** (Ban Zhao, Rabia of Basra, Heloise, Julian of Norwich, Teresa of Ávila, Elisabeth of Bohemia) and **The Emancipators** (Wollstonecraft, Fuller, Stanton, Truth, Goldman, Cooper, Lorde) — **CONFIRMED**, total scenarios now **40** |
 | Modern works | Rights-clearance layer; relay passages restricted to cleared texts — **CONFIRMED**, ADR-0013 |
 | The Collage Desk | Fourth surface: shuffled deck of verified-library cards, free arrangement into a thought/poem, local save + export, **no scoring or timer** — **CONFIRMED**, ADR-0014 |
 | Visual direction | Aged-paper reading room as the single shipped theme (full replacement of the dark library); cards are paper strips with tape/torn edges, mobile-first — **CONFIRMED**, ADR-0022 |
@@ -197,8 +198,10 @@ All listed screens have been generated in Stitch (`[x]`); local HTML export is p
   Century first; apply ADR-0012 accuracy rules and ADR-0013 rights clearance
 - [ ] Integrate the additional campaigns and scenarios the owner supplies
 - [ ] Expand the atlas: more long-form articles, schools, works, timelines
-- [ ] Anonymous + email magic-link auth; cloud progress, unlock state, friend leaderboards
-- [ ] Daily challenge, more question kinds, mobile variants, accessibility pass
+- [x] Optional email magic-link auth and cloud progress sync (migration `0005_player_progress.sql`;
+  apply with `npm run supabase:push`); friend leaderboards remain open
+- [x] Daily challenge (seeded five rounds, streak earned by finishing), more question kinds
+  (source-check, chronology), mobile variants; formal accessibility audit still open
 
 ### Low priority — Phase 3
 - [ ] Finish campaign set #3: 20th Century, Contemporary & Global and the three thematic campaigns;

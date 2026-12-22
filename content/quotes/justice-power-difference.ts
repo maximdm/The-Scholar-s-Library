@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const justicePowerDifferenceQuotes: Quote[] = [
   {
     id: "rawls-first-virtue",
+    takeaway: "Rawls' opening claim: justice is the first virtue of social institutions, as truth is of systems of thought; an unjust order is as rotten as a false theory.",
     transmission: "direct",
     text: "Justice is the first virtue of social institutions, as truth is of systems of thought.",
     attribution: { personId: "rawls", label: "John Rawls" },
@@ -21,6 +22,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "nozick-individual-rights",
+    takeaway: "Nozick's counter to Rawls: individuals have rights, and there are things no person or group may do to them however good the outcome; side constraints, not sums.",
     transmission: "direct",
     text: "Individuals have rights, and there are things no person or group may do to them (without violating their rights).",
     attribution: { personId: "nozick", label: "Robert Nozick" },
@@ -34,6 +36,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "arendt-banality",
+    takeaway: "Arendt's report from Eichmann's trial: evil can be thoughtless; a bureaucrat rather than a monster is the modern danger.",
     transmission: "direct",
     text: "The banality of evil.",
     attribution: { personId: "arendt", label: "Hannah Arendt" },
@@ -47,6 +50,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "fanon-world-cut-in-two",
+    takeaway: "Fanon on the colonial city: the colonized world is a world cut in two, divided by barracks and police stations; no neutrality crosses that line.",
     transmission: "direct",
     text: "The colonial world is a world cut in two.",
     attribution: { personId: "fanon", label: "Frantz Fanon" },
@@ -60,6 +64,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "hooks-feminism-everybody",
+    takeaway: "bell hooks' title as thesis: feminism is for everybody; a movement that explains itself can recruit outside the seminar.",
     transmission: "direct",
     text: "Feminism is for everybody.",
     attribution: { personId: "bell-hooks", label: "bell hooks" },
@@ -67,12 +72,13 @@ export const justicePowerDifferenceQuotes: Quote[] = [
     reviewedAt: "2026-12-20",
     caveat: "The title of bell hooks's 2000 book. It states her view that feminism is about ending sexist oppression, not about women's superiority.",
     rightsStatus: "excerpt-with-citation",
-    era: "modern", scenarioIds: ["justice-power-difference"], difficulty: 1,
+    era: "modern", scenarioIds: ["justice-power-difference", "rewriting-the-canon"], difficulty: 1,
     kinds: ["identify-speaker"], aliases: ["bell hooks", "Gloria Jean Watkins"],
     distractors: ["Judith Butler", "Iris Marion Young", "Martha Nussbaum"], verified: true,
   },
   {
     id: "butler-no-gender-identity",
+    takeaway: "Butler's move: there is no gender identity behind the expressions of gender; identity is performatively constituted by the very acts said to express it.",
     transmission: "direct",
     text: "There is no gender identity behind the expressions of gender.",
     attribution: { personId: "judith-butler", label: "Judith Butler" },
@@ -86,6 +92,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "sen-development-freedom",
+    takeaway: "Sen redefines development: not GDP but a process of expanding the real freedoms people enjoy; wealth as means, capability as the measure.",
     transmission: "direct",
     text: "Development can be seen as a process of expanding the real freedoms that people enjoy.",
     attribution: { personId: "sen", label: "Amartya Sen" },
@@ -99,6 +106,7 @@ export const justicePowerDifferenceQuotes: Quote[] = [
   },
   {
     id: "mills-racial-contract",
+    takeaway: "Mills' provocation: white supremacy is the unnamed political system that has made the modern world what it is; the contract nobody signed but most enforce.",
     transmission: "direct",
     text: "White supremacy is the unnamed political system that has made the modern world what it is today.",
     attribution: { personId: "charles-mills", label: "Charles W. Mills" },
@@ -109,5 +117,19 @@ export const justicePowerDifferenceQuotes: Quote[] = [
     era: "modern", scenarioIds: ["justice-power-difference"], difficulty: 3,
     kinds: ["identify-speaker"], aliases: ["Charles Mills"],
     distractors: ["John Rawls", "Amartya Sen", "Hannah Arendt"], verified: true,
+  },
+  {
+    id: "rawls-inviolability",
+    transmission: "direct",
+    text: "Each person possesses an inviolability founded on justice that even the welfare of society as a whole cannot override.",
+    attribution: { personId: "rawls", label: "John Rawls", caveatFlag: "translation" },
+    sourceRef: "rawls-a-theory-of-justice",
+    reviewedAt: "2026-12-22",
+    caveat: "From the opening statement of justice as fairness, in Rawls's own English.",
+    takeaway: "The anti-utilitarian core of Rawls: no sum of benefits licenses trampling one person's basic liberties.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["justice-power-difference"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Robert Nozick","Hannah Arendt","Frantz Fanon"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

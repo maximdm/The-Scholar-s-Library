@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theDecolonialTurnQuotes: Quote[] = [
   {
     id: "amo-rights-of-africans",
+    takeaway: "Amo, teaching in Enlightenment Europe, states what the Enlightenment kept missing: Africans in Europe are entitled to the same liberty and legal standing as anyone else.",
     transmission: "reconstructed",
     text: "Africans in Europe are entitled to the same liberty and legal standing as anyone else.",
     attribution: { personId: "anton-wilhelm-amo", label: "Anton Wilhelm Amo", caveatFlag: "paraphrase" },
@@ -21,6 +22,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "nkrumah-political-kingdom",
+    takeaway: "Nkrumah inverts the gospel: seek first the political kingdom; independence before prosperity, because nothing sound is built under someone else's rule.",
     transmission: "direct",
     text: "Seek ye first the political kingdom and all else shall be added unto you.",
     attribution: { personId: "nkrumah", label: "Kwame Nkrumah" },
@@ -34,6 +36,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "nkrumah-total-liberation",
+    takeaway: "Nkrumah's continental test: independence is meaningless unless linked with the total liberation of Africa; one colony keeps all colonies provisional.",
     transmission: "direct",
     text: "Our independence is meaningless unless it is linked up with the total liberation of Africa.",
     attribution: { personId: "nkrumah", label: "Kwame Nkrumah" },
@@ -47,6 +50,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "senghor-emotion-reason",
+    takeaway: "Senghor's negritude formula, deliberate and provocative: emotion is Negro as reason is Greek; a claim of complementarity that later critics found far too neat.",
     transmission: "direct",
     text: "Emotion is Negro, as reason is Greek.",
     attribution: { personId: "senghor", label: "Léopold Sédar Senghor", caveatFlag: "translation" },
@@ -60,6 +64,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "dussel-excluded-other",
+    takeaway: "Dussel's ethics of liberation: philosophy begins with the excluded other, not with the system; the face outside the frame is the starting point.",
     transmission: "reconstructed",
     text: "Liberation philosophy begins with the excluded other, not with the system.",
     attribution: { personId: "dussel", label: "Enrique Dussel", caveatFlag: "paraphrase" },
@@ -73,6 +78,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "zea-colonial-subject",
+    takeaway: "Leopoldo Zea's demand: Latin American philosophy must begin from its own colonial situation, not from Europe's image of itself; thought has an address.",
     transmission: "reconstructed",
     text: "Latin American philosophy must begin from its colonial situation, not from Europe's image of itself.",
     attribution: { personId: "zea", label: "Leopoldo Zea", caveatFlag: "paraphrase" },
@@ -86,6 +92,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "anzaldua-open-wound",
+    takeaway: "Anzaldua's borderlands image: the border is an open wound, a third country that bleeds; the wound is also where a new self can grow.",
     transmission: "direct",
     text: "The U.S.-Mexican border es una herida abierta.",
     attribution: { personId: "gloria-anzaldua", label: "Gloria Anzaldúa", caveatFlag: "translation" },
@@ -99,6 +106,7 @@ export const theDecolonialTurnQuotes: Quote[] = [
   },
   {
     id: "anzaldua-crossroads",
+    takeaway: "Anzaldua's instruction for survival: live sin fronteras, be a crossroads; refuse the cage of a single identity.",
     transmission: "direct",
     text: "To survive the Borderlands you must live sin fronteras, be a crossroads.",
     attribution: { personId: "gloria-anzaldua", label: "Gloria Anzaldúa" },
@@ -109,5 +117,19 @@ export const theDecolonialTurnQuotes: Quote[] = [
     era: "modern", scenarioIds: ["the-decolonial-turn"], difficulty: 3,
     kinds: ["identify-speaker"], aliases: ["Gloria Anzaldúa"],
     distractors: ["Leopoldo Zea", "Enrique Dussel", "Kwame Nkrumah"], verified: true,
+  },
+  {
+    id: "anzaldua-turtle-home",
+    transmission: "direct",
+    text: "I am a turtle, wherever I go I carry home on my back.",
+    attribution: { personId: "gloria-anzaldua", label: "Gloria Anzaldúa", caveatFlag: "translation" },
+    sourceRef: "anzaldua-borderlands-la-frontera",
+    reviewedAt: "2026-12-22",
+    caveat: "From Borderlands/La Frontera, in her own mixed English and Spanish.",
+    takeaway: "Anzaldua's migrant ontology: home is not a place you leave, it is the shell you are. Dispossession without homelessness.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["the-decolonial-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Anton Wilhelm Amo","Kwame Nkrumah","Léopold Sédar Senghor"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

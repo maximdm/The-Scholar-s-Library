@@ -14,9 +14,18 @@ import { MatchstickBoard } from "./MatchstickBoard";
 import { SudokuBoard } from "./SudokuBoard";
 
 const FINALE_LABELS = {
-  sudoku: "Sudoku",
-  "lights-out": "Lights Out",
-  matchstick: "Matchstick Equation",
+  sudoku: "Restore the index card",
+  "lights-out": "Snuff the candles",
+  matchstick: "Mend the notation",
+} as const;
+
+const FINALE_BRIEFS = {
+  sudoku:
+    "A spilled inkwell scattered the catalogue: place every label so each row and column repeats nothing.",
+  "lights-out":
+    "Each press turns the candle and its neighbours; darken the whole reading room to finish.",
+  matchstick:
+    "One match, one move, scholar's honour: mend the broken equation without snapping anything.",
 } as const;
 
 /** ADR-0020: unscored, untimed finale between the quiz and the summary. */
@@ -45,14 +54,17 @@ export function FinaleStep({
     setHintsUsed(0);
   }
 
+  const kind = scenario.finale?.kind;
+
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="space-y-1">
         <p className="eyebrow">The final trial</p>
         <h1 className="font-headline text-2xl sm:text-3xl">{scenario.title}</h1>
         <p className="font-body text-sm text-faded">
-          {scenario.finale ? FINALE_LABELS[scenario.finale.kind] : "Finale"} · unscored · no timer
+          {kind ? FINALE_LABELS[kind] : "Finale"} · unscored · no timer
         </p>
+        {kind && <p className="font-body text-sm leading-relaxed text-faded">{FINALE_BRIEFS[kind]}</p>}
       </header>
 
       <section className="card p-4 sm:p-6" aria-label="Finale puzzle">

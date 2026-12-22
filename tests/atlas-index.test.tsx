@@ -78,4 +78,21 @@ describe("AtlasIndex pagination", () => {
     render(<AtlasIndex groups={makeGroups({ ideas: 3 })} />);
     expect(screen.queryByRole("navigation", { name: "ideas pagination" })).toBeNull();
   });
+
+  it("searches quotes live (accent-insensitively) alongside entries", () => {
+    render(
+      <AtlasIndex
+        groups={makeGroups({ thinkers: 2 })}
+        quotes={[
+          { id: "cannot-step-twice", text: "You cannot step twice into the same river.", attribution: "Heraclitus" },
+          { id: "emile-line", text: "Émile must learn by doing.", attribution: "Jean-Jacques Rousseau" },
+        ]}
+      />,
+    );
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "emile" } });
+    expect(screen.getByText(/Quotes matching/)).toBeTruthy();
+    expect(screen.getByText(/Émile must learn/)).toBeTruthy();
+    expect(screen.queryByText(/same river/)).toBeNull();
+    expect(screen.getByRole("link", { name: /Open the quote card/ }).getAttribute("href")).toBe("/quotes/emile-line");
+  });
 });

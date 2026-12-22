@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const criticalTheoryQuotes: Quote[] = [
   {
     id: "horkheimer-capitalism-fascism",
+    takeaway: "Horkheimer's warning: those who refuse to speak of capitalism should stay silent about fascism; the crises belong to one system.",
     transmission: "direct",
     text: "He who does not wish to speak of capitalism should be silent about fascism.",
     attribution: { personId: "horkheimer", label: "Max Horkheimer" },
@@ -21,6 +22,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "adorno-poetry-after-auschwitz",
+    takeaway: "Adorno's most quoted sentence: to write poetry after Auschwitz is barbaric; culture that continues as if nothing happened is itself part of the lie.",
     transmission: "direct",
     text: "To write poetry after Auschwitz is barbaric.",
     attribution: { personId: "adorno", label: "Theodor W. Adorno" },
@@ -34,6 +36,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "benjamin-document-of-barbarism",
+    takeaway: "Benjamin's thesis: there is no document of civilization which is not at the same time a document of barbarism; the archive is built on the conquered.",
     transmission: "direct",
     text: "There is no document of civilization which is not at the same time a document of barbarism.",
     attribution: { personId: "benjamin", label: "Walter Benjamin" },
@@ -48,6 +51,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "marcuse-recognize-commodities",
+    takeaway: "Marcuse's one-dimensional man: people recognize themselves in their commodities; identity assembled from what is sold to you.",
     transmission: "direct",
     text: "The people recognize themselves in their commodities.",
     attribution: { personId: "marcuse", label: "Herbert Marcuse" },
@@ -61,6 +65,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "fromm-love-answer",
+    takeaway: "Fromm's thesis: love is not luck but an art, and the only satisfactory answer to the problem of human existence; practice, not romance.",
     transmission: "direct",
     text: "Love is the only satisfactory answer to the problem of human existence.",
     attribution: { personId: "fromm", label: "Erich Fromm" },
@@ -74,6 +79,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "habermas-unforced-force",
+    takeaway: "Habermas' ideal in a phrase: the unforced force of the better argument; authority without coercion, which is what rational discourse promises.",
     transmission: "direct",
     text: "The unforced force of the better argument.",
     attribution: { personId: "habermas", label: "Jürgen Habermas" },
@@ -87,6 +93,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "arendt-power-in-concert",
+    takeaway: "Arendt distinguishes power from violence: power is the human ability to act in concert, and it exists only between people who consent.",
     transmission: "direct",
     text: "Power corresponds to the human ability not just to act but to act in concert.",
     attribution: { personId: "arendt", label: "Hannah Arendt" },
@@ -100,6 +107,7 @@ export const criticalTheoryQuotes: Quote[] = [
   },
   {
     id: "benjamin-state-of-emergency",
+    takeaway: "Benjamin against progress narratives: the tradition of the oppressed teaches us that the state of emergency is the rule, not the exception.",
     transmission: "direct",
     text: "The tradition of the oppressed teaches us that the \"state of emergency\" in which we live is not the exception but the rule.",
     attribution: { personId: "benjamin", label: "Walter Benjamin" },
@@ -111,5 +119,33 @@ export const criticalTheoryQuotes: Quote[] = [
     era: "modern", scenarioIds: ["critical-theory"], difficulty: 4,
     kinds: ["identify-speaker"], aliases: ["Walter Benjamin"],
     distractors: ["Theodor W. Adorno", "Max Horkheimer", "Hannah Arendt"], verified: true,
+  },
+  {
+    id: "adorno-wrong-life",
+    transmission: "direct",
+    text: "Wrong life cannot be lived rightly.",
+    attribution: { personId: "adorno", label: "Theodor W. Adorno", caveatFlag: "translation" },
+    sourceRef: "adorno-minima-moralia-153",
+    reviewedAt: "2026-12-22",
+    caveat: "The final aphorism of Minima Moralia, in a standard translation.",
+    takeaway: "Adorno's verdict on damaged life: within a damaged whole, private virtue cannot come out clean.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["critical-theory"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Max Horkheimer","Walter Benjamin","Herbert Marcuse"], verified: true,
+  },
+  {
+    id: "arendt-fact-fiction",
+    transmission: "direct",
+    text: "The ideal subject of totalitarian rule is people for whom the distinction between fact and fiction and the distinction between true and false no longer exist.",
+    attribution: { personId: "arendt", label: "Hannah Arendt", caveatFlag: "translation" },
+    sourceRef: "arendt-origins-of-totalitarianism",
+    reviewedAt: "2026-12-22",
+    caveat: "From the final chapter of The Origins of Totalitarianism, in her own English.",
+    takeaway: "Arendt's warning, now quoted every news cycle: ideology wins when its subjects stop checking.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["critical-theory","justice-power-difference","the-public-voice"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Max Horkheimer","Theodor W. Adorno","Walter Benjamin"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

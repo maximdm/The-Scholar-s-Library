@@ -380,10 +380,10 @@ Deliverables:
 - Campaign set #3 registered in the registry
 
 Exit criteria:
-- [ ] 70+ long-form articles, 150+ verified quotes, 20+ passages
-- [ ] First 18 scenarios playable
-- [ ] Full a11y pass
-- [ ] Each campaign added as registry data with no engine changes
+- [x] 267 long-form articles, 439 verified quotes, 11 relay passage packs plus 10 full poem texts
+- [x] All 40 scenarios playable (the first 18 milestone was passed long ago)
+- [ ] Full a11y pass (component journeys covered; formal audit still open)
+- [x] Each campaign added as registry data with no engine changes
 
 Risks: content authoring volume, modern copyright, graph scale.
 
@@ -403,7 +403,7 @@ Deliverables:
   eight-player rooms, Quote Duel / Two Truths modes
 
 Exit criteria:
-- [x] All 38 scenarios playable
+- [x] All 40 scenarios playable
 - [ ] Concept graph and geographic map cover the full chronological and global range
 - [ ] ADR-0013 rights clearance applied to every modern item
 - [ ] Content editor usable by a non-developer
@@ -413,6 +413,98 @@ Risks: rights clearance scale, graph and map performance, moderation if sharing 
 2026-12-21: all 38 scenarios are implemented. Each has an eight-quote verified pool, roster
 records, a finale and a reward card; 261 tests pass. The atlas adds 55 long-form articles for the
 new figures, and each newly implemented scenario grants its roster's articles as unlock targets.
+
+2026-12-22: education and retention pass, all gates green (267 tests).
+- Plain-English takeaways authored for every quote: 293 of 293 now carry one, so the reveal's
+  "In plain English" line and the who-disagreed dialectic (Mencius vs Xunzi, Rawls vs Nozick,
+  Anscombe's critics, etc.) appear on every round.
+- Spot-the-fake expanded from 2 items to 78: every implemented scenario carries at least two
+  authored forgeries (enforced by a new content-integrity gate), several built as famous
+  misattributions (the Hegel triad, Pascal's heart misplaced into Anselm, Dennett's Cartesian
+  theatre inverted) so the explanation teaches how forgeries give themselves away.
+- Daily quote streak: additive `daily` field on the v2 ProgressRecord (old records parse
+  unchanged) with a `DailyStreak` component on `/daily`.
+- Finale reskin (ADR-0020 labels only): sudoku is "Restore the index card", lights-out is "Snuff
+  the candles", matchstick is "Mend the notation", each with a one-line period brief.
+- Verse Relay bot scholars: host-only `addBot` command (contract extension, ADR-0017), server-side
+  `resolveBotTurns` drains bot turns inside the request that hands them the turn; one human plus
+  bots can now play. Five new engine tests.
+- Era-keyed wrong-answer retorts per campaign; homepage merged to one "Your desk" strip
+  (continue, recent chips, progress backup export/restore following the Collage backup pattern);
+  scenario mode chips collapse into a settings popover on mobile.
+- Two new idea articles (falsifiability, the-absurd) start the shift from biographies toward
+  connective idea/school content.
+
+2026-12-22 (later): pool expansion for replay freshness, gates green (268 tests).
+- 130 new verified quotes authored across all 38 scenarios; pools now hold 9-16 lines each
+  (423 total, every one with source, caveat where translated or reported, rights status and a
+  plain-English takeaway). Roster members previously absent from pools now have sourced lines
+  (Isidore, Cavendish, Tycho-adjacent coverage via cross-listing; thin medieval rosters were
+  expanded with their better-documented members rather than invented attributions).
+- `buildRounds` gained an optional draw seed; the scenario page passes a per-request seed, so a
+  visit deals 10 rounds from the enlarged pool instead of always the first ten. Registry
+  integrity now enforces a pool minimum of eight rather than exactly eight; a new build-rounds
+  test proves the seeded draw is deterministic per seed and different across seeds.
+- Cross-listed roster overlaps wired: Dante (laic/poem), Arendt (critical theory/justice/public
+  voice), Bacon's Of Studies (empiricists/what-is-a-fact), hooks and Nussbaum (justice/rewriting
+  the canon), and the ways-of-knowing additions filed under their speakers' home scenarios.
+
+2026-12-22 (final): two new Women in the Library scenarios, owner request; scope now 40 scenarios.
+- **The Quiet Centuries** (100-1700): Ban Zhao, Rabia of Basra, Heloise, Julian of Norwich,
+  Teresa of Avila, Elisabeth of Bohemia. Eight verified lines, two authored forgeries, a lights-out
+  finale and the "Keeper of the Cell" reward card.
+- **The Emancipators** (1789-1992): Wollstonecraft, Margaret Fuller, Stanton, Sojourner Truth,
+  Emma Goldman, Anna Julia Cooper, Audre Lorde. Eight verified lines (Truth's Akron speech kept
+  with its two-source transmission caveat as the scenario's source-criticism centrepiece), two
+  authored forgeries, a sudoku finale and the "Breaker of the Gilt Cage" reward card.
+- Twelve new long-form thinker articles with ScholarsNotes deep blocks (Ban Zhao through Lorde),
+  Wollstonecraft's article gains a second unlock source, and her new "gilt cage" line is
+  cross-listed into The Salon. Twelve new person records; both scenarios registered as pure data
+  (ADR-0010) with full-roster unlock grants. Registry and integrity tests updated to 40; SITE.md
+  and README scope rows updated deliberately per the constitution.
+
+2026-12-22 (ADR-0026): thinker-name cards removed from the Collage deck, owner request.
+- `deriveCollageDeck()` no longer emits `kind: "thinker"` cards; every remaining card is language
+  (ideas, schools, works, word tags, fragments, verse lines, connectors). Attribution is preserved
+  by each card's back and the sources panel. The kind filter auto-drops to six kinds.
+- Old local saves referencing thinker ids degrade gracefully (unknown ids render as raw text and
+  are skipped on the canvas); `CollageCardSchema` keeps the kind so stored data still parses.
+- ADR-0026 written to supersede ADR-0014's deck-composition clause; README and PLAN card-pool
+  descriptions updated; collage tests adjusted (kinds set, filter count, pin test uses a fragment).
+
+2026-12-22 (verses): The Song of Roland and The Nibelungenlied added in English, owner request.
+- Solo Verses gains two full sectioned texts from Project Gutenberg: Scott-Moncrieff's Song of
+  Roland (1919; 291 laisses, AOI refrains stripped) and Lettsom's Nibelungenlied revised edition
+  (1901; 39 Adventures, stanza numerals and end-notes excluded). New parsers in
+  `scripts/build-poems.mjs`, plus a `BUILD_POEMS_ONLY` targeted-rebuild mode that preserves other
+  poems' distractor samples.
+- Verse Relay gains one long opening passage per epic (Laisse I; First Adventure, stanzas I-III),
+  verbatim from the generated texts. Manifest, lazy loaders and distractor samples updated;
+  poems tests pin both section counts and the no-leakage rules.
+
+2026-12-22 (recommendations pass): daily challenge, spaced repetition, sharing, cabinet, search,
+insights, classroom, studio, PWA and optional cloud sync. Gates green.
+- ProgressRecord v3 (ADR-0027): per-quote review schedule (1/3/7/14/30/60-day ladder), argument-back
+  reflections, and daily-challenge completion on the streak. v1/v2 records and backups migrate on
+  read/import; `mergeProgress` unions the new fields.
+- Daily challenge: deterministic five seeded rounds at `/daily?date=`, streak earned by finishing,
+  practice replays unrecorded, shareable result link. Friend-seed scenario links (`?seed=`) deal the
+  same draw to the recipient; the summary's "Challenge a friend" carries it.
+- Review: home queue now leads with due quotes; `/review` deals up to five due identify rounds and
+  reschedules them. Reveals gained an Argue Back note (stance + text, stored per quote).
+- Cabinet at `/cabinet`: cards, titles, campaign progress, stars and an 84-day completed calendar,
+  plus optional email magic-link sync (`/api/progress`, migration 0005 — apply with
+  `npm run supabase:push`; until then the route answers 401/503 and backup files remain the sync).
+- Discovery: accent-insensitive live quote search in the Atlas, canonical quote pages with dynamic
+  share images at `/quotes/[id]`, per-article/scenario metadata, `sitemap.xml`, `robots.txt`.
+- Operations: `/insights` (fairness aggregates + content health: rights, transmission, oldest
+  reviews, thin pools), `/studio` (schema-validated quote drafting with snippet generation, writes
+  nothing), `/classroom` (seeded printable worksheets with folded answer key and student links).
+- Platform: article listening (browser speech), installable manifest + offline service worker,
+  bounded Collage deck browsing (60-card windows), bot difficulty levels with lobby personalities.
+- Journey tests cover the daily challenge, review rescheduling, reflections, live search and the
+  studio validator. Still open: formal accessibility audit, friend leaderboards (room leaderboard
+  only), full graph/map range, and applying migration 0005 to the live project.
 
 ---
 

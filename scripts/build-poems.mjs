@@ -14,9 +14,13 @@
  *   pg2388.txt   The Song Celestial, or Bhagavad Gita (Arnold, 1885)
  *   pg16464.txt  Táin Bó Cúailnge (Dunn, 1914)
  *   pg981.txt    Beowulf (Gummere, 1910)
+ *   pg391.txt    The Song of Roland (Scott-Moncrieff, 1919)
+ *   pg38468.txt  The Nibelungenlied (Lettsom, revised edition 1901)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
+ * Set BUILD_POEMS_ONLY=id,id to rebuild just those poems (their sources must
+ * be present; distractor samples for the rest are preserved).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -31,7 +35,7 @@ if (!sourceDir) {
 const outDir = path.join(root, "content", "poems");
 fs.mkdirSync(outDir, { recursive: true });
 
-const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 function romanToNumber(roman) {
   let total = 0;
   for (let index = 0; index < roman.length; index += 1) {
@@ -51,11 +55,14 @@ function cleanLine(line) {
 }
 
 function readText(file) {
-  return fs.readFileSync(path.join(sourceDir, file), "utf8").replace(/\r\n/g, "\n").split("\n");
+  const full = path.join(sourceDir, file);
+  if (process.env.BUILD_POEMS_ONLY && !fs.existsSync(full)) return [];
+  return fs.readFileSync(full, "utf8").replace(/\r\n/g, "\n").split("\n");
 }
 
 function readGutenberg(id) {
   const file = path.join(sourceDir, `pg${id}.txt`);
+  if (process.env.BUILD_POEMS_ONLY && !fs.existsSync(file)) return [];
   const text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const start = text.indexOf("*** START OF");
   const end = text.indexOf("*** END OF");
@@ -444,6 +451,7 @@ function chunkSections(lines, size = 24) {
  * footnotes start with an up-arrow.
  */
 function parseEminescu(lines) {
+  if (!lines.length) return [];
   let html = lines.join("\n");
   const start = html.indexOf("THIRD EPISTLE");
   const end = html.indexOf("Retrieved from");
@@ -463,6 +471,87 @@ function parseEminescu(lines) {
     }
   }
   return chunkSections(poemLines);
+}
+
+/* ------------------------------------------------------------ Song of Roland */
+
+/**
+ * Scott-Moncrieff (1919): laisses headed by a lone Roman numeral, closed by the
+ * refrain marker AOI. Front matter before the first laisse is skipped.
+ */
+function parseRoland(lines) {
+  const sections = [];
+  let current = null;
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    if (/^[IVXLCDM]+$/.test(text)) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(text);
+      current = { id: `song-of-roland-laisse-${number}`, title: `Laisse ${text}`, lines: [] };
+      continue;
+    }
+    if (!current || !text) continue;
+    if (text === "AOI.") continue;
+    const line = text.replace(/\s+AOI\.$/, "").trim();
+    if (line) current.lines.push(line);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* ---------------------------------------------------------- Nibelungenlied */
+
+/**
+ * Lettsom's verse translation (revised edition 1901): thirty-nine Adventures,
+ * each a run of four-line stanzas numbered by lone Roman numerals. The printed
+ * Contents and the end Notes repeat the adventure headings, so parsing starts
+ * at the first bare "FIRST ADVENTURE" and stops at the NOTES heading.
+ */
+function parseNibelungenlied(lines) {
+  const start = lines.findIndex((line) => cleanLine(line) === "FIRST ADVENTURE");
+  const sections = [];
+  let current = null;
+  let counter = 0;
+  const titleCase = (value) => {
+    const small = new Set(["and", "of", "the", "to", "in", "on", "at", "by"]);
+    return value
+      .toLowerCase()
+      .split(/\s+/)
+      .map((word, i) => (i > 0 && small.has(word) ? word : word ? word[0].toUpperCase() + word.slice(1) : word))
+      .join(" ");
+  };
+
+  for (let index = start >= 0 ? start : 0; index < lines.length; index += 1) {
+    const text = cleanLine(lines[index]);
+    if (text === "NOTES") break;
+    const heading = text.match(/^([A-Z-]+) ADVENTURE(?:\s+(.+))?$/);
+    if (heading) {
+      if (current?.lines.length) sections.push(current);
+      counter += 1;
+      let subtitle = heading[2] ?? "";
+      if (!subtitle) {
+        let look = index + 1;
+        while (look < lines.length && !cleanLine(lines[look])) look += 1;
+        const candidate = cleanLine(lines[look]);
+        if (candidate && !/^[IVXLCDM]+$/.test(candidate) && !/^([A-Z-]+) ADVENTURE/.test(candidate)) {
+          subtitle = candidate;
+          index = look;
+        }
+      }
+      current = {
+        id: `nibelungenlied-adventure-${counter}`,
+        title: subtitle ? titleCase(subtitle) : `Adventure ${counter}`,
+        lines: [],
+      };
+      continue;
+    }
+    if (!current || !text) continue;
+    if (/^[IVXLCDM]+$/.test(text)) continue; // stanza number
+    if (/^\[Illustration/.test(text)) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
 }
 
 /* --------------------------------------------------------------------- main */
@@ -579,6 +668,34 @@ const poems = [
     sections: parseEminescu(readText("eminescu-third-epistle.html")),
   },
   {
+    file: "song-of-roland.json",
+    meta: {
+      id: "song-of-roland",
+      title: "The Song of Roland",
+      author: "Anonymous",
+      translator: "C. K. Scott-Moncrieff",
+      translationYear: 1919,
+      rightsStatus: "public-domain",
+      sourceRef: "scott-moncrieff-song-of-roland-1919",
+      reviewedAt: "2026-12-22",
+    },
+    sections: parseRoland(readGutenberg(391)),
+  },
+  {
+    file: "nibelungenlied.json",
+    meta: {
+      id: "nibelungenlied",
+      title: "The Nibelungenlied",
+      author: "Anonymous",
+      translator: "William Nanson Lettsom",
+      translationYear: 1901,
+      rightsStatus: "public-domain",
+      sourceRef: "lettsom-nibelungenlied-revised-1901",
+      reviewedAt: "2026-12-22",
+    },
+    sections: parseNibelungenlied(readGutenberg(38468)),
+  },
+  {
     file: "gilgamesh.json",
     meta: {
       id: "gilgamesh",
@@ -594,7 +711,16 @@ const poems = [
   },
 ];
 
-for (const poem of poems) {
+const onlyIds = (process.env.BUILD_POEMS_ONLY ?? "")
+  .split(",")
+  .map((id) => id.trim())
+  .filter(Boolean);
+const selectedPoems = onlyIds.length ? poems.filter((poem) => onlyIds.includes(poem.meta.id)) : poems;
+if (onlyIds.length && selectedPoems.length !== onlyIds.length) {
+  throw new Error(`BUILD_POEMS_ONLY: unknown ids among ${onlyIds.join(", ")}`);
+}
+
+for (const poem of selectedPoems) {
   if (!poem.sections.length) throw new Error(`${poem.meta.id}: no sections parsed`);
   for (const section of poem.sections) {
     if (!section.lines.length) throw new Error(`${poem.meta.id}/${section.id}: empty section`);
@@ -610,8 +736,9 @@ for (const poem of poems) {
 }
 
 // Small cross-work sample for "wrong poem" cards; keeps the client from loading
-// every full text just to build a five-option round.
-const samples = poems.map((poem) => {
+// every full text just to build a five-option round. On a targeted rebuild the
+// untouched poems keep their existing samples.
+function sampleLines(poem) {
   const all = poem.sections.flatMap((section) => section.lines);
   const lines = [];
   for (let index = 0; index < all.length && lines.length < 60; index += 23) {
@@ -620,6 +747,19 @@ const samples = poems.map((poem) => {
     if (/^[.(\[]/.test(line)) continue;
     lines.push(line);
   }
-  return { poemId: poem.meta.id, title: poem.meta.title, lines };
-});
+  return lines;
+}
+
+let samples;
+if (onlyIds.length) {
+  const existingPath = path.join(outDir, "distractors.json");
+  const existing = fs.existsSync(existingPath) ? JSON.parse(fs.readFileSync(existingPath, "utf8")) : [];
+  const byId = new Map(existing.map((entry) => [entry.poemId, entry]));
+  for (const poem of selectedPoems) {
+    byId.set(poem.meta.id, { poemId: poem.meta.id, title: poem.meta.title, lines: sampleLines(poem) });
+  }
+  samples = poems.map((poem) => byId.get(poem.meta.id)).filter(Boolean);
+} else {
+  samples = poems.map((poem) => ({ poemId: poem.meta.id, title: poem.meta.title, lines: sampleLines(poem) }));
+}
 fs.writeFileSync(path.join(outDir, "distractors.json"), `${JSON.stringify(samples, null, 2)}\n`, "utf8");

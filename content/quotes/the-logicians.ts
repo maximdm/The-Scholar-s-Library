@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theLogiciansQuotes: Quote[] = [
   {
     id: "aristotle-truth-saying",
+    takeaway: "Aristotle's definition: to say of what is that it is, and of what is not that it is not, is true; correspondence stated before the name existed.",
     transmission: "direct",
     text: "To say of what is that it is not, or of what is not that it is, is false; while to say of what is that it is, and of what is not that it is not, is true.",
     attribution: { personId: "aristotle", label: "Aristotle", caveatFlag: "translation" },
@@ -21,6 +22,7 @@ export const theLogiciansQuotes: Quote[] = [
   },
   {
     id: "chrysippus-wise-free",
+    takeaway: "Chrysippus, third head of the Stoa: only the wise man is free and every fool is a slave; freedom as correct judgement, not legal status.",
     transmission: "direct",
     text: "Only the wise man is free, and every fool is a slave.",
     attribution: { personId: "chrysippus", label: "Chrysippus", caveatFlag: "reported" },
@@ -34,6 +36,7 @@ export const theLogiciansQuotes: Quote[] = [
   },
   {
     id: "ockham-razor",
+    takeaway: "Ockham's razor as he states it: plurality is not to be posited without necessity; an economy rule of argument, not a law of nature.",
     transmission: "direct",
     text: "Entities are not to be multiplied without necessity.",
     attribution: { personId: "william-of-ockham", label: "William of Ockham", caveatFlag: "later-formula" },
@@ -47,6 +50,7 @@ export const theLogiciansQuotes: Quote[] = [
   },
   {
     id: "russell-mathematics-defined",
+    takeaway: "Russell's joke with a thesis inside: mathematics is the subject in which we never know what we are talking about nor whether what we are saying is true.",
     transmission: "direct",
     text: "Mathematics may be defined as the subject in which we never know what we are talking about, nor whether what we are saying is true.",
     attribution: { personId: "russell", label: "Bertrand Russell" },
@@ -60,6 +64,7 @@ export const theLogiciansQuotes: Quote[] = [
   },
   {
     id: "tarski-snow-white",
+    takeaway: "Tarski's convention: the sentence snow is white is true if and only if snow is white; truth defined without circularity, by stepping outside the language.",
     transmission: "direct",
     text: "\"Snow is white\" is true if and only if snow is white.",
     attribution: { personId: "tarski", label: "Alfred Tarski" },
@@ -73,6 +78,7 @@ export const theLogiciansQuotes: Quote[] = [
   },
   {
     id: "godel-incompleteness",
+    takeaway: "Gödel's incompleteness: any consistent formal system strong enough for arithmetic contains true statements it cannot prove; mathematics cannot audit itself from inside.",
     transmission: "reconstructed",
     text: "Any consistent formal system strong enough for arithmetic contains true statements it cannot prove.",
     attribution: { personId: "godel", label: "Kurt Gödel", caveatFlag: "paraphrase" },
@@ -83,5 +89,33 @@ export const theLogiciansQuotes: Quote[] = [
     era: "modern", scenarioIds: ["the-logicians"], difficulty: 5,
     kinds: ["identify-speaker"], aliases: ["Kurt Godel"],
     distractors: ["Alfred Tarski", "Bertrand Russell", "David Hilbert"], verified: true,
+  },
+  {
+    id: "frege-context-principle",
+    transmission: "direct",
+    text: "Never ask for the meaning of a word in isolation, but only in the context of a proposition.",
+    attribution: { personId: "frege", label: "Frege", caveatFlag: "translation" },
+    sourceRef: "frege-foundations-of-arithmetic-introduction",
+    reviewedAt: "2026-12-22",
+    caveat: "The context principle from the Foundations of Arithmetic's introduction, in a standard translation.",
+    takeaway: "Frege's rule that launched the linguistic turn: words have no private meanings, only use in sentences.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["the-logicians"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Aristotle","Chrysippus","William of Ockham"], verified: true,
+  },
+  {
+    id: "aristotle-most-certain-principle",
+    transmission: "direct",
+    text: "The most certain principle of all is that contradictories cannot both be true at the same time.",
+    attribution: { personId: "aristotle", label: "Aristotle", caveatFlag: "translation" },
+    sourceRef: "aristotle-metaphysics-gamma-3-1005b",
+    reviewedAt: "2026-12-22",
+    caveat: "Metaphysics IV's defence of the law of non-contradiction, compressed; Aristotle argues it is the most certain thing he can prove.",
+    takeaway: "Aristotle's bedrock: the law of non-contradiction, defended at book length because everything stands on it.",
+    rightsStatus: "public-domain",
+    era: "ancient-greece", scenarioIds: ["the-logicians"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Chrysippus","William of Ockham","Bertrand Russell"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

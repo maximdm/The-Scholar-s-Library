@@ -9,6 +9,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "copernicus-sun-middle",
+    takeaway: "Copernicus places the lamp where it lights everything at once: the Sun at the centre, an aesthetic argument for a new cosmos.",
     transmission: "direct",
     text: "In the middle of all things sits the Sun. Who, in this most beautiful temple, would place this lamp anywhere better than where it can light everything at once?",
     attribution: { personId: "copernicus", label: "Copernicus", caveatFlag: "translation" },
@@ -26,6 +27,7 @@ const seeds = [
   },
   {
     id: "bruno-innumerable-suns",
+    takeaway: "Bruno outruns Copernicus: every star is a sun with its own earths, an infinite universe with no privileged centre.",
     transmission: "direct",
     text: "There are then innumerable suns, and infinite earths that likewise circle those suns, as we see these seven circle this sun near us.",
     attribution: { personId: "giordano-bruno", label: "Giordano Bruno", caveatFlag: "translation" },
@@ -43,6 +45,7 @@ const seeds = [
   },
   {
     id: "bruno-immense-space",
+    takeaway: "For Bruno there is one heaven, one immense space, no edge; infinity as a physical claim is part of what burned him.",
     transmission: "direct",
     text: "One, then, is the heaven: the immense space, the universal container, the ethereal reason by which the whole runs and is moved. There innumerable stars, globes, suns and earths are seen by sense, and infinitely more are inferred by reason.",
     attribution: { personId: "giordano-bruno", label: "Giordano Bruno", caveatFlag: "translation" },
@@ -60,6 +63,7 @@ const seeds = [
   },
   {
     id: "kepler-clockwork",
+    takeaway: "Kepler swaps the divine organism for a clockwork: one simple force, knowable in mathematics, drives the manifold movements.",
     transmission: "direct",
     text: "The celestial machine is to be likened not to a divine organism but rather to a clockwork, insofar as nearly all the manifold movements are carried out by means of a single, quite simple magnetic force.",
     attribution: { personId: "kepler", label: "Kepler", caveatFlag: "translation" },
@@ -77,6 +81,7 @@ const seeds = [
   },
   {
     id: "kepler-epitaph",
+    takeaway: "Kepler's self-epitaph: he used to measure the heavens, now he measures the shadows of Earth; the mind's reach and the body's limits in one couplet.",
     transmission: "direct",
     text: "I used to measure the heavens, now I measure the shadows of Earth. The mind belonged to Heaven, the body's shadow lies here.",
     attribution: { personId: "kepler", label: "Kepler", caveatFlag: "translation" },
@@ -94,6 +99,7 @@ const seeds = [
   },
   {
     id: "galileo-book-of-nature",
+    takeaway: "Galileo's most consequential metaphor: the book of nature is written in mathematics, so science reads geometry rather than scholastic Latin.",
     transmission: "direct",
     text: "Philosophy is written in this grand book, the universe, which stands continually open to our gaze. It is written in the language of mathematics, and its characters are triangles, circles and other geometric figures.",
     attribution: { personId: "galileo", label: "Galileo", caveatFlag: "translation" },
@@ -111,6 +117,7 @@ const seeds = [
   },
   {
     id: "galileo-scripture-and-sense",
+    takeaway: "Galileo's rule for the conflict: in natural phenomena begin with experience and demonstration; his famous letter adds that scripture tells us how to go to heaven, not how the heavens go.",
     transmission: "direct",
     text: "In disputes about natural phenomena one must begin not with the authority of Scriptural passages but with sensory experience and necessary demonstrations.",
     attribution: { personId: "galileo", label: "Galileo", caveatFlag: "translation" },
@@ -128,6 +135,7 @@ const seeds = [
   },
   {
     id: "galileo-eppur-si-muove",
+    takeaway: "Attributed, almost certainly legendary: and yet it moves. Defiance compressed into three words, which is exactly why legend needed it.",
     transmission: "reported",
     text: "And yet it moves.",
     attribution: { personId: "galileo", label: "Galileo", caveatFlag: "reported" },
@@ -142,6 +150,34 @@ const seeds = [
     aliases: ["Galileo Galilei"],
     distractors: ["Copernicus", "Kepler", "Giordano Bruno"],
     verified: true,
+  },
+  {
+    id: "copernicus-for-mathematicians",
+    transmission: "direct",
+    text: "Mathematics is written for mathematicians.",
+    attribution: { personId: "copernicus", label: "Copernicus", caveatFlag: "translation" },
+    sourceRef: "copernicus-de-revolutionibus-preface",
+    reviewedAt: "2026-12-22",
+    caveat: "From the dedication preface of De revolutionibus, in a standard translation.",
+    takeaway: "Copernicus's shield: the book is for those who can follow the geometry, not for everyone.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-new-heavens"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Giordano Bruno","Kepler","Galileo"], verified: true,
+  },
+  {
+    id: "galileo-bible-heavens-go",
+    transmission: "reported",
+    text: "The Bible teaches us how to go to heaven, not how the heavens go.",
+    attribution: { personId: "galileo", label: "Galileo", caveatFlag: "reported" },
+    sourceRef: "galileo-letter-to-christina-1615",
+    reviewedAt: "2026-12-22",
+    caveat: "Galileo quotes Cardinal Baronio's quip in his letter to Christina; the line is often credited to Galileo himself.",
+    takeaway: "The boundary marker between scripture and science, borrowed from a cardinal and argued over ever since.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-new-heavens"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Copernicus","Giordano Bruno","Kepler"], verified: true,
   },
 ];
 

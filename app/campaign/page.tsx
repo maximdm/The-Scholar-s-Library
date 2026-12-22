@@ -13,52 +13,12 @@ import { ProgressSummary } from "@/components/campaign/ProgressSummary";
 import { HowToPlayButton } from "@/components/game/HowToPlayButton";
 import { RewardShelf } from "@/components/game/RewardShelf";
 import { ScenarioStars } from "@/components/campaign/ScenarioStars";
-import type { ScenarioDef } from "@/lib/content/types";
 
 function roleNames(ids: string[], limit: number): string[] {
   return ids
     .map((id) => getPerson(id)?.name ?? getWork(id)?.title)
     .filter((name): name is string => Boolean(name))
     .slice(0, limit);
-}
-
-function ScenarioCard({ scenario }: { scenario: ScenarioDef }) {
-  const campaign = campaigns.find((c) => c.id === scenario.campaignId);
-  const names = roleNames(scenario.roster, 3);
-  return (
-    <Link
-      href={`/campaign/${scenario.id}`}
-      className="card lift group flex items-center gap-4 p-4 hover:outline-gold-leaf focus-visible:outline-2 focus-visible:outline-gold sm:p-5"
-    >
-      <div className="min-w-0 flex-1">
-        <p className="font-label text-[11px] uppercase tracking-wider text-outline">{campaign?.title}</p>
-        <p className="mt-0.5 font-headline text-lg text-parchment group-hover:text-gold">
-          {scenario.title}
-        </p>
-        <p className="mt-0.5 font-label text-[10px] text-outline">
-          {scenario.status === "implemented"
-            ? `${scenario.rounds} rounds · finale · reward card`
-            : `${scenario.rounds} rounds · content pending`}
-        </p>
-        <div className="mt-1.5 flex flex-wrap gap-1">
-          {names.map((name) => (
-            <span key={name} className="rounded-full bg-wood px-2 py-0.5 font-label text-[10px] text-faded">
-              {name}
-            </span>
-          ))}
-          {scenario.roster.length > names.length && (
-            <span className="rounded-full bg-wood px-2 py-0.5 font-label text-[10px] text-outline">
-              +{scenario.roster.length - names.length}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <ScenarioStars scenarioId={scenario.id} />
-        <span aria-hidden="true" className="font-label text-lg text-gold">→</span>
-      </div>
-    </Link>
-  );
 }
 
 export default async function CampaignHubPage({
@@ -80,9 +40,6 @@ export default async function CampaignHubPage({
     })),
   ];
 
-  const visiblePlayable = implementedScenarios.filter(
-    (s) => (!campaignFilter || s.campaignId === campaignFilter) && true,
-  );
   const visibleCampaigns = campaigns
     .filter((c) => !campaignFilter || c.id === campaignFilter)
     .map((c) => ({
@@ -136,35 +93,9 @@ export default async function CampaignHubPage({
         </ul>
       </nav>
 
-      {!onlyPlayable && visiblePlayable.length > 0 && (
-        <section aria-labelledby="play-now" className="animate-fade-up space-y-3 delay-3">
-          <h2 id="play-now" className="font-headline text-2xl">Play now</h2>
-          <ul className="space-y-3">
-            {visiblePlayable.map((scenario) => (
-              <li key={scenario.id}>
-                <ScenarioCard scenario={scenario} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {onlyPlayable && (
-        <section aria-labelledby="playable" className="space-y-3">
-          <h2 id="playable" className="font-headline text-2xl">Playable scenarios</h2>
-          <ul className="space-y-3">
-            {implementedScenarios.map((scenario) => (
-              <li key={scenario.id}>
-                <ScenarioCard scenario={scenario} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="all-campaigns" className="space-y-3">
+      <section aria-labelledby="all-campaigns" className="animate-fade-up space-y-3 delay-3">
         <h2 id="all-campaigns" className="font-headline text-2xl">
-          {campaignFilter ? campaigns.find((c) => c.id === campaignFilter)?.title : "More campaigns"}
+          {campaignFilter ? campaigns.find((c) => c.id === campaignFilter)?.title : "Campaigns"}
         </h2>
         <ul className="space-y-3">
           {visibleCampaigns.map(({ campaign, list }) => {
@@ -195,12 +126,15 @@ export default async function CampaignHubPage({
                             </p>
                           </div>
                           {playable.has(scenario.id) ? (
-                            <Link
-                              href={`/campaign/${scenario.id}`}
-                              className="shrink-0 rounded-full bg-gold px-4 py-1.5 text-center font-label text-xs text-ink-on-gold hover:bg-gold-leaf"
-                            >
-                              Play
-                            </Link>
+                            <span className="flex shrink-0 items-center gap-2">
+                              <ScenarioStars scenarioId={scenario.id} />
+                              <Link
+                                href={`/campaign/${scenario.id}`}
+                                className="rounded-full bg-gold px-4 py-1.5 text-center font-label text-xs text-ink-on-gold hover:bg-gold-leaf"
+                              >
+                                Play
+                              </Link>
+                            </span>
                           ) : (
                             <span className="shrink-0 font-label text-[11px] uppercase tracking-wider text-outline">
                               Coming soon

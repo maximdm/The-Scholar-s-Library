@@ -3,13 +3,13 @@
 A philosophy product in two halves: **scenario-based games** that teach you who said what, and an
 **atlas** of long-form articles plus an interactive mind map of philosophers and ideas.
 
-**Current phase:** Phase 2 in progress (M7) after Phase 1 completed (M1–M6) — playable scenarios
-across Ancient Greece, Rome, Asian Thought, Dark Ages, Renaissance & Reformation, Enlightenment
-Salon, The Long 19th Century, The 20th Century and Ways of Knowing, plus a campaign hub, an atlas
-with hybrid unlocks and concept/geographic maps, a live 4-player Verse Relay, the client-only
-Collage Desk, scenario finales with picture-card rewards, and a CI-enforced release gate. The
-remaining registered scenarios and articles are not authored yet. The Vitest suite, typecheck and
-build are the release gate.
+**Current phase:** the full catalogue is playable — **40 scenarios across 12 campaigns** (including
+Women in the Library's five), 267 atlas articles and 439 verified quotes, plus a daily challenge with
+spaced repetition, a rewards cabinet, live Verse Relay with bot scholars, the client-only Collage
+Desk, classroom worksheets, and a CI-enforced release gate (Vitest suite, typecheck and build).
+Optional email magic-link progress sync is implemented in code; apply migration `0005` with
+`npm run supabase:push` to enable it on the live project. Remaining roadmap items are the formal
+accessibility audit, friend leaderboards, full graph/map range and a non-developer content tool.
 
 **Supabase is connected and verified.** Keys live in `.env.local` (gitignored); both migrations
 were pushed with the CLI and `npm run supabase:check` + `npm run supabase:verify` are fully green.
@@ -27,7 +27,7 @@ store with polling and remains functional locally.
 | Access | Hybrid — summaries open, deeper notes and quotes unlock through play |
 | New content | Owner will supply further campaigns and scenarios; registry must be data-driven |
 | Maps | Concept graph (custom SVG, ADR-0018) **plus** a geographic Map of Thought using vendored `@world-map/core` (ADR-0011) |
-| Campaigns | 12 campaigns / 38 scenarios (4 core + Asian Thought + Dark Ages + campaign set #3) |
+| Campaigns | 12 campaigns / **40 scenarios** (38 from the frozen Phase-1 scope plus *The Quiet Centuries* and *The Emancipators*, added by owner request 2026-12-22) |
 | Accuracy | Binding attribution rules — caveats, verified flags, aliases, source criticism as play (ADR-0012) |
 | Collage | The Collage Desk: shuffled verified-library cards, free arrangement, local save + export, no scoring (ADR-0014) |
 
@@ -77,10 +77,10 @@ Full rosters and scenario tables are in `docs/PLAN.md` §3.9.
 ## The Collage Desk (free creative mode)
 
 A fourth surface, unscored and untimed: draw cards from a shuffled deck of verified-library words,
-thinker names, ideas and short cleared quote fragments, then arrange them into a philosophical
+ideas and short cleared quote fragments, then arrange them into a philosophical
 thought or poem. Each card carries a source chip linking to its atlas article. Collages save in the
 browser and export as text or an image — no account, no server, no sharing. See `docs/PLAN.md` §11
-and ADR-0014.
+and ADR-0014, amended by ADR-0026 (no thinker-name cards).
 
 ## Running it
 
@@ -99,17 +99,20 @@ cd vendor/world-map && npm install && npm run build
 ```
 
 The sectioned poem texts in `content/poems/` are generated from public-domain sources (Pope's
-Odyssey, Longfellow's Inferno, Shakespeare's Othello, Jastrow & Clay's Gilgamesh from Project
-Gutenberg, and Eminescu's Scrisoarea III from Romanian Wikisource). Download the source files
-listed at the top of `scripts/build-poems.mjs`, then regenerate:
+Odyssey, Longfellow's Inferno, Shakespeare's Othello, Jastrow & Clay's Gilgamesh, Scott-Moncrieff's
+Song of Roland and Lettsom's Nibelungenlied from Project Gutenberg, and Eminescu's Scrisoarea III
+from Romanian Wikisource). Download the source files listed at the top of
+`scripts/build-poems.mjs`, then regenerate (or set `BUILD_POEMS_ONLY=id,id` to rebuild just a few):
 
 ```
 node scripts/build-poems.mjs <source-dir>
 ```
 
-Routes: `/`, `/campaign` (hub), `/campaign/[scenario]`,
-`/atlas/{thinkers,ideas,schools,works}/[slug]`, `/atlas/mind-map`, `/atlas/map`, `/multiplayer`,
-`/multiplayer/[room]`, `/collage`, `/api/rooms/*`, `/THIRD_PARTY_NOTICES.md`.
+Routes: `/`, `/daily` (quote + challenge), `/review`, `/cabinet`, `/campaign` (hub),
+`/campaign/[scenario]` (accepts `?mode=&timed=0&seed=` friend-challenge links),
+`/atlas/{thinkers,ideas,schools,works}/[slug]`, `/quotes/[id]`, `/atlas/mind-map`, `/atlas/map`,
+`/multiplayer`, `/multiplayer/[room]`, `/multiplayer/verses`, `/collage`, `/classroom`, `/insights`,
+`/studio`, `/api/rooms/*`, `/api/feedback`, `/api/progress`, `/sitemap.xml`, `/THIRD_PARTY_NOTICES.md`.
 Details in `plan.md`, `docs/SUPABASE_SETUP.md` and `docs/MAP_SPIKE.md`.
 
 ## Deploying

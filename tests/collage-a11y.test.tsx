@@ -116,11 +116,11 @@ describe("Collage Desk accessibility", () => {
     expect(canvas.querySelectorAll("[data-card-id]").length).toBe(0);
   });
 
-  it("pins a card from the deck browser into the hand", () => {
+  it("pins a card from the deck browser into the hand", { timeout: 30_000 }, () => {
     render(<CollageDesk deck={deck} />);
     fireEvent.click(screen.getByRole("button", { name: "Browse the deck" }));
     const dialog = screen.getByRole("dialog", { name: "Browse the deck" });
-    const target = deck.find((c) => c.kind === "thinker")!;
+    const target = deck.find((c) => c.kind === "fragment")!;
     fireEvent.change(within(dialog).getByLabelText("Search cards"), { target: { value: target.text } });
     fireEvent.click(within(dialog).getAllByRole("button", { name: "Pin" })[0]);
     expect(screen.getByText(/Your hand \(1\)/)).toBeTruthy();

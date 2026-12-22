@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRelay } from "@/lib/realtime/useRelay";
+import { MAX_PLAYERS } from "@/lib/realtime/contract";
+import type { BotLevel } from "@/lib/realtime/contract";
 import { createIdentity, loadIdentity, saveIdentity } from "@/lib/relay/identity";
 import { useFocusMode } from "@/lib/relay/useFocusMode";
 import { getAnonymousUserId } from "@/lib/supabase/browser";
@@ -11,11 +13,18 @@ import { FocusToggle } from "./FocusToggle";
 
 const CARD_LETTERS = ["A", "B", "C", "D", "E"];
 
+const BOT_PERSONALITIES: Record<BotLevel, string> = {
+  gentle: "A gentle guesser — mostly harmless.",
+  scholar: "A steady scholar of verses.",
+  formidable: "Formidable. Watch the cards.",
+};
+
 export function RelayRoom({ code }: { code: string }) {
   const { view, mode, error, send } = useRelay(code);
   const { focus, setFocus } = useFocusMode();
   const [me, setMe] = useState<RelayIdentity | null>(null);
   const [copied, setCopied] = useState(false);
+  const [botLevel, setBotLevel] = useState<BotLevel>("scholar");
   const joined = useRef(false);
 
   // Leaving the table should never leave the page scroll locked behind focus.
@@ -106,6 +115,7 @@ export function RelayRoom({ code }: { code: string }) {
                         </p>
                         <p className="font-label text-xs text-faded">
                           {player.avatar} · {player.ready ? "Ready" : "Not ready"}
+                          {player.botLevel ? ` · ${player.botLevel} bot` : ""}
                         </p>
                       </>
                     ) : (
@@ -124,6 +134,30 @@ export function RelayRoom({ code }: { code: string }) {
                 >
                   Toggle ready
                 </button>
+              )}
+              {isHost && (
+                <>
+                  <label className="flex items-center gap-2 font-label text-xs text-faded">
+                    Bot difficulty
+                    <select
+                      value={botLevel}
+                      onChange={(event) => setBotLevel(event.target.value as BotLevel)}
+                      className="rounded-full bg-wood px-3 py-2 font-label text-xs text-parchment outline outline-1 outline-outline-quiet"
+                    >
+                      <option value="gentle">Gentle</option>
+                      <option value="scholar">Scholar</option>
+                      <option value="formidable">Formidable</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={view.players.length >= MAX_PLAYERS}
+                    onClick={() => me && void send({ type: "addBot", playerId: me.id, difficulty: botLevel })}
+                    className="rounded-full bg-wood px-5 py-2 font-label text-sm text-faded hover:text-gold disabled:opacity-40"
+                  >
+                    Seat a bot scholar
+                  </button>
+                </>
               )}
               {isHost && (
                 <button
@@ -170,8 +204,17 @@ export function RelayRoom({ code }: { code: string }) {
                   isMyTurn ? "bg-green-container text-green" : "bg-wood text-faded"
                 }`}
               >
-                {isMyTurn ? "Your turn" : `${turnPlayer?.name ?? "Someone"}'s turn`}
+                {isMyTurn
+                  ? "Your turn"
+                  : turnPlayer?.botLevel
+                    ? `${turnPlayer.name} is thinking…`
+                    : `${turnPlayer?.name ?? "Someone"}'s turn`}
               </p>
+              {turnPlayer?.botLevel && !isMyTurn && (
+                <p className="mt-1 font-label text-[11px] text-outline">
+                  {BOT_PERSONALITIES[turnPlayer.botLevel]}
+                </p>
+              )}
               {view.lastAttempt && (
                 <span
                   className={`ml-2 font-label text-[11px] ${

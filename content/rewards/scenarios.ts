@@ -7,6 +7,32 @@ import type { ScenarioReward } from "@/lib/content/types";
  */
 const seeds = [
   {
+    scenarioId: "the-quiet-centuries",
+    title: "Keeper of the Cell",
+    card: {
+      imageSrc: "/images/rewards/the-quiet-centuries.svg",
+      alt: "A gold candle flame beside a small arched window, above the letter Q.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
+    scenarioId: "the-emancipators",
+    title: "Breaker of the Gilt Cage",
+    card: {
+      imageSrc: "/images/rewards/the-emancipators.svg",
+      alt: "A gold torch above a broken chain link, above the letter E.",
+      kind: "emblem",
+      credit: "Procedural emblem for The Scholar's Library",
+      license: "Project-owned",
+      source: "The Scholar's Library",
+      rightsStatus: "cleared",
+    },
+  },
+  {
     scenarioId: "king-of-elements",
     title: "Keeper of the Arche",
     card: {

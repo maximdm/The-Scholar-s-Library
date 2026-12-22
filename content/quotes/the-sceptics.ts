@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const theScepticsQuotes: Quote[] = [
   {
     id: "pyrrho-senses-opinions",
+    takeaway: "Pyrrho's starting point: neither our senses nor our opinions tell the truth; so suspend the verdict and take appearances as they come.",
     transmission: "reported",
     text: "Neither our senses nor our opinions tell the truth or lie.",
     attribution: { personId: "pyrrho", label: "Pyrrho", caveatFlag: "reported" },
@@ -21,6 +22,7 @@ export const theScepticsQuotes: Quote[] = [
   },
   {
     id: "sextus-equal-argument",
+    takeaway: "The sceptic's method, isostheneia: to every argument an equal argument is opposed, so neither side wins and judgement rests.",
     transmission: "direct",
     text: "To every argument an equal argument is opposed.",
     attribution: { personId: "sextus-empiricus", label: "Sextus Empiricus", caveatFlag: "translation" },
@@ -34,6 +36,7 @@ export const theScepticsQuotes: Quote[] = [
   },
   {
     id: "sextus-appear-not-assert",
+    takeaway: "The Pyrrhonist's discipline: report how things appear, never assert how they are; the impression without the dogma.",
     transmission: "direct",
     text: "We do not assert how things are; we describe how they appear.",
     attribution: { personId: "sextus-empiricus", label: "Sextus Empiricus", caveatFlag: "translation" },
@@ -47,6 +50,7 @@ export const theScepticsQuotes: Quote[] = [
   },
   {
     id: "sextus-suspend-judgement",
+    takeaway: "Epoché: when the arguments on both sides balance, suspension of judgement follows; and, the sceptics add, so does peace.",
     transmission: "direct",
     text: "When the arguments on both sides balance, suspension of judgement follows.",
     attribution: { personId: "sextus-empiricus", label: "Sextus Empiricus", caveatFlag: "translation" },
@@ -60,6 +64,7 @@ export const theScepticsQuotes: Quote[] = [
   },
   {
     id: "sextus-same-appears-differently",
+    takeaway: "The relativity observation: the same thing appears differently to different observers, so which appearance is nature itself?",
     transmission: "direct",
     text: "The same thing appears differently to different observers.",
     attribution: { personId: "sextus-empiricus", label: "Sextus Empiricus", caveatFlag: "translation" },
@@ -70,5 +75,19 @@ export const theScepticsQuotes: Quote[] = [
     era: "rome", scenarioIds: ["the-sceptics"], difficulty: 3,
     kinds: ["identify-speaker"], aliases: ["Sextus"],
     distractors: ["Pyrrho", "Hume", "Descartes"], verified: true,
+  },
+  {
+    id: "montaigne-gods-by-the-dozen",
+    transmission: "direct",
+    text: "Man cannot make so much as a worm, yet he makes gods by the dozen.",
+    attribution: { personId: "montaigne", label: "Montaigne", caveatFlag: "translation" },
+    sourceRef: "montaigne-essays-ii-12",
+    reviewedAt: "2026-12-22",
+    caveat: "From the long Apology for Raymond Sebond, in a standard translation.",
+    takeaway: "Montaigne's sharpest line on projection: gods are the one thing we manufacture effortlessly.",
+    rightsStatus: "public-domain",
+    era: "early-modern", scenarioIds: ["the-sceptics"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Pyrrho", "David Hume", "René Descartes"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

@@ -37,6 +37,8 @@ import { mindsAndMachinesQuotes } from "./minds-and-machines";
 import { justicePowerDifferenceQuotes } from "./justice-power-difference";
 import { theDecolonialTurnQuotes } from "./the-decolonial-turn";
 import { decenteringPhilosophyQuotes } from "./decentering-philosophy";
+import { theQuietCenturiesQuotes } from "./the-quiet-centuries";
+import { theEmancipatorsQuotes } from "./the-emancipators";
 
 /** All shipped quotes. Content-integrity tests validate this aggregate. */
 export const allQuotes: Quote[] = [
@@ -78,6 +80,8 @@ export const allQuotes: Quote[] = [
   ...justicePowerDifferenceQuotes,
   ...theDecolonialTurnQuotes,
   ...decenteringPhilosophyQuotes,
+  ...theQuietCenturiesQuotes,
+  ...theEmancipatorsQuotes,
 ];
 
 export { fakeItems } from "./fakes";

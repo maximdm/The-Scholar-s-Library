@@ -8,6 +8,8 @@ import mahabharata from "@/content/poems/mahabharata-gita.json";
 import aeneid from "@/content/poems/aeneid.json";
 import tain from "@/content/poems/tain-bo-cuailnge.json";
 import beowulf from "@/content/poems/beowulf.json";
+import roland from "@/content/poems/song-of-roland.json";
+import nibelungenlied from "@/content/poems/nibelungenlied.json";
 import distractorSamples from "@/content/poems/distractors.json";
 import { PoemSchema } from "@/lib/poems/types";
 
@@ -21,6 +23,8 @@ const poems = [
   aeneid,
   tain,
   beowulf,
+  roland,
+  nibelungenlied,
 ].map((poem) => PoemSchema.parse(poem));
 
 describe("sectioned poem datasets", () => {
@@ -35,6 +39,22 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("aeneid")!.sections).toHaveLength(12);
     expect(byId.get("tain-bo-cuailnge")!.sections).toHaveLength(65);
     expect(byId.get("beowulf")!.sections).toHaveLength(42);
+    expect(byId.get("song-of-roland")!.sections).toHaveLength(291);
+    expect(byId.get("nibelungenlied")!.sections).toHaveLength(39);
+  });
+
+  it("segments Roland by laisse and the Nibelungenlied by adventure, without editorial leakage", () => {
+    const rolandData = poems.find((poem) => poem.id === "song-of-roland")!;
+    expect(rolandData.sections[0].id).toBe("song-of-roland-laisse-1");
+    expect(rolandData.sections[290].id).toBe("song-of-roland-laisse-291");
+    expect(rolandData.sections.flatMap((section) => section.lines).some((line) => /\bAOI\b/.test(line))).toBe(false);
+
+    const nibData = poems.find((poem) => poem.id === "nibelungenlied")!;
+    expect(nibData.sections[0].title).toBe("Kriemhild's Dream");
+    expect(nibData.sections[38].id).toBe("nibelungenlied-adventure-39");
+    const allLines = nibData.sections.flatMap((section) => section.lines);
+    expect(allLines.some((line) => /^\(St\./.test(line))).toBe(false);
+    expect(allLines.at(-1)).toContain("NIBELUNGERS' FALL");
   });
 
   it("keeps Inferno cantos in order", () => {

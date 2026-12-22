@@ -9,6 +9,10 @@
   --font-source-serif: "Source Serif 4", Georgia, serif;
   --font-public-sans: "Public Sans", Arial, sans-serif;
 
+  /* Header dot texture (owner-supplied pattern, toned down in .header-texture). */
+  --header-texture-background: #e5e5f7;
+  --header-texture-dot: #444cf7;
+
   /* Overrides for the vendored map's palette (DESIGN.md §2, MAP_SPIKE.md §5, ADR-0022). */
   --wm-country-fill: #e4d6b8;
   --wm-country-stroke: #c8b998;
@@ -91,6 +95,17 @@
       color-mix(in srgb, theme("colors.gold") 12%, transparent),
       transparent 70%
     );
+  }
+  /* Subtler version of the site-wide dot pattern, for the header only:
+     a faint lavender wash with low-alpha dots, so text stays full-strength. */
+  .header-texture {
+    background-color: color-mix(in srgb, var(--header-texture-background) 40%, transparent);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--header-texture-dot) 22%, transparent) 0.8px,
+      transparent 0.8px
+    );
+    background-size: 25px 10px;
   }
   .quote-mark::before {
     content: "\201C";
@@ -237,6 +252,25 @@
 
 .verse-enter {
   animation: verse-enter 320ms ease-out;
+}
+
+@media print {
+  body > header,
+  body > footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .card {
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

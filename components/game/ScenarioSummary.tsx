@@ -3,6 +3,7 @@ import type { ScenarioDef, ScenarioReward } from "@/lib/content/types";
 import type { QuizSummary } from "@/lib/game/types";
 import type { FinaleOutcome } from "@/lib/puzzles";
 import { RewardCard } from "./RewardCard";
+import { ShareResultButton } from "./ShareResultButton";
 
 function finaleMessage(finale: FinaleOutcome | null): string | null {
   if (!finale) return null;
@@ -19,6 +20,8 @@ export function ScenarioSummary({
   finale,
   reward,
   nextReading,
+  unlockTitles,
+  sharePath,
   onReplay,
 }: {
   scenario: ScenarioDef;
@@ -26,16 +29,23 @@ export function ScenarioSummary({
   finale: FinaleOutcome | null;
   reward?: ScenarioReward;
   nextReading?: { title: string; href: string };
+  unlockTitles?: string[];
+  sharePath?: string;
   onReplay: () => void;
 }) {
   const { stars, score, bestStreak, results, rounds } = quiz;
   const message = finaleMessage(finale);
+  const unlockNames =
+    unlockTitles && unlockTitles.length === scenario.unlocks.length
+      ? unlockTitles
+      : scenario.unlocks;
   const unlockLine =
     scenario.unlocks.length === 0
       ? null
       : stars >= 2
-        ? `Unlocked: ${scenario.unlocks.join(", ")}`
+        ? `Unlocked: ${unlockNames.join(", ")}`
         : "Two stars unlock the deep notes for this scenario's thinkers.";
+  const shareText = `${scenario.title}: ${stars}/3 stars · ${score} pts · best streak ${bestStreak}× — The Scholar's Library`;
   const statusLines = [message, unlockLine].filter((line): line is string => Boolean(line));
   const [primaryStatus, ...moreStatus] = statusLines;
 
@@ -75,6 +85,14 @@ export function ScenarioSummary({
           <Link href="/campaign" className="btn-secondary">
             Back to the Library
           </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <ShareResultButton text={shareText} path={sharePath} />
+          {sharePath && (
+            <Link href={sharePath} className="btn-ghost">
+              Challenge a friend with this draw
+            </Link>
+          )}
         </div>
         {nextReading && (
           <p className="mt-5 font-label text-xs">

@@ -28,7 +28,7 @@ const ERA_ORDER = [
   "modern",
 ] as const;
 
-function eraRank(era: string): number {
+export function eraRank(era: string): number {
   const index = ERA_ORDER.indexOf(era as (typeof ERA_ORDER)[number]);
   return index === -1 ? ERA_ORDER.length : index;
 }

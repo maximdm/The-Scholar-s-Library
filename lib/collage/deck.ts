@@ -22,24 +22,9 @@ export function deriveCollageDeck(): CollageCard[] {
   const articles = loadAllArticles().sort((a, b) =>
     a.frontmatter.slug.localeCompare(b.frontmatter.slug),
   );
-  const articleBySlug = new Map(articles.map((article) => [article.frontmatter.slug, article.frontmatter]));
 
-  // Thinker names, with dates and the Atlas summary on the back of the card.
-  for (const person of people) {
-    const article = articleBySlug.get(person.id);
-    raw.push({
-      id: `thinker-${person.id}`,
-      text: person.name,
-      kind: "thinker",
-      sourceRef: person.sourceRef,
-      reviewedAt: person.reviewedAt,
-      rightsStatus: "public-domain",
-      era: person.era,
-      school: person.school,
-      href: person.articleSlug ? `/atlas/thinkers/${person.articleSlug}` : undefined,
-      detail: [person.lifespan, article?.summary].filter(Boolean).join(" · ") || undefined,
-    });
-  }
+  // ADR-0026: no thinker-name cards. Person names are labels, not language; each
+  // card's source chip and the sources panel already carry the attribution.
 
   for (const article of articles) {
     const f = article.frontmatter;

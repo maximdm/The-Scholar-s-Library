@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "frege-concept-horse",
+    takeaway: "Frege's puzzle: the concept horse is not a concept; talking about language trips over the very distinction it draws.",
     text: "The concept horse is not a concept.",
     attribution: { personId: "frege", label: "Frege", caveatFlag: "translation" },
     sourceRef: "frege-uber-begriff-und-gegenstand",
@@ -24,6 +25,7 @@ const seeds = [
   },
   {
     id: "russell-point-of-philosophy",
+    takeaway: "Russell's description of the method: start with something so simple it seems not worth stating, end with something so paradoxical no one will believe it.",
     text: "The point of philosophy is to start with something so simple as not to seem worth stating, and to end with something so paradoxical that no one will believe it.",
     attribution: { personId: "russell", label: "Russell" },
     sourceRef: "russell-philosophy-of-logical-atomism",
@@ -41,6 +43,7 @@ const seeds = [
   },
   {
     id: "wittgenstein-limits-language",
+    takeaway: "The Tractatus in one line: the limits of my language mean the limits of my world; what cannot be said bounds what can be thought.",
     text: "The limits of my language mean the limits of my world.",
     attribution: { personId: "wittgenstein", label: "Wittgenstein", caveatFlag: "translation" },
     sourceRef: "wittgenstein-tractatus-5-6",
@@ -58,6 +61,7 @@ const seeds = [
   },
   {
     id: "wittgenstein-silent",
+    takeaway: "The Tractatus obeys its own final rule: whereof one cannot speak, thereof one must be silent.",
     text: "Whereof one cannot speak, thereof one must be silent.",
     attribution: { personId: "wittgenstein", label: "Wittgenstein", caveatFlag: "translation" },
     sourceRef: "wittgenstein-tractatus-7",
@@ -75,6 +79,7 @@ const seeds = [
   },
   {
     id: "carnap-no-morals",
+    takeaway: "Carnap's logical hygiene: in logic there are no morals; no authorities, only conventions chosen for their use.",
     text: "In logic there are no morals.",
     attribution: { personId: "carnap", label: "Carnap", caveatFlag: "translation" },
     sourceRef: "carnap-logical-syntax",
@@ -92,6 +97,7 @@ const seeds = [
   },
   {
     id: "quine-tribunal-experience",
+    takeaway: "Quine's holism: our statements face the tribunal of experience as a corporate body, not one by one; recalcitrant facts can be met by adjusting anywhere in the web.",
     text: "Our statements about the external world face the tribunal of sense experience not individually but only as a corporate body.",
     attribution: { personId: "quine", label: "Quine" },
     sourceRef: "quine-two-dogmas",
@@ -109,6 +115,7 @@ const seeds = [
   },
   {
     id: "austin-not-reporting",
+    takeaway: "Austin's discovery of performatives: saying I do before the registrar is not reporting a marriage but doing it; words that act.",
     text: "When I say, before the registrar or altar, 'I do', I am not reporting on a marriage: I am indulging in it.",
     attribution: { personId: "austin", label: "Austin" },
     sourceRef: "austin-how-to-do-things-with-words",
@@ -126,6 +133,7 @@ const seeds = [
   },
   {
     id: "kripke-possible-worlds",
+    takeaway: "Kripke against the picture of discovery: possible worlds are stipulated, not spied out with powerful telescopes; necessity names how we describe, not other planets.",
     text: "Possible worlds are stipulated, not discovered by powerful telescopes.",
     attribution: { personId: "kripke", label: "Kripke" },
     sourceRef: "kripke-naming-and-necessity",
@@ -140,6 +148,48 @@ const seeds = [
     aliases: ["Saul Kripke"],
     distractors: ["Quine", "Russell", "Carnap"],
     verified: true,
+  },
+  {
+    id: "wittgenstein-world-everything-that-is-the-case",
+    transmission: "direct",
+    text: "The world is everything that is the case.",
+    attribution: { personId: "wittgenstein", label: "Wittgenstein", caveatFlag: "translation" },
+    sourceRef: "wittgenstein-tractatus-1",
+    reviewedAt: "2026-12-22",
+    caveat: "The Tractatus opens with its first numbered proposition, in the standard translation.",
+    takeaway: "Philosophy's starkest opening: the world as facts, not things. Seven numbered propositions later, silence.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["the-linguistic-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Frege","Russell","Carnap"], verified: true,
+  },
+  {
+    id: "wittgenstein-death-not-event",
+    transmission: "direct",
+    text: "Death is not an event in life: we do not live to experience death.",
+    attribution: { personId: "wittgenstein", label: "Wittgenstein", caveatFlag: "translation" },
+    sourceRef: "wittgenstein-tractatus-6-4311",
+    reviewedAt: "2026-12-22",
+    caveat: "Tractatus 6.4311, in the standard translation.",
+    takeaway: "The Tractarus' cold comfort: the fear of death mistakes grammar for experience. Nothing will happen to you.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["the-linguistic-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Frege","Russell","Carnap"], verified: true,
+  },
+  {
+    id: "russell-good-life",
+    transmission: "direct",
+    text: "The good life is one inspired by love and guided by knowledge.",
+    attribution: { personId: "russell", label: "Russell", caveatFlag: "translation" },
+    sourceRef: "russell-what-i-believe-1925",
+    reviewedAt: "2026-12-22",
+    caveat: "From the 1925 essay What I Believe, in his own English.",
+    takeaway: "Russell's two-variable ethics: feeling without knowledge is blind, knowledge without feeling is inert.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["the-linguistic-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Frege","Wittgenstein","Carnap"], verified: true,
   },
 ];
 

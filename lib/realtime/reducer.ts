@@ -1,5 +1,5 @@
 import { RelayEventSchema } from "./contract";
-import type { RelayEvent } from "./contract";
+import type { BotLevel, RelayEvent } from "./contract";
 
 /**
  * ADR-0003 / ADR-0017: the browser only ever renders REPLAYED/RECEIVED server events.
@@ -13,6 +13,7 @@ export interface RelayViewPlayer {
   avatar: string;
   seat: number;
   ready: boolean;
+  botLevel?: BotLevel;
 }
 
 export interface RelayLeaderRow {

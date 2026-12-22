@@ -1125,6 +1125,66 @@ export const people: Person[] = [
     id: "feyerabend", name: "Paul Feyerabend", lifespan: "1924–1994", era: "modern", region: "global",
     aliases: ["Paul K. Feyerabend"], sourceRef: "feyerabend-against-method", reviewedAt: "2026-12-21",
   },
+  {
+    id: "ban-zhao", name: "Ban Zhao", lifespan: "c. 45–c. 120 CE", era: "asian-thought", region: "china",
+    school: "Confucianism", aliases: ["Pan Chao", "Ban Zhaoji"], articleSlug: "ban-zhao",
+    sourceRef: "ban-zhao-lessons-for-women; hou-han-shu-ban-zhao-biography", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "rabia-of-basra", name: "Rabia of Basra", lifespan: "c. 717–801 CE", era: "medieval", region: "islamic-golden-age",
+    school: "Sufism", aliases: ["Rabia al-Adawiyya", "Rabia al-Basri"], articleSlug: "rabia-of-basra",
+    sourceRef: "attar-memorial-of-the-saints; rabia-sayings-in-sufi-hagiography", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "heloise", name: "Heloise", lifespan: "c. 1095–1164", era: "medieval", region: "europe",
+    aliases: ["Héloïse d'Argenteuil"], articleSlug: "heloise",
+    sourceRef: "heloise-letters-to-abelard", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "julian-of-norwich", name: "Julian of Norwich", lifespan: "1342–c. 1416", era: "medieval", region: "europe",
+    aliases: ["Juliana of Norwich", "Mother Julian"], articleSlug: "julian-of-norwich",
+    sourceRef: "julian-revelations-of-divine-love", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "teresa-of-avila", name: "Teresa of Ávila", lifespan: "1515–1582", era: "early-modern", region: "europe",
+    school: "Carmelite reform", aliases: ["Teresa de Jesús", "Saint Teresa of Ávila"], articleSlug: "teresa-of-avila",
+    sourceRef: "teresa-of-avila-interior-castle; teresa-of-avila-way-of-perfection", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "elisabeth-of-bohemia", name: "Elisabeth of Bohemia", lifespan: "1618–1680", era: "early-modern", region: "europe",
+    aliases: ["Elisabeth of the Palatinate", "Princess Palatine"], articleSlug: "elisabeth-of-bohemia",
+    sourceRef: "elisabeth-descartes-correspondence-1643-1649", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "margaret-fuller", name: "Margaret Fuller", lifespan: "1810–1850", era: "modern", region: "global",
+    aliases: ["Sarah Margaret Fuller", "Margaret Fuller Ossoli"], articleSlug: "margaret-fuller",
+    sourceRef: "fuller-woman-in-the-nineteenth-century-1845", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "elizabeth-cady-stanton", name: "Elizabeth Cady Stanton", lifespan: "1815–1902", era: "modern", region: "global",
+    aliases: ["Cady Stanton"], articleSlug: "elizabeth-cady-stanton",
+    sourceRef: "stanton-seneca-falls-declaration-of-sentiments-1848; stanton-history-of-woman-suffrage", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "sojourner-truth", name: "Sojourner Truth", lifespan: "c. 1797–1883", era: "modern", region: "global",
+    aliases: ["Isabella Baumfree", "Isabella Van Wagenen"], articleSlug: "sojourner-truth",
+    sourceRef: "truth-1851-akron-speech-reported-by-frances-gage; truth-narrative-of-sojourner-truth-1850", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "emma-goldman", name: "Emma Goldman", lifespan: "1869–1940", era: "modern", region: "global",
+    aliases: ["Red Emma"], articleSlug: "emma-goldman",
+    sourceRef: "goldman-anarchism-and-other-essays-1910; goldman-living-my-life", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "anna-julia-cooper", name: "Anna Julia Cooper", lifespan: "1858–1964", era: "modern", region: "global",
+    aliases: ["Anna J. Cooper"], articleSlug: "anna-julia-cooper",
+    sourceRef: "cooper-a-voice-from-the-south-1892", reviewedAt: "2026-12-22",
+  },
+  {
+    id: "audre-lorde", name: "Audre Lorde", lifespan: "1934–1992", era: "modern", region: "global",
+    aliases: ["Audrey Lorde"], articleSlug: "audre-lorde",
+    sourceRef: "lorde-sister-outsider-1984", reviewedAt: "2026-12-22",
+  },
 ].map((p) => PersonSchema.parse(p));
 
 export function getPerson(id: string): Person | undefined {

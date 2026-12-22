@@ -12,7 +12,7 @@ const links = [
 export function AppHeader() {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-outline-quiet/60 bg-ink/90 backdrop-blur">
+      <header className="header-texture sticky top-0 z-30 border-b border-outline-quiet/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"

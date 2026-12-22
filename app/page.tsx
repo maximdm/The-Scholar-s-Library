@@ -1,10 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { campaigns, implementedScenarios, scenarios } from "@/lib/campaign/registry";
-import { ContinueCard } from "@/components/home/ContinueCard";
-import { RecentlyPlayed } from "@/components/home/RecentlyPlayed";
+import { YourDesk } from "@/components/home/YourDesk";
 import { MissedQueue } from "@/components/home/MissedQueue";
 import { buildMissedQuoteIndex } from "@/lib/progress/missed";
+import { getDailyQuote } from "@/lib/content/daily-quote";
+import { findArticleBySlug, sectionHref } from "@/lib/content/loader";
+import { people } from "@/content/people";
+
+/** Refresh hourly so the featured daily quote rolls over at midnight. */
+export const revalidate = 3600;
 
 const surfaces = [
   {
@@ -39,6 +44,11 @@ const surfaces = [
 
 export default function HomePage() {
   const missedIndex = buildMissedQuoteIndex();
+  const dailyQuote = getDailyQuote();
+  const dailyPerson = people.find((entry) => entry.id === dailyQuote.attribution.personId);
+  const dailyArticle =
+    findArticleBySlug(dailyPerson?.articleSlug ?? dailyQuote.attribution.personId) ??
+    findArticleBySlug(dailyQuote.attribution.personId);
   return (
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-3xl outline outline-1 outline-outline-quiet">
@@ -62,6 +72,14 @@ export default function HomePage() {
           <p className="mt-3 max-w-xl animate-fade-up font-body text-base leading-relaxed text-faded delay-2 sm:text-lg">
             Play, read and rearrange the history of philosophy.
           </p>
+          <div className="mt-5 flex animate-fade-up flex-wrap gap-3 delay-2">
+            <Link href="/daily" className="btn-primary">
+              Start with today&apos;s quote
+            </Link>
+            <Link href="/campaign" className="btn-secondary">
+              Browse scenarios
+            </Link>
+          </div>
           <form
             action="/atlas"
             role="search"
@@ -80,7 +98,7 @@ export default function HomePage() {
       </section>
 
       <div className="animate-fade-up delay-2">
-        <ContinueCard />
+        <YourDesk />
       </div>
 
       <div className="animate-fade-up delay-2">
@@ -106,23 +124,24 @@ export default function HomePage() {
         ))}
       </section>
 
-      <div className="animate-fade-up delay-3">
-        <RecentlyPlayed />
-      </div>
-
       <section aria-label="Featured quote" className="card relative mx-auto max-w-3xl animate-fade-up overflow-hidden px-5 py-8 text-center delay-4 sm:px-10 sm:py-10">
         <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0 animate-glow" />
-        <p className="eyebrow relative">From the shelf</p>
+        <p className="eyebrow relative">Today&apos;s quote</p>
         <div className="rule-grow relative mx-auto mt-4 h-px w-14 bg-gold-leaf" aria-hidden="true" />
         <blockquote className="relative mt-6 font-body text-xl italic leading-relaxed text-parchment sm:text-2xl">
-          &ldquo;You cannot step twice into the same river.&rdquo;
+          &ldquo;{dailyQuote.text}&rdquo;
         </blockquote>
-        <p className="relative mt-4 font-label text-xs text-faded">
-          Heraclitus · known through Plato&apos;s <em>Cratylus</em>
-        </p>
-        <Link href="/atlas/thinkers/heraclitus" className="relative mt-4 inline-block font-label text-xs text-gold hover:underline">
-          Read about Heraclitus →
-        </Link>
+        <p className="relative mt-4 font-label text-xs text-faded">{dailyQuote.attribution.label}</p>
+        <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-label text-xs">
+          <Link href="/daily" className="text-gold hover:underline">
+            Today&apos;s quote page →
+          </Link>
+          {dailyArticle && (
+            <Link href={sectionHref(dailyArticle)} className="text-gold hover:underline">
+              Read about {dailyArticle.frontmatter.title} →
+            </Link>
+          )}
+        </div>
       </section>
 
       <p className="text-center font-label text-[11px] text-outline">

@@ -9,6 +9,9 @@ import { z } from "zod";
 export const MAX_PLAYERS = 4;
 export const CODE_LENGTH = 6;
 
+export const BotLevelSchema = z.enum(["gentle", "scholar", "formidable"]);
+export type BotLevel = z.infer<typeof BotLevelSchema>;
+
 const CodeSchema = z.string().regex(/^[A-Z0-9]{6}$/);
 const SlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
@@ -29,6 +32,8 @@ export const RelayCommandSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("ready"), playerId: z.string().min(1), ready: z.boolean() }),
   z.object({ type: z.literal("start"), playerId: z.string().min(1) }),
+  /** Host-only: seat a server-resolved bot scholar (no client ever answers for it). */
+  z.object({ type: z.literal("addBot"), playerId: z.string().min(1), difficulty: BotLevelSchema.optional() }),
   z.object({ type: z.literal("answer"), playerId: z.string().min(1), roundId: z.string().min(1), optionIndex: z.number().int().min(0).max(4) }),
   z.object({ type: z.literal("reveal"), playerId: z.string().min(1), roundId: z.string().min(1) }),
   z.object({ type: z.literal("rematch"), playerId: z.string().min(1) }),
@@ -50,6 +55,7 @@ export const RelayEventSchema = z.discriminatedUnion("type", [
     type: z.literal("lobby:update"),
     players: z.array(z.object({
       id: z.string(), name: z.string(), avatar: z.string(), seat: z.number().int(), ready: z.boolean(),
+      botLevel: BotLevelSchema.optional(),
     })),
     hostId: z.string(),
   }),

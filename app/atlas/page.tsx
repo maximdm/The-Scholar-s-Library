@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { loadAllArticles, sectionHref } from "@/lib/content/loader";
+import { allQuotes } from "@/content/quotes";
+import { people } from "@/content/people";
 import { eraLabel } from "@/lib/content/labels";
 import { AtlasIndex } from "@/components/atlas/AtlasIndex";
 import type { AtlasGroup } from "@/components/atlas/AtlasIndex";
@@ -19,6 +21,14 @@ export default async function AtlasIndexPage({
 }) {
   const { q } = await searchParams;
   const articles = loadAllArticles();
+  const articleHrefBySlug = new Map(articles.map((article) => [article.frontmatter.slug, sectionHref(article)]));
+  const personArticleSlug = new Map(people.map((person) => [person.id, person.articleSlug ?? person.id]));
+  const quotes = allQuotes.map((quote) => ({
+    id: quote.id,
+    text: quote.text,
+    attribution: quote.attribution.label,
+    href: articleHrefBySlug.get(personArticleSlug.get(quote.attribution.personId) ?? quote.attribution.personId),
+  }));
 
   const groups: AtlasGroup[] = groupDefs
     .map((def) => ({
@@ -33,6 +43,8 @@ export default async function AtlasIndexPage({
           summary: article.frontmatter.summary,
           eraLabel: eraLabel(article.frontmatter.era),
           school: article.frontmatter.school,
+          aliases: article.frontmatter.aliases,
+          tags: article.frontmatter.tags,
           href: sectionHref(article),
         })),
     }))
@@ -81,7 +93,7 @@ export default async function AtlasIndexPage({
         </Link>
       </section>
 
-      <AtlasIndex groups={groups} initialQuery={q ?? ""} />
+      <AtlasIndex groups={groups} quotes={quotes} initialQuery={q ?? ""} />
     </div>
   );
 }

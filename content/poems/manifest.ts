@@ -17,4 +17,6 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "aeneid", title: "The Aeneid", author: "Virgil", translator: "John Dryden", translationYear: 1697 },
   { id: "tain-bo-cuailnge", title: "Táin Bó Cúailnge", author: "Anonymous", translator: "Joseph Dunn", translationYear: 1914 },
   { id: "beowulf", title: "Beowulf", author: "Anonymous", translator: "Francis B. Gummere", translationYear: 1910 },
+  { id: "song-of-roland", title: "The Song of Roland", author: "Anonymous", translator: "C. K. Scott-Moncrieff", translationYear: 1919 },
+  { id: "nibelungenlied", title: "The Nibelungenlied", author: "Anonymous", translator: "William Nanson Lettsom", translationYear: 1901 },
 ];

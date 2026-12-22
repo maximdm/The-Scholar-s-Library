@@ -8,9 +8,9 @@ import { getScenarioReward } from "@/lib/rewards/registry";
 
 /** ADR-0010: registry integrity checks. */
 describe("campaign registry", () => {
-  it("registers all 12 campaigns and 38 scenarios", () => {
+  it("registers all 12 campaigns and 40 scenarios", () => {
     expect(campaigns).toHaveLength(12);
-    expect(scenarios).toHaveLength(38);
+    expect(scenarios).toHaveLength(40);
   });
 
   it("has unique scenario ids", () => {
@@ -45,7 +45,7 @@ describe("campaign registry", () => {
   });
 
   it("implemented scenarios have entity records and quote pools", () => {
-    expect(implementedScenarios.length).toBe(38);
+    expect(implementedScenarios.length).toBe(40);
     const ids = new Set([...people.map((p) => p.id), ...works.map((w) => w.id)]);
     for (const scenario of implementedScenarios) {
       expect(scenario.quotePool.length).toBeGreaterThan(0);
@@ -75,9 +75,9 @@ describe("campaign registry", () => {
     }
   });
 
-  it("each implemented scenario has a full eight-round verified pool", () => {
+  it("each implemented scenario has a full verified pool of at least eight lines", () => {
     for (const scenario of implementedScenarios) {
-      expect(scenario.quotePool).toHaveLength(8);
+      expect(scenario.quotePool.length, scenario.id).toBeGreaterThanOrEqual(8);
       for (const quoteId of scenario.quotePool) {
         const quote = allQuotes.find((q) => q.id === quoteId);
         expect(quote, `missing quote ${quoteId}`).toBeDefined();

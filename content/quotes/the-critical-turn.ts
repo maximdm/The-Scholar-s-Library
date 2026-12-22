@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "kant-sapere-aude",
+    takeaway: "Kant's definition of Enlightenment: sapere aude, dare to use your own understanding; immaturity is self-incurred cowardice.",
     text: "Sapere aude! Have courage to use your own understanding.",
     attribution: { personId: "kant", label: "Kant", caveatFlag: "translation" },
     sourceRef: "kant-beantwortung-aufklaerung",
@@ -24,6 +25,7 @@ const seeds = [
   },
   {
     id: "kant-starry-heavens",
+    takeaway: "Kant's two sublimes in one sentence: the starry heavens above and the moral law within, the universe and the conscience, each filling the mind with awe.",
     text: "Two things fill the mind with ever new and increasing admiration and awe: the starry heavens above me and the moral law within me.",
     attribution: { personId: "kant", label: "Kant", caveatFlag: "translation" },
     sourceRef: "kant-kritik-praktische-vernunft",
@@ -40,6 +42,7 @@ const seeds = [
   },
   {
     id: "kant-universal-law",
+    takeaway: "The categorical imperative's test: act only on a maxim you could will as a universal law; ethics as consistency applied to willing.",
     text: "Act only according to that maxim whereby you can at the same time will that it should become a universal law.",
     attribution: { personId: "kant", label: "Kant", caveatFlag: "translation" },
     sourceRef: "kant-grundlegung",
@@ -56,6 +59,7 @@ const seeds = [
   },
   {
     id: "hamann-poetry-mother-tongue",
+    takeaway: "Hamann against the Enlightenment: poetry is the mother tongue of the human race; reason has always spoken in images.",
     text: "Poetry is the mother tongue of the human race.",
     attribution: { personId: "hamann", label: "Hamann", caveatFlag: "translation" },
     sourceRef: "hamann-aesthetica-in-nuce",
@@ -72,6 +76,7 @@ const seeds = [
   },
   {
     id: "lessing-left-hand",
+    takeaway: "Lessing's wager against dogmatism: given truth in the right hand and the endless search in the left, he chooses the search; striving over possession.",
     text: "If God held all truth in his right hand and in his left only the ever-restless desire for truth, I would choose the left.",
     attribution: { personId: "lessing", label: "Lessing", caveatFlag: "translation" },
     sourceRef: "lessing-eine-duplik",
@@ -88,6 +93,7 @@ const seeds = [
   },
   {
     id: "fichte-posits-itself",
+    takeaway: "Fichte's founding act: the I posits itself; the self is not a thing that exists but an activity that occurs.",
     text: "The I posits itself.",
     attribution: { personId: "fichte", label: "Fichte", caveatFlag: "translation" },
     sourceRef: "fichte-wissenschaftslehre-1794",
@@ -104,6 +110,7 @@ const seeds = [
   },
   {
     id: "herder-center-of-happiness",
+    takeaway: "Herder against universal templates: each nation has its own centre of happiness, like every sphere its centre of gravity; cultures are organisms, not rungs.",
     text: "Each nation has its center of happiness in itself, like every sphere its center of gravity!",
     attribution: { personId: "herder", label: "Herder", caveatFlag: "translation" },
     sourceRef: "herder-ideen-zur-philosophie",
@@ -120,6 +127,7 @@ const seeds = [
   },
   {
     id: "mendelssohn-state-and-religion",
+    takeaway: "Mendelssohn separates the two powers: the state has physical force, religion has love and beneficence, and neither should do the other's work.",
     text: "The state has physical power and uses it when necessary; the power of religion is love and beneficence.",
     attribution: { personId: "mendelssohn", label: "Mendelssohn", caveatFlag: "translation" },
     sourceRef: "mendelssohn-jerusalem",
@@ -133,6 +141,34 @@ const seeds = [
     aliases: ["Moses Mendelssohn"],
     distractors: ["Kant", "Lessing", "Herder"],
     verified: true,
+  },
+  {
+    id: "kant-crooked-timber",
+    transmission: "direct",
+    text: "Out of the crooked timber of humanity no straight thing was ever made.",
+    attribution: { personId: "kant", label: "Kant", caveatFlag: "translation" },
+    sourceRef: "kant-idea-for-a-universal-history-proposition-6",
+    reviewedAt: "2026-12-22",
+    caveat: "From the sixth proposition of Kant's essay on universal history, in a standard translation.",
+    takeaway: "Kant's realism about our species: politics is carpentry with bad wood, so build accordingly.",
+    rightsStatus: "public-domain",
+    era: "enlightenment", scenarioIds: ["the-critical-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Hamann","Lessing","Fichte"], verified: true,
+  },
+  {
+    id: "kant-emergence-from-immaturity",
+    transmission: "direct",
+    text: "Enlightenment is the human being's emergence from self-incurred immaturity.",
+    attribution: { personId: "kant", label: "Kant", caveatFlag: "translation" },
+    sourceRef: "kant-what-is-enlightenment-1784",
+    reviewedAt: "2026-12-22",
+    caveat: "The essay's defining first sentence, in a standard translation.",
+    takeaway: "The diagnosis that makes progress possible: if immaturity is self-incurred, the cure is in our own hands.",
+    rightsStatus: "public-domain",
+    era: "enlightenment", scenarioIds: ["the-critical-turn"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Hamann","Lessing","Fichte"], verified: true,
   },
 ];
 

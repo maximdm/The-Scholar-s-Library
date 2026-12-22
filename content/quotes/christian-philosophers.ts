@@ -9,6 +9,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "anselm-greatest-thought",
+    takeaway: "Anselm's ontological argument: that-than-which-nothing-greater-can-be-thought cannot exist in the mind alone, since existing in reality is greater. Gaunilo objected at once, and Kant much later.",
     text: "God is that than which nothing greater can be thought.",
     attribution: { personId: "anselm", label: "Anselm", caveatFlag: "translation" },
     sourceRef: "anselm-proslogion-2",
@@ -25,6 +26,7 @@ const seeds = [
   },
   {
     id: "abelard-doubting-inquiry",
+    takeaway: "Abelard's method: doubt is the door to inquiry, and inquiry the road to truth; his Sic et Non pits authorities against each other to force the question.",
     text: "By doubting we come to inquiry, and by inquiry we perceive the truth.",
     attribution: { personId: "peter-abelard", label: "Peter Abelard", caveatFlag: "translation" },
     sourceRef: "abelard-sic-et-non-prologue",
@@ -41,6 +43,7 @@ const seeds = [
   },
   {
     id: "hildegard-feather-breath",
+    takeaway: "Hildegard's image of the self: a feather carried on the breath of God, moving only as the wind wills.",
     text: "I am a feather on the breath of God.",
     attribution: { personId: "hildegard-of-bingen", label: "Hildegard of Bingen", caveatFlag: "translation" },
     sourceRef: "hildegard-epistolarium-40r",
@@ -57,6 +60,7 @@ const seeds = [
   },
   {
     id: "bonaventure-ask-grace",
+    takeaway: "Bonaventure reverses the curriculum: before reason's map, the heart's desire; theology ends in love, not proof.",
     text: "Ask grace, not doctrine; desire, not understanding; the groaning of prayer, not the study of reading.",
     attribution: { personId: "bonaventure", label: "Bonaventure", caveatFlag: "translation" },
     sourceRef: "bonaventure-itinerarium-vii-6",
@@ -73,6 +77,7 @@ const seeds = [
   },
   {
     id: "aquinas-grace-perfects-nature",
+    takeaway: "Thomas's synthesis in a line: grace does not destroy nature but perfects it, so faith and reason are not competitors.",
     text: "Grace does not destroy nature but perfects it.",
     attribution: { personId: "thomas-aquinas", label: "Thomas Aquinas", caveatFlag: "translation" },
     sourceRef: "aquinas-summa-i-1-8",
@@ -89,6 +94,7 @@ const seeds = [
   },
   {
     id: "scotus-will-power",
+    takeaway: "For Scotus the will is a power over its own acts rather than a blind drive: freedom reaches down to willing at all, not just choosing this or that.",
     text: "It is in the power of the will not only to will this or that, but also to will or not to will, because its freedom is for acting or not acting.",
     attribution: { personId: "john-duns-scotus", label: "John Duns Scotus", caveatFlag: "translation" },
     sourceRef: "scotus-ordinatio-i-1-4",
@@ -105,6 +111,7 @@ const seeds = [
   },
   {
     id: "ockham-plurality-necessity",
+    takeaway: "Ockham's razor as he states it: plurality is not to be posited without necessity, an economy rule that lightened late-medieval science.",
     text: "Plurality is not to be posited without necessity.",
     attribution: { personId: "william-of-ockham", label: "William of Ockham", caveatFlag: "translation" },
     sourceRef: "ockham-sentences-i-27-2",
@@ -121,6 +128,7 @@ const seeds = [
   },
   {
     id: "eckhart-one-eye",
+    takeaway: "Meister Eckhart on union: the eye with which you see God is the eye with which God sees you.",
     text: "The eye with which I see God is the same eye with which God sees me.",
     attribution: { personId: "meister-eckhart", label: "Meister Eckhart", caveatFlag: "translation" },
     sourceRef: "eckhart-predigt-12",
@@ -134,6 +142,34 @@ const seeds = [
     aliases: ["Eckhart von Hochheim"],
     distractors: ["Thomas Aquinas", "Hildegard of Bingen", "Bonaventure"],
     verified: true,
+  },
+  {
+    id: "anselm-fides-quaerens",
+    transmission: "direct",
+    text: "I believe in order that I may understand.",
+    attribution: { personId: "anselm", label: "Anselm", caveatFlag: "translation" },
+    sourceRef: "anselm-proslogion-i",
+    reviewedAt: "2026-12-22",
+    caveat: "The Proslogion's motto, itself borrowed from Augustine's credo ut intelligam.",
+    takeaway: "Belief as working hypothesis, not the end of inquiry: Anselm's method in four words.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["christian-philosophers"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Peter Abelard","Hildegard of Bingen","Bonaventure"], verified: true,
+  },
+  {
+    id: "aquinas-wonder-desire",
+    transmission: "direct",
+    text: "Wonder is the cause of the desire for knowledge.",
+    attribution: { personId: "thomas-aquinas", label: "Thomas Aquinas", caveatFlag: "translation" },
+    sourceRef: "thomas-aquinas-summa-theologiae-i-ii-32-8",
+    reviewedAt: "2026-12-22",
+    caveat: "From the Summa's treatment of the passions; wonder as the spring of inquiry.",
+    takeaway: "The philosopher's appetite starts in awe: Aquinas puts wonder at the base of the desire to know.",
+    rightsStatus: "public-domain",
+    era: "medieval", scenarioIds: ["christian-philosophers"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Anselm","Peter Abelard","Hildegard of Bingen"], verified: true,
   },
 ];
 

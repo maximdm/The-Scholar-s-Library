@@ -8,6 +8,8 @@ import { currentRound, starsFor } from "@/lib/game/types";
 import type { QuizSummary, RoundView } from "@/lib/game/types";
 import { getOrCreateProgress, saveProgress } from "@/lib/progress/storage";
 import { grantUnlocks, recordScenarioResult } from "@/lib/progress/types";
+import type { ProgressRecord, ReviewOutcome } from "@/lib/progress/types";
+import { ArgueBack } from "./ArgueBack";
 import { AnswerOption } from "./AnswerOption";
 import { QuoteCard } from "./QuoteCard";
 import { RoundFeedback } from "./RoundFeedback";
@@ -16,11 +18,80 @@ import { RoundFeedback } from "./RoundFeedback";
 const CLUE_INTERVAL_MS = 5_000;
 
 /** Dry, never aimed at the player. Indexed by completed-round count so it is stable. */
-const WRONG_REPLIES = [
+/**
+ * Dry, never aimed at the player. Keyed by campaign so the shade fits the era;
+ * the fallback bucket keeps the original voice for unlisted campaigns.
+ */
+const RETORTS: Record<string, string[]> = {
+  "ancient-greece": [
+    "The oracle is silent on this one.",
+    "Delphi has heard worse, but not today.",
+    "A heroic guess; the fragments decline it.",
+  ],
+  rome: [
+    "Rome forgives; the archive does not.",
+    "Even the augurs would ask for a second bird.",
+    "The Senate notes your guess and moves on.",
+  ],
+  "asian-thought": [
+    "A bold step on the bridge; wrong plank, though.",
+    "The pond stays clear; the guess does not.",
+    "Three teachings, and this fits none of them.",
+  ],
+  "dark-ages-bright-thought": [
+    "The scribe drops his quill in disbelief.",
+    "Somewhere in a scriptorium, a margin fills with objections.",
+    "The glossators will argue about this one for centuries.",
+  ],
+  "renaissance-reformation": [
+    "The printing press will not print this guess.",
+    "A fine humanist flourish with the wrong signature.",
+    "The perspectivists would at least have drawn it correctly.",
+  ],
+  "enlightenment-salon": [
+    "The Encyclopedia lists many errors; yours is now one of them.",
+    "The salon raises an eyebrow behind its fan.",
+    "Reason declines to shake hands with this one.",
+  ],
+  "long-nineteenth-century": [
+    "History will not absolve this attribution.",
+    "The dialectic trips over this guess.",
+    "A suspicion too far, even for the masters.",
+  ],
+  "twentieth-century": [
+    "The seminar falls silent.",
+    "The linguistic turn takes a wrong corner here.",
+    "This attribution fails its own language game.",
+  ],
+  "contemporary-global": [
+    "The whole globe winces, politely.",
+    "Several traditions object at once.",
+    "A fine synthesis of everything except the answer.",
+  ],
+  "women-in-the-library": [
+    "The forgotten shelf remembers its own names.",
+    "History misplaced her once already; do not help it.",
+    "The city of ladies closes its gates to this guess.",
+  ],
+  "philosophy-in-literature": [
+    "The novel would have written it better.",
+    "A stage direction gone astray.",
+    "The narrator doubts; so should you.",
+  ],
+  "ways-of-knowing": [
+    "Even the sceptics suspend judgement on this, and not kindly.",
+    "The tribunal of experience returns a verdict of no.",
+    "Doubt is the first step; this guess is the second, backwards.",
+  ],
+};
+
+const DEFAULT_RETORTS = [
   "A noble guess. The shelf disagrees.",
   "Wrong century, right instinct.",
   "A bold attribution. The footnote objects.",
   "Close. History has notes.",
+  "The librarian raises one eyebrow.",
+  "The margin notes disagree, politely.",
 ];
 
 export function QuizRound({
@@ -28,12 +99,21 @@ export function QuizRound({
   rounds,
   onFinished,
   paused = false,
+  timed = true,
+  persistSummary,
 }: {
   scenario: ScenarioDef;
   rounds: RoundView[];
   onFinished: (summary: QuizSummary) => void;
   /** Holds the round clock (e.g. while the first-run tutorial is open). */
   paused?: boolean;
+  /** Study mode: the clock runs for clues/scoring but never times a round out. */
+  timed?: boolean;
+  /**
+   * Custom persistence for non-scenario sessions (daily challenge, review):
+   * transforms the loaded record instead of the default scenario result.
+   */
+  persistSummary?: (progress: ProgressRecord, summary: QuizSummary) => ProgressRecord;
 }) {
   const [state, dispatch] = useReducer(gameReducer, rounds, (r) =>
     createInitialState(r, scenario.hintTokens),
@@ -42,13 +122,15 @@ export function QuizRound({
   const [pending, setPending] = useState<number | null>(null);
   const startedAt = useRef(0);
   const onFinishedRef = useRef(onFinished);
+  const persistRef = useRef(persistSummary);
   const round = currentRound(state);
   const stars = starsFor(state.score, state.rounds);
   const revealed = state.phase === "revealed";
 
-  // Keep the latest callback without making it an effect dependency.
+  // Keep the latest callbacks without making them effect dependencies.
   useEffect(() => {
     onFinishedRef.current = onFinished;
+    persistRef.current = persistSummary;
   });
 
   useEffect(() => {
@@ -60,11 +142,11 @@ export function QuizRound({
       setRemaining(Math.max(0, DEFAULT_TIME_PER_ROUND_MS - elapsed));
       if (elapsed >= DEFAULT_TIME_PER_ROUND_MS) {
         window.clearInterval(id);
-        dispatch({ type: "ROUND_TIMEOUT", roundId: round.roundId });
+        if (timed) dispatch({ type: "ROUND_TIMEOUT", roundId: round.roundId });
       }
     }, 100);
     return () => window.clearInterval(id);
-  }, [paused, state.phase, state.currentIndex, round]);
+  }, [paused, timed, state.phase, state.currentIndex, round]);
 
   // A new round or a reveal clears any pending selection.
   useEffect(() => {
@@ -76,12 +158,13 @@ export function QuizRound({
     if (pending !== null && state.hintRemovedOptions.includes(pending)) setPending(null);
   }, [state.hintRemovedOptions, pending]);
 
-  // Persist progress once, when the scenario finishes (ADR-0016).
+  // Persist progress once, when the session finishes (ADR-0016 / ADR-0027).
   useEffect(() => {
     if (state.phase !== "finished") return;
     const byId = new Map(state.rounds.map((entry) => [entry.roundId, entry]));
     const missed: string[] = [];
     const cleared: string[] = [];
+    const reviewOutcomes: ReviewOutcome[] = [];
     for (const result of state.results) {
       const entry = byId.get(result.roundId);
       if (result.correct) {
@@ -91,23 +174,34 @@ export function QuizRound({
       } else if (entry && (!entry.kind || entry.kind === "identify-speaker")) {
         missed.push(entry.quoteId);
       }
+      if (entry && (!entry.kind || entry.kind === "identify-speaker")) {
+        reviewOutcomes.push({ quoteId: entry.quoteId, correct: result.correct, hintUsed: result.hintUsed });
+      }
     }
-    let progress = recordScenarioResult(getOrCreateProgress(), scenario.id, {
-      stars,
-      score: state.score,
-      completedRounds: state.results.length,
-      missedQuotes: missed,
-      clearedQuotes: cleared,
-    });
-    if (stars >= 2) progress = grantUnlocks(progress, scenario.unlocks);
-    saveProgress(progress);
-    onFinishedRef.current({
+    const summary: QuizSummary = {
       stars,
       score: state.score,
       bestStreak: state.bestStreak,
       results: state.results,
       rounds: state.rounds,
-    });
+    };
+    let progress = getOrCreateProgress();
+    const custom = persistRef.current;
+    if (custom) {
+      progress = custom(progress, summary);
+    } else {
+      progress = recordScenarioResult(progress, scenario.id, {
+        stars,
+        score: state.score,
+        completedRounds: state.results.length,
+        missedQuotes: missed,
+        clearedQuotes: cleared,
+        reviewOutcomes,
+      });
+      if (stars >= 2) progress = grantUnlocks(progress, scenario.unlocks);
+    }
+    saveProgress(progress);
+    onFinishedRef.current(summary);
   }, [state.phase, state.score, state.results, state.bestStreak, state.rounds, stars, scenario.id, scenario.unlocks]);
 
   if (!round && state.phase !== "finished") {
@@ -123,7 +217,8 @@ export function QuizRound({
     revealed && round && chosen !== null && chosen !== round.correctIndex
       ? round.contrasts?.find((entry) => entry.label === chosenLabel)?.note
       : undefined;
-  const wrongReply = WRONG_REPLIES[state.results.length % WRONG_REPLIES.length];
+  const retorts = RETORTS[scenario.campaignId] ?? DEFAULT_RETORTS;
+  const wrongReply = retorts[state.results.length % retorts.length];
   const cluesShown = round?.clues
     ? Math.min(
         round.clues.length,
@@ -193,22 +288,24 @@ export function QuizRound({
           <p className="shrink-0 text-outline">
             <span className="text-parchment">{state.score}</span> pts ·{" "}
             <span className="text-gold">{state.streak > 0 ? `${state.streak}× and rising` : "0×"}</span> ·{" "}
-            <span className="tabular-nums">{Math.ceil(remaining / 1000)}s</span>
+            <span className="tabular-nums">{timed ? `${Math.ceil(remaining / 1000)}s` : "study mode"}</span>
           </p>
         </div>
-        <div
-          className="mt-1.5 h-1 overflow-hidden rounded-full bg-wood"
-          role="progressbar"
-          aria-label="Time remaining this round"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round((remaining / DEFAULT_TIME_PER_ROUND_MS) * 100)}
-        >
+        {timed && (
           <div
-            className={`h-full rounded-full transition-[width] ${remaining < 5_000 ? "bg-rose" : "bg-gold"}`}
-            style={{ width: `${(remaining / DEFAULT_TIME_PER_ROUND_MS) * 100}%` }}
-          />
-        </div>
+            className="mt-1.5 h-1 overflow-hidden rounded-full bg-wood"
+            role="progressbar"
+            aria-label="Time remaining this round"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round((remaining / DEFAULT_TIME_PER_ROUND_MS) * 100)}
+          >
+            <div
+              className={`h-full rounded-full transition-[width] ${remaining < 5_000 ? "bg-rose" : "bg-gold"}`}
+              style={{ width: `${(remaining / DEFAULT_TIME_PER_ROUND_MS) * 100}%` }}
+            />
+          </div>
+        )}
       </div>
 
       <QuoteCard
@@ -298,7 +395,7 @@ export function QuizRound({
             )}
             {round!.takeaway && (
               <p className="font-label text-[11px] leading-relaxed text-parchment">
-                <span className="text-gold">Remember:</span> {round!.takeaway}
+                <span className="text-gold">In plain English:</span> {round!.takeaway}
               </p>
             )}
             {round!.facts && (
@@ -307,6 +404,14 @@ export function QuizRound({
             {round!.sourceRef && (
               <p className="font-label text-[11px] text-outline">Source: {round!.sourceRef}</p>
             )}
+            {round!.readingHref && (
+              <p className="font-label text-xs">
+                <Link href={round!.readingHref} className="text-gold hover:underline">
+                  Read the 60-second intro: {round!.readingTitle} →
+                </Link>
+              </p>
+            )}
+            {(!round!.kind || round!.kind === "identify-speaker") && <ArgueBack quoteId={round!.quoteId} />}
             <RoundFeedback
               scenarioId={scenario.id}
               roundId={round!.roundId}

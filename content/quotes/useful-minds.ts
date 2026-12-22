@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 const seeds = [
   {
     id: "bentham-greatest-happiness",
+    takeaway: "Bentham's yardstick: the greatest happiness of the greatest number is the measure of right and wrong; ethics becomes arithmetic, which is exactly what its critics hated.",
     text: "It is the greatest happiness of the greatest number that is the measure of right and wrong.",
     attribution: { personId: "bentham", label: "Bentham" },
     sourceRef: "bentham-fragment-on-government",
@@ -24,6 +25,7 @@ const seeds = [
   },
   {
     id: "mill-only-freedom",
+    takeaway: "Mill's liberty principle: the only freedom worth the name is pursuing your own good in your own way; over yourself, society's only warrant is warning.",
     text: "The only freedom which deserves the name is that of pursuing our own good in our own way.",
     attribution: { personId: "john-stuart-mill", label: "John Stuart Mill" },
     sourceRef: "mill-on-liberty",
@@ -40,6 +42,7 @@ const seeds = [
   },
   {
     id: "mill-socrates-dissatisfied",
+    takeaway: "Mill's answer to the pig: better Socrates dissatisfied than a fool satisfied; higher pleasures are worth their cost.",
     text: "It is better to be a human being dissatisfied than a pig satisfied; better to be Socrates dissatisfied than a fool satisfied.",
     attribution: { personId: "john-stuart-mill", label: "John Stuart Mill" },
     sourceRef: "mill-utilitarianism",
@@ -56,6 +59,7 @@ const seeds = [
   },
   {
     id: "comte-know-to-foresee",
+    takeaway: "Comte's positivist formula: know in order to foresee, foresee in order to act; science exists to bank the future.",
     text: "To know in order to foresee, in order to be able.",
     attribution: { personId: "comte", label: "Comte", caveatFlag: "translation" },
     sourceRef: "comte-cours-de-philosophie-positive",
@@ -72,6 +76,7 @@ const seeds = [
   },
   {
     id: "spencer-survival-fittest",
+    takeaway: "Spencer, not Darwin, coined the phrase: survival of the fittest, natural selection restated and then stretched far past biology.",
     text: "This survival of the fittest, which I have here sought to express in mechanical terms, is that which Mr. Darwin has called natural selection.",
     attribution: { personId: "spencer", label: "Spencer" },
     sourceRef: "spencer-principles-of-biology",
@@ -88,6 +93,7 @@ const seeds = [
   },
   {
     id: "peirce-pragmatic-maxim",
+    takeaway: "Peirce's maxim: a concept's whole meaning is the practical effects you expect it to have; meaning as conceivable consequences.",
     text: "Consider what effects, that might conceivably have practical bearings, we conceive the object of our conception to have. Then, our conception of these effects is the whole of our conception of the object.",
     attribution: { personId: "peirce", label: "Peirce" },
     sourceRef: "peirce-how-to-make-ideas-clear",
@@ -104,6 +110,7 @@ const seeds = [
   },
   {
     id: "james-true-is-good",
+    takeaway: "James's pragmatic theory of truth: the true is the name of whatever proves good in the way of belief; truth as what works, which is exactly what Russell mocked.",
     text: "The true is the name of whatever proves itself to be good in the way of belief.",
     attribution: { personId: "william-james", label: "William James" },
     sourceRef: "james-pragmatism",
@@ -120,6 +127,7 @@ const seeds = [
   },
   {
     id: "dewey-education-reconstruction",
+    takeaway: "Dewey defines education as the reconstruction of experience, growth itself rather than job training; school as society in embryo.",
     text: "Education is that reconstruction or reorganization of experience which adds to the meaning of experience, and which increases ability to direct the course of subsequent experience.",
     attribution: { personId: "dewey", label: "Dewey" },
     sourceRef: "dewey-democracy-and-education",
@@ -133,6 +141,48 @@ const seeds = [
     aliases: ["John Dewey"],
     distractors: ["William James", "Peirce", "Mill"],
     verified: true,
+  },
+  {
+    id: "mill-know-own-side",
+    transmission: "direct",
+    text: "He who knows only his own side of the case knows little of that.",
+    attribution: { personId: "john-stuart-mill", label: "John Stuart Mill", caveatFlag: "translation" },
+    sourceRef: "mill-on-liberty-ii",
+    reviewedAt: "2026-12-22",
+    caveat: "On Liberty's argument for hearing opponents, in his own English.",
+    takeaway: "Mill's test of real knowledge: you do not know your own case until you can argue the other one.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["useful-minds"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Bentham","Comte","Spencer"], verified: true,
+  },
+  {
+    id: "bentham-two-masters",
+    transmission: "direct",
+    text: "Nature has placed mankind under the governance of two sovereign masters, pain and pleasure.",
+    attribution: { personId: "bentham", label: "Bentham", caveatFlag: "translation" },
+    sourceRef: "bentham-introduction-to-the-principles-of-morals-and-legislation-i",
+    reviewedAt: "2026-12-22",
+    caveat: "The famous opening of the Principles, in his own English.",
+    takeaway: "Utilitarianism's founding sentence: psychology first, ethics second, legislation third.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["useful-minds"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["John Stuart Mill","Comte","Spencer"], verified: true,
+  },
+  {
+    id: "james-first-act-free-will",
+    transmission: "reported",
+    text: "My first act of free will shall be to believe in free will.",
+    attribution: { personId: "william-james", label: "William James", caveatFlag: "reported" },
+    sourceRef: "james-diary-1870-varieties",
+    reviewedAt: "2026-12-22",
+    caveat: "From James's diary entry of 1870, later quoted in his lectures; the report is his own.",
+    takeaway: "James's bootstrap: Will-to-believe in action. Deciding to be a decider is the only proof available.",
+    rightsStatus: "public-domain",
+    era: "modern", scenarioIds: ["useful-minds"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Bentham","John Stuart Mill","Comte"], verified: true,
   },
 ];
 

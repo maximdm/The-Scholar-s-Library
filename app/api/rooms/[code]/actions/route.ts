@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { applyCommand } from "@/lib/relay/engine";
+import { applyCommand, resolveBotTurns } from "@/lib/relay/engine";
 import { getRelayStore, recordLocalEvents } from "@/lib/relay/store";
 import { broadcastRelayEvents } from "@/lib/realtime/broadcast";
 import { relayPassages } from "@/content/passages/verse-relay";
@@ -23,12 +23,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   if (!state) return NextResponse.json({ error: "Room not found" }, { status: 404 });
 
   const now = Date.now();
-  const result = applyCommand(state, parsed.data, {
+  const engineCtx = {
     now,
     serverAt: new Date(now).toISOString(),
     passages: relayPassages,
-  });
-  if (result.error) return NextResponse.json({ error: result.error }, { status: 400 });
+  };
+  const applied = applyCommand(state, parsed.data, engineCtx);
+  if (applied.error) return NextResponse.json({ error: applied.error }, { status: 400 });
+
+  // Bot scholars answer inside the same request that handed them the turn,
+  // so their moves never dangle waiting for a client that will never speak.
+  const resolved = resolveBotTurns(applied.state, engineCtx);
+  const result = {
+    state: resolved.state,
+    events: [...applied.events, ...resolved.events],
+  };
 
   await store.set(normalised, result.state);
   if (parsed.data.type === "join") {

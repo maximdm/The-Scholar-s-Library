@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { matchesSearch, normalizeSearchText } from "@/lib/content/search";
 
 export interface AtlasEntry {
   slug: string;
@@ -9,7 +10,16 @@ export interface AtlasEntry {
   summary: string;
   eraLabel: string;
   school?: string;
+  aliases?: string[];
+  tags?: string[];
   href: string;
+}
+
+export interface AtlasQuoteMatch {
+  id: string;
+  text: string;
+  attribution: string;
+  href?: string;
 }
 
 export interface AtlasGroup {
@@ -25,11 +35,19 @@ const PAGE_SIZE = 12;
  * Client-side search, section filter and pagination over the atlas.
  * Each category keeps its own page, so a page never mixes thinkers with ideas, schools or works.
  */
-export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]; initialQuery?: string }) {
+export function AtlasIndex({
+  groups,
+  quotes = [],
+  initialQuery = "",
+}: {
+  groups: AtlasGroup[];
+  quotes?: AtlasQuoteMatch[];
+  initialQuery?: string;
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [section, setSection] = useState<string>("all");
   const [pages, setPages] = useState<Record<string, number>>({});
-  const normalized = query.trim().toLowerCase();
+  const normalized = normalizeSearchText(query);
 
   const filtered = useMemo(
     () =>
@@ -39,10 +57,17 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
           ...group,
           entries: normalized
             ? group.entries.filter((entry) =>
-                [entry.title, entry.summary, entry.eraLabel, entry.school ?? ""]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(normalized),
+                matchesSearch(
+                  [
+                    entry.title,
+                    entry.summary,
+                    entry.eraLabel,
+                    entry.school ?? "",
+                    ...(entry.aliases ?? []),
+                    ...(entry.tags ?? []),
+                  ].join(" "),
+                  normalized,
+                ),
               )
             : group.entries,
         }))
@@ -51,6 +76,14 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
   );
 
   const total = filtered.reduce((sum, group) => sum + group.entries.length, 0);
+
+  const quoteMatches = useMemo(
+    () =>
+      normalized
+        ? quotes.filter((quote) => matchesSearch(`${quote.text} ${quote.attribution}`, normalized)).slice(0, 8)
+        : [],
+    [quotes, normalized],
+  );
 
   function resetPages() {
     setPages({});
@@ -123,7 +156,35 @@ export function AtlasIndex({ groups, initialQuery = "" }: { groups: AtlasGroup[]
         </div>
       </div>
 
-      {filtered.length === 0 && (
+      {quoteMatches.length > 0 && (
+        <section aria-labelledby="atlas-quote-matches" className="space-y-3">
+          <h2 id="atlas-quote-matches" className="font-headline text-2xl">
+            Quotes matching &ldquo;{query.trim()}&rdquo;
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {quoteMatches.map((quote) => (
+              <li key={quote.id} className="card p-5">
+                <p className="font-body text-base italic leading-relaxed text-parchment">
+                  &ldquo;{quote.text}&rdquo;
+                </p>
+                <p className="mt-2 font-label text-xs text-faded">{quote.attribution}</p>
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-label text-xs">
+                  <Link href={`/quotes/${quote.id}`} className="text-gold hover:underline">
+                    Open the quote card →
+                  </Link>
+                  {quote.href && (
+                    <Link href={quote.href} className="text-gold hover:underline">
+                      Read the article →
+                    </Link>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {filtered.length === 0 && quoteMatches.length === 0 && (
         <div className="card p-8 text-center">
           <p className="font-headline text-xl">Nothing on this shelf yet</p>
           <p className="mt-2 font-body text-sm text-faded">

@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const rewritingTheCanonQuotes: Quote[] = [
   {
     id: "anscombe-jettison-obligation",
+    takeaway: "Anscombe's 1958 shock: modern moral philosophy keeps law-concepts after dismissing the lawgiver; obligation and duty ought to be jettisoned, and virtue rebuilt instead.",
     transmission: "direct",
     text: "The concepts of obligation and duty - moral obligation and moral duty - ought to be jettisoned if this is psychologically possible.",
     attribution: { personId: "elizabeth-anscombe", label: "Elizabeth Anscombe" },
@@ -21,6 +22,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "foot-virtues-correctives",
+    takeaway: "Foot's naturalism: virtues are correctives, each one answering a temptation or danger to which human life actually exposes us.",
     transmission: "reconstructed",
     text: "Virtues are correctives: each one answers a temptation or danger to which human life exposes us.",
     attribution: { personId: "philippa-foot", label: "Philippa Foot", caveatFlag: "paraphrase" },
@@ -34,6 +36,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "murdoch-love-realisation",
+    takeaway: "Murdoch's definition: love is the extremely difficult realisation that something other than oneself is real; attention as the moral core.",
     transmission: "direct",
     text: "Love is the extremely difficult realisation that something other than oneself is real.",
     attribution: { personId: "iris-murdoch", label: "Iris Murdoch" },
@@ -47,6 +50,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "midgley-animals-through-and-through",
+    takeaway: "Midgley against the denial: we are animals through and through; the interesting question is what kind of animal a human being is.",
     transmission: "reconstructed",
     text: "We are animals through and through; the question is what kind of animal a human being is.",
     attribution: { personId: "mary-midgley", label: "Mary Midgley", caveatFlag: "paraphrase" },
@@ -60,6 +64,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "hooks-classroom-radical-space",
+    takeaway: "bell hooks' engaged pedagogy: the classroom remains the most radical space of possibility in the academy; education as the practice of freedom.",
     transmission: "direct",
     text: "The classroom remains the most radical space of possibility in the academy.",
     attribution: { personId: "bell-hooks", label: "bell hooks" },
@@ -73,6 +78,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "butler-performative-constitution",
+    takeaway: "Butler's thesis in full: there is no gender identity behind its expressions, because the expressions performatively constitute it; the script writes the actor.",
     transmission: "direct",
     text: "There is no gender identity behind the expressions of gender; that identity is performatively constituted by the very expressions that are said to be its results.",
     attribution: { personId: "judith-butler", label: "Judith Butler" },
@@ -86,6 +92,7 @@ export const rewritingTheCanonQuotes: Quote[] = [
   },
   {
     id: "nussbaum-capability-question",
+    takeaway: "Nussbaum's capability approach: ask what each person is actually able to do and to be, not how much satisfaction they report; dignity as a list of doings.",
     transmission: "reconstructed",
     text: "The capability approach asks what each person is actually able to do and to be, not how much satisfaction they report.",
     attribution: { personId: "nussbaum", label: "Martha Nussbaum", caveatFlag: "paraphrase" },
@@ -93,12 +100,13 @@ export const rewritingTheCanonQuotes: Quote[] = [
     reviewedAt: "2026-12-21",
     caveat: "A paraphrase of Nussbaum's capability approach. It holds that justice should measure real opportunities - capabilities - rather than resources or reported happiness.",
     rightsStatus: "excerpt-with-citation",
-    era: "modern", scenarioIds: ["rewriting-the-canon"], difficulty: 3,
+    era: "modern", scenarioIds: ["rewriting-the-canon", "justice-power-difference"], difficulty: 3,
     kinds: ["identify-speaker"], aliases: ["Martha C. Nussbaum"],
     distractors: ["Amartya Sen", "Philippa Foot", "Judith Butler"], verified: true,
   },
   {
     id: "butler-stylized-repetition",
+    takeaway: "Butler's formula: gender is the repeated stylization of the body within a highly rigid regulatory frame; ritual rather than essence, and repetition is where subversion gets in.",
     transmission: "direct",
     text: "Gender is the repeated stylization of the body, a set of repeated acts within a highly rigid regulatory frame.",
     attribution: { personId: "judith-butler", label: "Judith Butler" },

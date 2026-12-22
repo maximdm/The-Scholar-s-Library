@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/content/types";
 export const structuresAndTheirUndoingQuotes: Quote[] = [
   {
     id: "levi-strauss-good-to-think",
+    takeaway: "Levi-Strauss' bon mot: animals are good to think with; species serve as concepts, chosen for classification rather than dinner.",
     transmission: "direct",
     text: "Animals are good to think with.",
     attribution: { personId: "levi-strauss", label: "Claude Lévi-Strauss" },
@@ -21,6 +22,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "althusser-imaginary-relationship",
+    takeaway: "Althusser's definition of ideology: the imaginary relationship of individuals to their real conditions of existence; how a system recruits the minds it needs.",
     transmission: "direct",
     text: "Ideology represents the imaginary relationship of individuals to their real conditions of existence.",
     attribution: { personId: "althusser", label: "Louis Althusser" },
@@ -34,6 +36,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "foucault-where-power-resistance",
+    takeaway: "Foucault's field rule: where there is power, there is resistance; power is exercised, never simply owned.",
     transmission: "direct",
     text: "Where there is power, there is resistance.",
     attribution: { personId: "foucault", label: "Michel Foucault" },
@@ -47,6 +50,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "derrida-nothing-outside-text",
+    takeaway: "Derrida's scandalous line: there is nothing outside the text; no unmediated access to meaning, only more context.",
     transmission: "direct",
     text: "There is nothing outside the text.",
     attribution: { personId: "derrida", label: "Jacques Derrida" },
@@ -60,6 +64,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "deleuze-rhizome-middle",
+    takeaway: "Deleuze and Guattari's image against hierarchy: the rhizome has no beginning or end, it is always in the middle; grass instead of trees.",
     transmission: "direct",
     text: "A rhizome has no beginning or end; it is always in the middle, between things, interbeing, intermezzo.",
     attribution: { personId: "deleuze", label: "Gilles Deleuze" },
@@ -73,6 +78,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "lyotard-incredulity",
+    takeaway: "Lyotard defines the postmodern in one clause: incredulity toward metanarratives; the big stories have lost their authority.",
     transmission: "direct",
     text: "I define postmodern as incredulity toward metanarratives.",
     attribution: { personId: "lyotard", label: "Jean-François Lyotard" },
@@ -86,6 +92,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "baudrillard-desert-real",
+    takeaway: "Baudrillard's diagnosis: the map now precedes the territory, and images without referents leave only the desert of the real.",
     transmission: "direct",
     text: "The desert of the real.",
     attribution: { personId: "baudrillard", label: "Jean Baudrillard" },
@@ -99,6 +106,7 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
   },
   {
     id: "levi-strauss-right-questions",
+    takeaway: "Levi-Strauss on science: the scientist is not the person who gives the right answers, but the one who asks the right questions.",
     transmission: "direct",
     text: "The scientist is not a person who gives the right answers, he is one who asks the right questions.",
     attribution: { personId: "levi-strauss", label: "Claude Lévi-Strauss" },
@@ -109,5 +117,33 @@ export const structuresAndTheirUndoingQuotes: Quote[] = [
     era: "modern", scenarioIds: ["structures-and-their-undoing"], difficulty: 2,
     kinds: ["identify-speaker"], aliases: ["Claude Levi-Strauss"],
     distractors: ["Michel Foucault", "Louis Althusser", "Jacques Derrida"], verified: true,
+  },
+  {
+    id: "foucault-soul-prison-body",
+    transmission: "direct",
+    text: "The soul is the prison of the body.",
+    attribution: { personId: "foucault", label: "Michel Foucault", caveatFlag: "translation" },
+    sourceRef: "foucault-discipline-and-punish",
+    reviewedAt: "2026-12-22",
+    caveat: "From Discipline and Punish, in a standard translation; the sentence deliberately inverts a much older one.",
+    takeaway: "Foucault inverts Plato: not the body imprisoning the soul, but discipline manufacturing a soul for the body to carry.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["structures-and-their-undoing"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Claude Lévi-Strauss","Louis Althusser","Jacques Derrida"], verified: true,
+  },
+  {
+    id: "deleuze-art-of-philosophy",
+    transmission: "direct",
+    text: "Philosophy is the art of forming, inventing and fabricating concepts.",
+    attribution: { personId: "deleuze", label: "Gilles Deleuze", caveatFlag: "translation" },
+    sourceRef: "deleuze-guattari-what-is-philosophy",
+    reviewedAt: "2026-12-22",
+    caveat: "The opening definition of What Is Philosophy?, in a standard translation.",
+    takeaway: "Deleuze and Guattari's job description: concepts are made, like bridges or paintings, not found under bushes.",
+    rightsStatus: "excerpt-with-citation",
+    era: "modern", scenarioIds: ["structures-and-their-undoing"], difficulty: 2,
+    kinds: ["identify-speaker"], aliases: [],
+    distractors: ["Claude Lévi-Strauss","Louis Althusser","Michel Foucault"], verified: true,
   },
 ].map((q) => QuoteSchema.parse(q));

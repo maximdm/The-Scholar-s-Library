@@ -1,6 +1,7 @@
 import type { DistractorMode, FakeItem, Person, Quote, ScenarioDef } from "@/lib/content/types";
 import { CAVEAT_FLAG_GLOSSARY, CAVEAT_FLAG_LABELS, ERA_LABELS, eraLabel, regionLabel } from "@/lib/content/labels";
-import { buildDistractorLabels } from "./distractors";
+import { createRng, hashSeed, shuffle } from "@/lib/prng";
+import { buildDistractorLabels, eraRank } from "./distractors";
 import { hintFor } from "./hints";
 import type { RoundView } from "./types";
 
@@ -9,7 +10,7 @@ export const FAKE_ROUND_EVERY = 4;
 /** Every Nth round becomes a scenario-relevant trivia round when data allows. */
 export const TRIVIA_ROUND_EVERY = 3;
 
-const TRIVIA_CYCLE = ["which-school", "which-era", "who-belongs"] as const;
+const TRIVIA_CYCLE = ["which-school", "which-era", "who-belongs", "chronology"] as const;
 type TriviaKind = (typeof TRIVIA_CYCLE)[number];
 
 /** Compact facts for the reveal: what the library knows about a thinker. */
@@ -166,6 +167,31 @@ function buildTriviaRound(input: {
     };
   }
 
+  if (kind === "chronology") {
+    if (!person) return null;
+    const subjectRank = eraRank(person.era);
+    const later = people.filter((candidate) => eraRank(candidate.era) > subjectRank);
+    if (later.length < 4) return null;
+    const start = index % later.length;
+    const others = Array.from({ length: 4 }, (_, offset) => later[(start + offset) % later.length]);
+    const base = [person.name, ...others.map((candidate) => candidate.name)];
+    if (new Set(base).size !== base.length) return null;
+    const position = index % base.length;
+    const options = [...base.slice(position), ...base.slice(0, position)];
+    return {
+      ...common,
+      quoteId: person.id,
+      text: "Which of these thinkers comes from the earliest era?",
+      prompt: "Earliest era first.",
+      options,
+      correctIndex: options.indexOf(person.name),
+      caveat: `${person.name} is placed in ${eraLabel(person.era)}; the others are placed in later eras. Era labels are orientation only.`,
+      facts: factsFor(person),
+      sourceRef: person.sourceRef,
+      hint: `The earliest thinker here belongs to the ${eraLabel(person.era)} era.`,
+    };
+  }
+
   // who-belongs
   const roster = scenario.roster
     .map((id) => people.find((entry) => entry.id === id))
@@ -202,11 +228,16 @@ export function buildRounds(
   quotes: Quote[],
   people: Person[] = [],
   fakes: FakeItem[] = [],
+  /** Optional draw seed: shuffles the pool before slicing, so a bigger pool yields different playthroughs. */
+  seed?: string,
 ): RoundView[] {
-  const pool = scenario.quotePool
+  let ordered = scenario.quotePool
     .map((id) => quotes.find((q) => q.id === id))
-    .filter((q): q is Quote => q !== undefined)
-    .slice(0, scenario.rounds);
+    .filter((q): q is Quote => q !== undefined);
+  if (seed && ordered.length > scenario.rounds) {
+    ordered = shuffle(ordered, createRng(hashSeed(`${scenario.id}:${seed}`)));
+  }
+  const pool = ordered.slice(0, scenario.rounds);
 
   const scenarioFakes = fakes.filter((f) => f.scenarioIds.includes(scenario.id));
   const allowedKinds = new Set(scenario.kinds);

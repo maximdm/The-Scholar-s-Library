@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCommand, createRoom } from "@/lib/relay/engine";
+import { applyCommand, createRoom, resolveBotTurns } from "@/lib/relay/engine";
 import type { EngineContext, RoomState } from "@/lib/relay/engine";
 import { relayPassages } from "@/content/passages/verse-relay";
 import type { RelayCommand } from "@/lib/realtime/contract";
@@ -187,5 +187,85 @@ describe("turn-based play", () => {
     expect(reset.state.players.every((player) => player.fits === 0 && !player.ready)).toBe(true);
     expect(reset.state.seed).toBe(state.seed + 1);
     expect(reset.events.some((event) => event.type === "match:reset")).toBe(true);
+  });
+});
+
+describe("bot scholars", () => {
+  function withBot() {
+    let { state } = setup();
+    state = run(state, { type: "addBot", playerId: "p1" }).state;
+    state = run(state, { type: "ready", playerId: "p1", ready: true }).state;
+    return run(state, { type: "start", playerId: "p1" }).state;
+  }
+
+  it("only the host can seat a bot, only while waiting", () => {
+    let { state } = setup();
+    state = run(state, { type: "join", playerId: "p2", name: "Two", avatar: "Quill" }).state;
+    expect(state.players).toHaveLength(2);
+    expect(run(state, { type: "addBot", playerId: "p2" }).error).toMatch(/host/i);
+    const seated = run(state, { type: "addBot", playerId: "p1" });
+    expect(seated.state.players).toHaveLength(3);
+    expect(seated.state.players[2].id).toBe("bot-3");
+    expect(seated.state.players[2].ready).toBe(true);
+    const started = withBot();
+    expect(run(started, { type: "addBot", playerId: "p1" }).error).toMatch(/not accepting/i);
+  });
+
+  it("a bot lets one human start a match", () => {
+    const state = withBot();
+    expect(state.status).toBe("playing");
+    expect(state.players.map((player) => player.id)).toEqual(["p1", "bot-2"]);
+  });
+
+  it("drains bot turns inside the same request, deterministically", () => {
+    const state = withBot();
+    // Host goes first: a correct pick passes the turn to the bot.
+    const turn = state.rounds[0];
+    const answered = applyCommand(state, {
+      type: "answer",
+      playerId: "p1",
+      roundId: turn.id,
+      optionIndex: turn.correctIndex,
+    }, ctx(T0 + 100));
+    expect(answered.state.rounds.at(-1)!.playerId).toBe("bot-2");
+
+    const resolved = resolveBotTurns(answered.state, ctx(T0 + 200));
+    // The bot's turn was consumed within this call: play is back on a human or the line moved.
+    expect(resolved.state.rounds.at(-1)!.playerId).toBe("p1");
+    expect(resolved.events.length).toBeGreaterThan(0);
+    // Deterministic: the same state and clock produce the same bot move.
+    const again = resolveBotTurns(answered.state, ctx(T0 + 200));
+    expect(again.state).toEqual(resolved.state);
+  });
+
+  it("is a no-op while the turn belongs to a human", () => {
+    const state = withBot();
+    const resolved = resolveBotTurns(state, ctx(T0));
+    expect(resolved.state).toBe(state);
+    expect(resolved.events).toHaveLength(0);
+  });
+
+  it("bots never resolve to an infinite loop and can finish a match", () => {
+    let state = withBot();
+    let guard = 0;
+    while (state.status === "playing" && guard < 100) {
+      const turn = state.rounds[state.currentRoundIndex];
+      if (turn.playerId === "p1") {
+        const picked = applyCommand(state, {
+          type: "answer",
+          playerId: "p1",
+          roundId: turn.id,
+          optionIndex: turn.correctIndex,
+        }, shortCtx(T0 + guard));
+        state = resolveBotTurns(picked.state, shortCtx(T0 + guard)).state;
+      } else {
+        state = resolveBotTurns(state, shortCtx(T0 + guard)).state;
+      }
+      guard += 1;
+    }
+    expect(state.status).toBe("finished");
+    expect(state.players.map((player) => player.fits).reduce((sum, fits) => sum + fits, 0)).toBe(
+      state.passage!.lines.length - 1,
+    );
   });
 });
