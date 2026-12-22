@@ -100,8 +100,8 @@ cd vendor/world-map && npm install && npm run build
 
 The sectioned poem texts in `content/poems/` are generated from public-domain sources (Pope's
 Odyssey, Longfellow's Inferno, Shakespeare's Othello, Jastrow & Clay's Gilgamesh, Scott-Moncrieff's
-Song of Roland and Lettsom's Nibelungenlied from Project Gutenberg, and Eminescu's Scrisoarea III
-from Romanian Wikisource). Download the source files listed at the top of
+Song of Roland, Lettsom's Nibelungenlied and Milton's Paradise Lost from Project Gutenberg, and
+Eminescu's Scrisoarea III from Romanian Wikisource). Download the source files listed at the top of
 `scripts/build-poems.mjs`, then regenerate (or set `BUILD_POEMS_ONLY=id,id` to rebuild just a few):
 
 ```

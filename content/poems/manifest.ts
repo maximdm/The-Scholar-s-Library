@@ -19,4 +19,5 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "beowulf", title: "Beowulf", author: "Anonymous", translator: "Francis B. Gummere", translationYear: 1910 },
   { id: "song-of-roland", title: "The Song of Roland", author: "Anonymous", translator: "C. K. Scott-Moncrieff", translationYear: 1919 },
   { id: "nibelungenlied", title: "The Nibelungenlied", author: "Anonymous", translator: "William Nanson Lettsom", translationYear: 1901 },
+  { id: "paradise-lost", title: "Paradise Lost", author: "John Milton" },
 ];

@@ -10,6 +10,7 @@ import tain from "@/content/poems/tain-bo-cuailnge.json";
 import beowulf from "@/content/poems/beowulf.json";
 import roland from "@/content/poems/song-of-roland.json";
 import nibelungenlied from "@/content/poems/nibelungenlied.json";
+import paradiseLost from "@/content/poems/paradise-lost.json";
 import distractorSamples from "@/content/poems/distractors.json";
 import { PoemSchema } from "@/lib/poems/types";
 
@@ -25,6 +26,7 @@ const poems = [
   beowulf,
   roland,
   nibelungenlied,
+  paradiseLost,
 ].map((poem) => PoemSchema.parse(poem));
 
 describe("sectioned poem datasets", () => {
@@ -41,6 +43,7 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("beowulf")!.sections).toHaveLength(42);
     expect(byId.get("song-of-roland")!.sections).toHaveLength(291);
     expect(byId.get("nibelungenlied")!.sections).toHaveLength(39);
+    expect(byId.get("paradise-lost")!.sections).toHaveLength(12);
   });
 
   it("segments Roland by laisse and the Nibelungenlied by adventure, without editorial leakage", () => {
@@ -55,6 +58,14 @@ describe("sectioned poem datasets", () => {
     const allLines = nibData.sections.flatMap((section) => section.lines);
     expect(allLines.some((line) => /^\(St\./.test(line))).toBe(false);
     expect(allLines.at(-1)).toContain("NIBELUNGERS' FALL");
+  });
+
+  it("segments Paradise Lost by its twelve books, ending at Eden's gate", () => {
+    const paradise = poems.find((poem) => poem.id === "paradise-lost")!;
+    expect(paradise.sections[0].id).toBe("paradise-lost-book-1");
+    expect(paradise.sections[11].id).toBe("paradise-lost-book-12");
+    expect(paradise.sections[0].lines[0]).toContain("first disobedience");
+    expect(paradise.sections[11].lines.at(-1)).toContain("solitary way");
   });
 
   it("keeps Inferno cantos in order", () => {

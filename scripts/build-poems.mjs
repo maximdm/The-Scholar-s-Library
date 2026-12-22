@@ -16,6 +16,7 @@
  *   pg981.txt    Beowulf (Gummere, 1910)
  *   pg391.txt    The Song of Roland (Scott-Moncrieff, 1919)
  *   pg38468.txt  The Nibelungenlied (Lettsom, revised edition 1901)
+ *   pg26.txt     Paradise Lost (Milton, 12-book text)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -554,6 +555,33 @@ function parseNibelungenlied(lines) {
   return sections;
 }
 
+/* ------------------------------------------------------------ Paradise Lost */
+
+/**
+ * Project Gutenberg #26 (the 12-book text): books headed "Book I" … "Book XII"
+ * (the Contents list is uppercase and does not match). The poem proper ends
+ * where the transcriber's notes begin.
+ */
+function parseParadiseLost(lines) {
+  const sections = [];
+  let current = null;
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    if (/^Transcriber/.test(text)) break;
+    const heading = text.match(/^Book ([IVXL]+)$/);
+    if (heading) {
+      if (current?.lines.length) sections.push(current);
+      const number = romanToNumber(heading[1]);
+      current = { id: `paradise-lost-book-${number}`, title: `Book ${heading[1]}`, lines: [] };
+      continue;
+    }
+    if (!current || !text) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* --------------------------------------------------------------------- main */
 
 const poems = [
@@ -694,6 +722,18 @@ const poems = [
       reviewedAt: "2026-12-22",
     },
     sections: parseNibelungenlied(readGutenberg(38468)),
+  },
+  {
+    file: "paradise-lost.json",
+    meta: {
+      id: "paradise-lost",
+      title: "Paradise Lost",
+      author: "John Milton",
+      rightsStatus: "public-domain",
+      sourceRef: "milton-paradise-lost-1674",
+      reviewedAt: "2026-12-22",
+    },
+    sections: parseParadiseLost(readGutenberg(26)),
   },
   {
     file: "gilgamesh.json",
