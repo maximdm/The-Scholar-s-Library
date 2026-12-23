@@ -18,6 +18,9 @@
  *   pg38468.txt  The Nibelungenlied (Lettsom, revised edition 1901)
  *   pg26.txt     Paradise Lost (Milton, 12-book text)
  *   pg6130.txt   The Iliad (Pope, 1715)
+ *   pg28621.txt  Metamorphoses (Howard, 1807)
+ *   pg10315.txt  Shah Nameh (Atkinson, in Persian Literature Vol. 1)
+ *   miorita.html Miorița (Jewett, Folk-Ballads of Southern Europe, 1913; English Wikisource)
  *   eminescu-third-epistle.html  Third Epistle, tr. Petre Grimm (English Wikisource)
  *
  * The script is offline and deterministic: it only reads those files.
@@ -634,6 +637,158 @@ function parseIliad(lines) {
   return sections;
 }
 
+/* ------------------------------------------------------------ Metamorphoses */
+
+const OVID_BOOKS = {
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8,
+  ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15,
+};
+const ROMAN_BY_NUMBER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
+
+/**
+ * J. J. Howard's blank verse (1807). Each book opens with an argument heading
+ * ("*The Second Book.*") and an indented prose summary, then a verse heading
+ * ("THE *Second Book* OF THE METAMORPHOSES OF OVID."). The argument heading
+ * closes the previous book; the first volume's end matter closes Book VII; the
+ * poem ends at FINIS.
+ */
+function parseMetamorphoses(lines) {
+  const sections = [];
+  let current = null;
+
+  for (const raw of lines) {
+    const text = cleanLine(raw);
+    if (/^\*The [A-Za-z]+ Book\.\*$/.test(text) || text === "FINIS.") {
+      if (current?.lines.length) sections.push(current);
+      current = null;
+      continue;
+    }
+    const heading = text.match(/^THE \*([A-Za-z]+) Book\* OF THE METAMORPHOSES OF OVID\.$/);
+    if (heading) {
+      const number = OVID_BOOKS[heading[1].toLowerCase()];
+      if (!number) throw new Error(`metamorphoses: unknown book "${heading[1]}"`);
+      current = {
+        id: `metamorphoses-book-${number}`,
+        title: `Book ${ROMAN_BY_NUMBER[number - 1]}`,
+        lines: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    if (text === "END OF THE FIRST VOLUME.") {
+      if (current.lines.length) sections.push(current);
+      current = null;
+      continue;
+    }
+    if (!text) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
+/* ----------------------------------------------------------------- Miorița */
+
+/**
+ * Sophie Jewett's verse translation of the Romanian ballad (Folk-Ballads of
+ * Southern Europe, 1913) from the English Wikisource HTML: lines are
+ * <br>-separated inside <p> blocks, and the page-number spans leave
+ * zero-width characters behind. Kept as one section: the ballad is short.
+ */
+function parseMiorita(lines) {
+  if (!lines.length) return [];
+  const html = lines.join("\n");
+  const start = html.indexOf("THE LITTLE LAMB");
+  const end = html.indexOf("NewPP limit report");
+  if (start < 0) throw new Error("miorita: text not found");
+  const slice = html.slice(start, end >= 0 ? end : html.length);
+  const lastParagraph = slice.lastIndexOf("</p>");
+  const body = lastParagraph >= 0 ? slice.slice(0, lastParagraph) : slice;
+
+  const poemLines = [];
+  for (const chunk of body.split(/<\/p>/i)) {
+    const group = decodeEntities(chunk.replace(/<br[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "))
+      .split("\n")
+      .map((line) =>
+        line
+          .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+          .replace(/[ \t]+/g, " ")
+          .trim(),
+      )
+      .filter(
+        (line) =>
+          line && line !== "THE LITTLE LAMB" && !/^\(\s*Roumanian\s*\)$/i.test(line),
+      );
+    poemLines.push(...group);
+  }
+  return [{ id: "miorita-the-little-lamb", title: "The Little Lamb", lines: poemLines }];
+}
+
+/* -------------------------------------------------------------- Shah Nameh */
+
+const SMALL_TITLE_WORDS = new Set(["and", "of", "the", "to", "in", "on", "at", "by", "his", "her"]);
+
+function titleCase(value) {
+  return value
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word, index) => {
+      if (index > 0 && SMALL_TITLE_WORDS.has(word)) return word;
+      return word
+        .split("-")
+        .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+        .join("-");
+    })
+    .join(" ");
+}
+
+function slugify(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Atkinson's abridged verse translation of the Shah Nameh in Gutenberg #10315
+ * (Persian Literature, Volume 1). The text begins after the editor's "E.W."
+ * signature and ends at the Shah Nameh footnotes. Story headings are the only
+ * all-caps lines; they are title-cased for section titles and slugged for ids.
+ */
+function parseShahnameh(lines) {
+  const start = lines.findIndex((line) => cleanLine(line) === "E.W.");
+  const sections = [];
+  let current = null;
+
+  for (let index = start >= 0 ? start + 1 : 0; index < lines.length; index += 1) {
+    const text = cleanLine(lines[index]);
+    if (/^\[FOOTNOTES/.test(text) || text === "THE RUBÁIYÁT") break;
+    if (!text) continue;
+
+    const letters = text.replace(/[^A-Za-zÀ-ž]/g, "");
+    const upper = text.replace(/[^A-ZÀ-Ž]/g, "");
+    const isHeading =
+      letters.length >= 3 && text.length <= 80 && upper.length / letters.length > 0.8;
+
+    if (isHeading) {
+      if (current?.lines.length) sections.push(current);
+      const title = titleCase(text.replace(/\[\d+\]/g, "").trim());
+      current = {
+        id: `shahnameh-${sections.length + 1}-${slugify(title)}`,
+        title,
+        lines: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    current.lines.push(text);
+  }
+  if (current?.lines.length) sections.push(current);
+  return sections;
+}
+
 /* --------------------------------------------------------------------- main */
 
 const poems = [
@@ -815,6 +970,48 @@ const poems = [
     },
     sections: parseGilgamesh(readGutenberg(11000)),
   },
+  {
+    file: "metamorphoses.json",
+    meta: {
+      id: "metamorphoses",
+      title: "Metamorphoses",
+      author: "Ovid",
+      translator: "J. J. Howard",
+      translationYear: 1807,
+      rightsStatus: "public-domain",
+      sourceRef: "ovid-metamorphoses-howard-1807",
+      reviewedAt: "2026-12-23",
+    },
+    sections: parseMetamorphoses(readGutenberg(28621)),
+  },
+  {
+    file: "miorita.json",
+    meta: {
+      id: "miorita",
+      title: "Miorița",
+      author: "Anonymous",
+      translator: "Sophie Jewett",
+      translationYear: 1913,
+      rightsStatus: "public-domain",
+      sourceRef: "miorita-jewett-1913",
+      reviewedAt: "2026-12-23",
+    },
+    sections: parseMiorita(readText("miorita.html")),
+  },
+  {
+    file: "shahnameh.json",
+    meta: {
+      id: "shahnameh",
+      title: "Shahnameh",
+      author: "Ferdowsi",
+      translator: "James Atkinson",
+      translationYear: 1832,
+      rightsStatus: "public-domain",
+      sourceRef: "atkinson-shahnameh-1832",
+      reviewedAt: "2026-12-23",
+    },
+    sections: parseShahnameh(readGutenberg(10315)),
+  },
 ];
 
 const onlyIds = (process.env.BUILD_POEMS_ONLY ?? "")
@@ -846,8 +1043,11 @@ for (const poem of selectedPoems) {
 // untouched poems keep their existing samples.
 function sampleLines(poem) {
   const all = poem.sections.flatMap((section) => section.lines);
+  // Aim for up to 60 samples whatever the poem's length, so short ballads
+  // still yield enough cross-work lines for "wrong poem" cards.
+  const step = Math.max(1, Math.ceil(all.length / 60));
   const lines = [];
-  for (let index = 0; index < all.length && lines.length < 60; index += 23) {
+  for (let index = 0; index < all.length && lines.length < 60; index += step) {
     const line = all[index].trim();
     if (line.length < 18 || line.length > 140) continue;
     if (/^[.(\[]/.test(line)) continue;

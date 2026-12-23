@@ -12,7 +12,12 @@ import roland from "@/content/poems/song-of-roland.json";
 import nibelungenlied from "@/content/poems/nibelungenlied.json";
 import paradiseLost from "@/content/poems/paradise-lost.json";
 import iliad from "@/content/poems/iliad.json";
+import metamorphoses from "@/content/poems/metamorphoses.json";
+import miorita from "@/content/poems/miorita.json";
+import shahnameh from "@/content/poems/shahnameh.json";
 import distractorSamples from "@/content/poems/distractors.json";
+import { poemManifest } from "@/content/poems/manifest";
+import { loadPoem } from "@/lib/poems/load";
 import { PoemSchema } from "@/lib/poems/types";
 
 const poems = [
@@ -29,6 +34,9 @@ const poems = [
   nibelungenlied,
   paradiseLost,
   iliad,
+  metamorphoses,
+  miorita,
+  shahnameh,
 ].map((poem) => PoemSchema.parse(poem));
 
 describe("sectioned poem datasets", () => {
@@ -47,6 +55,9 @@ describe("sectioned poem datasets", () => {
     expect(byId.get("nibelungenlied")!.sections).toHaveLength(39);
     expect(byId.get("paradise-lost")!.sections).toHaveLength(12);
     expect(byId.get("iliad")!.sections).toHaveLength(24);
+    expect(byId.get("metamorphoses")!.sections).toHaveLength(15);
+    expect(byId.get("miorita")!.sections).toHaveLength(1);
+    expect(byId.get("shahnameh")!.sections).toHaveLength(45);
   });
 
   it("segments Roland by laisse and the Nibelungenlied by adventure, without editorial leakage", () => {
@@ -82,6 +93,38 @@ describe("sectioned poem datasets", () => {
     expect(allLines.some((line) => line.startsWith("In the war of Troy"))).toBe(false);
   });
 
+  it("segments the Metamorphoses by book, dropping arguments and volume front matter", () => {
+    const ovid = poems.find((poem) => poem.id === "metamorphoses")!;
+    expect(ovid.sections[0].id).toBe("metamorphoses-book-1");
+    expect(ovid.sections[14].id).toBe("metamorphoses-book-15");
+    expect(ovid.sections[0].lines[0]).toContain("mutative shapes");
+    expect(ovid.sections[14].lines.at(-1)).toContain("my fame shall live");
+    const allLines = ovid.sections.flatMap((section) => section.lines);
+    expect(allLines.some((line) => /^\*The .* Book\.\*$/.test(line))).toBe(false);
+    expect(allLines).not.toContain("END OF THE FIRST VOLUME.");
+    expect(allLines).not.toContain("FINIS.");
+  });
+
+  it("keeps Miorița as one clean Wikisource section", () => {
+    const mioritaData = poems.find((poem) => poem.id === "miorita")!;
+    expect(mioritaData.sections[0].id).toBe("miorita-the-little-lamb");
+    expect(mioritaData.sections[0].lines[0]).toBe("Where a mountain valley lies");
+    expect(mioritaData.sections[0].lines.at(-1)).toContain("lute-players");
+    const allLines = mioritaData.sections[0].lines;
+    expect(allLines.some((line) => /<[^>]+>/.test(line))).toBe(false);
+    expect(allLines.some((line) => /[\u200b\u200c\u200d\ufeff]/.test(line))).toBe(false);
+    expect(allLines.some((line) => /Roumanian|THE LITTLE LAMB/.test(line))).toBe(false);
+  });
+
+  it("segments the Shah Nameh by Atkinson's story headings, without notes", () => {
+    const shah = poems.find((poem) => poem.id === "shahnameh")!;
+    expect(shah.sections[0].id).toBe("shahnameh-1-kaiumers");
+    expect(shah.sections.at(-1)!.title).toBe("Firdusi's Satire on Mahmud");
+    const allLines = shah.sections.flatMap((section) => section.lines);
+    expect(allLines.some((line) => /^\[Footnote|^\[FOOTNOTES/.test(line))).toBe(false);
+    expect(allLines.some((line) => line === "THE SHÁH NÁMEH" || line === "THE RUBÁIYÁT")).toBe(false);
+  });
+
   it("keeps Inferno cantos in order", () => {
     const infernoData = poems.find((poem) => poem.id === "inferno")!;
     expect(infernoData.sections[0].id).toBe("inferno-canto-1");
@@ -101,6 +144,13 @@ describe("sectioned poem datasets", () => {
       const sample = distractorSamples.find((entry) => entry.poemId === poem.id);
       expect(sample, poem.id).toBeDefined();
       expect(sample!.lines.length).toBeGreaterThan(5);
+    }
+  });
+
+  it("can load every work listed in the manifest", async () => {
+    for (const entry of poemManifest) {
+      const loaded = await loadPoem(entry.id);
+      expect(loaded?.id, entry.id).toBe(entry.id);
     }
   });
 

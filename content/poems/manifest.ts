@@ -21,4 +21,7 @@ export const poemManifest: PoemManifestEntry[] = [
   { id: "nibelungenlied", title: "The Nibelungenlied", author: "Anonymous", translator: "William Nanson Lettsom", translationYear: 1901 },
   { id: "paradise-lost", title: "Paradise Lost", author: "John Milton" },
   { id: "iliad", title: "The Iliad", author: "Homer", translator: "Alexander Pope", translationYear: 1715 },
+  { id: "metamorphoses", title: "Metamorphoses", author: "Ovid", translator: "J. J. Howard", translationYear: 1807 },
+  { id: "miorita", title: "Miorița", author: "Anonymous", translator: "Sophie Jewett", translationYear: 1913 },
+  { id: "shahnameh", title: "Shahnameh", author: "Ferdowsi", translator: "James Atkinson", translationYear: 1832 },
 ];
