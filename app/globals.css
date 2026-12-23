@@ -148,6 +148,16 @@
   .card:nth-child(3n) { --card-tilt: -0.2deg; --tape-left: 5%; --tape-right: 14%; }
   .card:nth-child(5n) { --card-tilt: 0.65deg; --tape-left: 10%; --tape-right: 11%; }
 
+  /*
+   * Large reading panels stay as sheets rather than slips (DESIGN.md §4). A tilt
+   * is safe on a card-sized slip, but a full poem runs thousands of pixels tall
+   * on a phone, where even 0.2° shifts the top edge off-screen and clips it.
+   */
+  .sheet {
+    @apply relative rounded-lg bg-desk text-parchment outline outline-1 outline-outline-quiet;
+    box-shadow: 0 4px 10px rgb(38 33 29 / 0.12);
+  }
+
   .card::after,
   .card:not(.quote-mark)::before {
     content: "";

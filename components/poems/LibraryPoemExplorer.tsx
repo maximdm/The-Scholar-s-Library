@@ -106,7 +106,7 @@ export function LibraryPoemExplorer({ initialPoemId }: { initialPoemId?: string 
       {mode === "play" ? (
         <VerseCards key={poemId} initialPoemId={poemId} hideWorkPicker />
       ) : (
-        <section aria-label={section ? `${poem?.title} — ${section.title}` : "Poem text"} className="card p-4 sm:p-6">
+        <section aria-label={section ? `${poem?.title} — ${section.title}` : "Poem text"} className="sheet p-4 sm:p-6">
           {loading && <p className="font-body text-sm text-faded">Loading the text…</p>}
           {error && <p className="font-body text-sm text-rose" role="alert">{error}</p>}
           {poem && section && (
